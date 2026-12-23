@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 360">
+<defs>
+ <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#68c8ee"/><stop offset="1" stop-color="#ffefbe"/></linearGradient>
+ <linearGradient id="lake" x2="0" y2="1"><stop stop-color="#61e7d3"/><stop offset="1" stop-color="#117d9c"/></linearGradient>
+ <g id="fir"><path fill="currentColor" d="M0 0l-17 40 9-3-18 33 12-5-22 42h72L14 65l12 5L8 37l9 3Z"/></g>
+ <g id="cloud" fill="#fff9e5"><path d="M0 0q0-19 26-17c8-40 59-42 70-4q30-6 37 21Z"/></g>
+</defs>
+<path fill="url(#sky)" d="M0 0h600v360H0z"/>
+<circle cx="420" cy="86" r="62" fill="#ffe780"/><circle cx="420" cy="86" r="47" fill="#ffbd56"/>
+<use href="#cloud" transform="translate(337 106) scale(.78)"/><use href="#cloud" x="40" y="83"/><use href="#cloud" x="500" y="60"/>
+<path fill="#6297c1" d="M0 163 91 99l77 42L246 36l142 136 93-52 119 47v96H0Z"/>
+<path fill="#45639a" d="m246 36 142 136-79-25-8 17-80 28 35-82-21-30Z"/>
+<path fill="#fff7dc" d="m177 129 69-93 85 82-55-25 4 21-36-28-34 40 2-22Z"/>
+<path fill="#349492" d="M0 124q80 2 182 68t192 7Q505 124 600 94v174H0Z"/>
+<path fill="#236375" d="M0 174q152 17 245 64l140-18 136-64 79-3v115H0Z"/>
+<path fill="url(#lake)" d="M0 231h600v129H0z"/>
+<path fill="#ffefac" d="m349 235 110 1-37 6 34 6-98 2 25 8-69 6 110 5-85 6 119 10-148 2 93-6-118-11 59-14-15-6 52-10Z"/>
+<path fill="#95c864" d="M0 227q239 23 218 30L0 285Zm600-25q-151 17-162 39l162 18Z"/>
+<g color="#135261"><use href="#fir" x="106" y="146"/><use href="#fir" x="57" y="137"/><use href="#fir" transform="translate(470 170) scale(.65)"/><use href="#fir" x="517" y="130"/></g>
+<path fill="#063c51" d="M0 254q120 11 246 106H0Zm600 6q-90 1-183 100h183Z"/>
+<g color="#063c51"><use href="#fir" transform="translate(16 72) scale(2.15)"/><use href="#fir" transform="translate(567 104) scale(1.9)"/><use href="#fir" x="503" y="198"/></g>
+<g fill="none" stroke="#fff8dd" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+<path stroke-dasharray="8 10" d="M323 214q75-34 67-89M325 65q-82-72-174-10M110 104q19 62 89 87"/>
+<path d="m374 142 16-18 12 17M170 54h-20l7-19m-77 69-10 21m32 5-8 18m94 25 12 18-22 4"/>
+</g>
+<path stroke="#293f62" stroke-width="3" fill="none" d="M459 72q9-7 18 3 2-12 14-13m-27 30q9-7 16 0 4-11 13-10"/>
+</svg>

@@ -1,0 +1,7 @@
+-- Persistent profile photos for verified Google sign-ins.
+CREATE TABLE IF NOT EXISTS forge_google_profiles (
+ user_id BIGINT UNSIGNED PRIMARY KEY,
+ picture_url VARCHAR(2048) NOT NULL,
+ updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+ FOREIGN KEY(user_id) REFERENCES users(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;

@@ -1,0 +1,74 @@
+/* Application palette. Resource slide palettes remain scoped to the resource editor. */
+:root{
+ --accent:var(--green);--secondary:#6555aa;--highlight:#bd6f32;--on-accent:#fff;--on-secondary:#fff;--on-highlight:#111;
+ --surface:#fff;--surface-raised:#f6f7f7;--surface-alt:#eef0f2;--header:var(--surface);--header-ink:var(--ink);
+ --strong-line:var(--line);--secondary-wash:#edf0fb;--highlight-wash:#fff0dc;--room-start:var(--paper);--room-end:var(--paper);
+ --accent-raw:var(--accent);--secondary-raw:var(--secondary);--highlight-raw:var(--highlight);--danger:#a13732
+}
+.theme-menu form.theme-picker{width:400px;max-width:calc(100vw - 28px);padding:16px;right:0;top:calc(100% + 10px)}
+.theme-picker h3{margin:0 0 10px;font-size:16px}.theme-picker>small{display:block;margin:10px 0 6px;font-weight:700;letter-spacing:.03em}
+.theme-picker-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.theme-choice{display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;gap:6px;min-width:0;text-align:left;padding:8px;border:1px solid var(--line);border-radius:12px;background:var(--surface-raised);color:var(--ink);font-size:12px;text-decoration:none;line-height:1.3}
+.theme-choice strong{white-space:normal;overflow-wrap:anywhere;font-size:12px;min-height:2em}
+.theme-choice:hover,.theme-choice[aria-pressed=true],.theme-choice.selected{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent);background:var(--mint);text-decoration:none}
+.theme-swatch{display:flex;align-items:flex-end;justify-content:flex-end;gap:4px;background:linear-gradient(135deg,var(--swatch-bg),var(--swatch-surface));border:1px solid color-mix(in srgb,var(--swatch-a) 45%,var(--swatch-surface));height:44px;border-radius:8px;padding:7px}
+.theme-choice[data-swatch-gradients="0"] .theme-swatch{background:var(--swatch-bg);position:relative;isolation:isolate}
+.theme-choice[data-swatch-gradients="0"] .theme-swatch::before{content:"";position:absolute;inset:5px 5px 5px 42%;border-radius:5px;background:var(--swatch-surface);z-index:-1}
+.theme-swatch i{width:14px;height:14px;border-radius:50%;background:var(--swatch-a);border:1px solid #ffffff55;display:block}
+.theme-swatch i:nth-child(2){background:var(--swatch-b)}.theme-swatch i:nth-child(3){background:var(--swatch-c)}
+.theme-picker [role=status]:empty{display:none}
+/* Compact theme studio: the real page is the preview. */
+.studio-themes{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:20px 0}
+.studio-theme{padding:10px}
+.studio-theme strong{min-height:0;font-size:14px}
+.studio-theme .theme-swatch{height:52px}
+.studio-layout{width:100%;max-width:1100px;margin:0 auto}
+.studio-controls{display:grid;gap:12px;padding:clamp(18px,3vw,30px)}
+.studio-controls h2{margin:0}
+.studio-color-list{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px 22px;margin:22px 0}
+.studio-color label{font-size:14px;margin-bottom:6px}
+.studio-color-input{display:flex;align-items:center;gap:10px}
+.studio-color-input input[type=color]{width:56px;height:42px;padding:3px;flex:none;cursor:pointer}
+.studio-color-input input[type=text]{min-width:0;max-width:150px;font-family:monospace;padding:8px 10px}
+.studio-color small{color:var(--muted);font-size:12px;display:block;margin-top:4px}
+.studio-color small:empty{display:none}
+.studio-preview-toggle{display:flex;align-items:center;gap:9px;font-size:14px;font-weight:550;margin:4px 0 16px}
+.studio-preview-toggle input{width:18px;height:18px;padding:0;margin:0;flex:none;accent-color:var(--accent)}
+.studio-save-actions{margin:12px 0}
+#palette-status,.theme-revision{font-size:13px;overflow-wrap:anywhere}
+.theme-revision{border-top:1px solid var(--line);padding-top:12px}
+.theme-menu form.theme-picker{background:var(--surface);color:var(--ink);border:1px solid var(--line);z-index:30}
+.theme-picker-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media(max-width:960px){.studio-color-list{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:650px){
+ .theme-menu form.theme-picker{position:fixed;left:50%;right:auto;top:70px;transform:translateX(-50%);width:min(400px,94vw);max-height:80vh;overflow:auto}
+ .studio-themes{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .studio-controls{padding:16px}
+ .studio-color-list{grid-template-columns:1fr;gap:15px}
+ .theme-choice strong{font-size:11px}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation-duration:.01ms!important}}
+
+/* Keep the original initial visible until a Google-hosted image has loaded. */
+.profile summary.profile-avatar{position:relative;overflow:hidden;padding:0}
+.profile-avatar .google-avatar{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:50%;opacity:0;pointer-events:none}
+.profile-avatar .google-avatar.loaded{opacity:1}
+[data-theme-style="classic"][data-dark="1"] .type span{color:transparent}
+[data-theme-style="classic"][data-dark="1"] .type:has(:checked) span{background:var(--green);border-color:var(--green);color:var(--paper)}
+@media(min-width:1200px){
+ .studio-themes{grid-template-columns:repeat(8,minmax(0,1fr))}
+ .studio-theme strong{font-size:13px}
+ .studio-color-list{grid-template-columns:repeat(4,minmax(0,1fr))}
+}
+/* Solid mode removes decorative gradients from the application chrome. */
+html[data-gradients="0"] body{background:var(--paper)}
+html[data-gradients="0"] header{background-image:none}
+html[data-gradients="0"] header::after{background:var(--accent)}
+html[data-gradients="0"] .hero-card,html[data-gradients="0"] .cards article{background:var(--surface)}
+html[data-gradients="0"] .hero-card::before,html[data-gradients="0"] .create::before{background:var(--accent)}
+html[data-gradients="0"] .type{background:var(--surface)}
+html[data-gradients="0"] .type:hover,html[data-gradients="0"] .type:has(:checked){background:var(--mint)}
+html[data-gradients="0"] #busy::after{background:var(--accent);animation:none}
+.studio-controls select[name="gradients"]{max-width:280px}
+html[data-theme-style="classic"][data-gradients="1"] body{background:linear-gradient(145deg,var(--paper),var(--surface-alt));background-attachment:fixed}
+html[data-theme-style="classic"][data-gradients="1"] header{background:linear-gradient(110deg,var(--deep),color-mix(in srgb,var(--deep) 90%,var(--accent)))}

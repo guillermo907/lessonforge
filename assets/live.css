@@ -1,0 +1,60 @@
+#live main{display:block;max-width:1140px;width:94%;padding:clamp(14px,3vw,38px) 0 6rem;margin:auto}
+#live[data-teacher="0"] main{max-width:740px}
+.livebar,.live-row{display:flex;align-items:center;gap:1rem;flex-wrap:wrap;justify-content:space-between}
+.livebar{background:var(--deep);color:white;padding:16px 4%}
+.livebar a{color:inherit}
+#stage{display:grid;gap:18px;overflow-wrap:anywhere;grid-template-columns:minmax(0,1fr)}
+#stage :is(h1,h2,h3,p){margin:0;letter-spacing:-.02em;line-height:1.32}
+#stage .panel{display:grid;align-content:start;gap:14px;padding:clamp(14px,2vw,24px);margin:0}
+#stage a.live-row{display:flex;color:inherit;text-decoration:none}
+#stage .pick{display:flex;align-items:center;gap:14px;padding:14px;border:1px solid var(--line);border-radius:14px;cursor:pointer;margin:0}
+#stage .pick:has(:checked){border-color:var(--green);background:color-mix(in srgb,var(--green) 8%,transparent)}
+#stage input:is([type=radio],[type=checkbox]){width:22px;height:22px;flex:none;accent-color:var(--green);margin:0}
+#stage label{display:grid;gap:7px;margin:0 0 .5rem}
+#stage small{display:block;font-weight:bold;line-height:1.6}
+#stage :is(input,textarea,select){width:100%;min-width:0;font-size:16px}
+#stage button{min-height:44px;white-space:normal}
+#stage summary{cursor:pointer;font-weight:700}
+#stage .join-card{max-width:440px;width:100%;margin:8vh auto;padding:clamp(22px,5vw,48px)}
+#stage .join-card input{font-size:2rem;letter-spacing:.12em;text-align:center}
+.live-grid{display:grid;grid-template-columns:1.35fr 1fr;gap:20px;align-items:start}
+.live-grid aside,.live-grid aside>div{display:grid;gap:14px;min-width:0}
+#live-error:not(:empty){position:sticky;top:4px;z-index:5;background:#fee4df;color:#812417;border-radius:12px;padding:12px;margin-bottom:14px}
+.dock{position:sticky;bottom:8px;background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:14px;box-shadow:0 8px 32px #1232;z-index:2}
+.status{font-size:clamp(1rem,2vw,1.45rem)}
+#stage .board{display:grid;align-content:center;gap:1em;min-height:30vh;color:var(--c0);background:radial-gradient(circle at 100% 0,var(--c3) 0 8%,transparent 8.1%),linear-gradient(125deg,var(--c2) 68%,white);padding:clamp(22px,4vw,65px);border-radius:26px;border-bottom:7px solid var(--c1);font-size:clamp(1rem,2vw,1.6rem)}
+#stage .board :is(h1,small,li,p,strong){color:inherit}
+#stage .board h1{font-size:clamp(1.5rem,3vw,3.4rem);line-height:1.12;max-width:94%}
+#stage .board ul{margin:0;padding-left:1.2em;line-height:1.4}
+.board li+li{margin-top:.4em}
+.board li::marker{color:var(--c1)}
+#stage .board small{letter-spacing:.04em;color:var(--c1)}
+#live[data-teacher="1"] .board{min-height:52vh}
+.diagram,.lobby:has(canvas){display:grid;grid-template-columns:1.5fr 1fr;align-items:center;gap:1em}
+.board svg,.board canvas{width:100%;height:auto}
+.board canvas{max-width:340px;image-rendering:pixelated}
+#stage .lobby strong{display:block;font-size:clamp(2rem,6vw,6rem);letter-spacing:.08em}
+#stage .lobby p{margin-top:1em}
+.solution,.scores span{padding:12px;border-radius:12px;background:var(--c3)}
+#stage .scores,.cloud{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.scores h2{width:100%}
+.scores span{background:var(--paper);font-weight:700}
+.cloud{justify-content:center;padding:24px;color:var(--green);font-weight:800}
+.tally{display:grid;gap:.5em}
+.tally span{background:linear-gradient(to right,color-mix(in srgb,var(--green) 18%,transparent) var(--share),transparent 0);padding:10px;border-radius:6px}
+:fullscreen .livebar{display:none}
+html:fullscreen{overflow:auto;background:var(--paper)}
+html:fullscreen #live main{max-width:1500px;padding-top:16px}
+@media(max-width:740px){
+.live-grid,.diagram,.lobby:has(canvas){grid-template-columns:1fr}
+.board canvas{max-width:200px;justify-self:center}
+.live-row{gap:8px}
+#live .dock button{flex:1;padding:10px}
+#live .dock span{font-size:.85rem}
+}
+@media print{
+#live .livebar,#stage button,#stage a{display:none}
+#live main,#stage{display:block;width:100%;padding:0}
+#stage .panel{break-inside:avoid;color:black;background:white;box-shadow:none}
+}
+.live-question-images{display:flex;flex-wrap:wrap;justify-content:center;gap:12px}.live-question-images figure{margin:0;max-width:150px;display:grid;gap:4px;text-align:center}.live-question-images img{width:100%;height:110px;object-fit:cover;border-radius:8px}

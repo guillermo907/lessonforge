@@ -1,0 +1,51 @@
+# Private runtime configuration and credentials
+/config/*
+!/config/.htaccess
+!/config/runtime.example.php
+!/config/ai-defaults.php
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+*.jks
+**/credentials.json
+**/service-account*.json
+.htpasswd
+# Local databases, uploads, caches and replay test state
+/.dev/
+*.sqlite
+*.sqlite3
+*.db
+*.sql.gz
+*.sql.bak
+*.dump
+*.log
+/node_modules/
+/uploads/
+/storage/
+/cache/
+/tmp/
+/coverage/
+/test-results/
+/playwright-report/
+# Generated deployment archives and older extracted copy
+*.zip
+*.tar
+*.tar.gz
+/.package-*/
+/Lesson-Forge/
+# Internal research and verification notes
+/CHALKIE_AUDIT.md
+/CHALKIE-COVERAGE.md
+/IMPLEMENTATION_PLAN.md
+/PHASE-1.md
+/PHASE-4.md
+/VERIFICATION.md
+# Local editor and OS files
+.DS_Store
+.idea/
+.vscode/
+*.swp

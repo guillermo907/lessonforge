@@ -1,0 +1,72 @@
+{
+  "choice": [
+    {"prompt":"What supplies most of the energy for the water cycle?","options":["The Sun","The Moon","Ocean salt","Earth's shadow"],"correct_index":0},
+    {"prompt":"What can happen to rain after it lands on soil?","options":["It can soak into the ground","It turns into sunlight","It becomes a rock","It stops being water"],"correct_index":0},
+    {"prompt":"Which place holds a large amount of Earth's water?","options":["The ocean","A classroom","A tree trunk","A playground"],"correct_index":0},
+    {"prompt":"Why are clouds sometimes white?","options":["Tiny droplets scatter light","They are made of dust only","They are painted by the Sun","They contain no water"],"correct_index":0},
+    {"prompt":"When the temperature drops below freezing, water can become what?","options":["Ice","Sand","Salt","Smoke"],"correct_index":0},
+    {"prompt":"Which surface lets rain soak in more easily?","options":["Loose garden soil","A metal roof","A glass table","A paved road"],"correct_index":0}
+  ],
+  "multi": [
+    {"prompt":"Select two ways water can fall from clouds.","options":["Rain","Snow","Sunlight","Steam rising from a kettle"],"correct_indices":[0,1]},
+    {"prompt":"Which two places can collect rainwater?","options":["A pond","A puddle","A flashlight beam","A dry shadow"],"correct_indices":[0,1]},
+    {"prompt":"Choose two signs that evaporation has happened.","options":["A damp towel dries","A puddle shrinks on a sunny day","Ice builds up in a freezer","Rain falls on a roof"],"correct_indices":[0,1]},
+    {"prompt":"Identify two things clouds may contain.","options":["Tiny water droplets","Ice crystals","Dry bricks","Pieces of wood"],"correct_indices":[0,1]}
+  ],
+  "tf": [
+    {"prompt":"Water can change from a liquid to a gas.","is_true":true,"explanation":"Evaporation changes liquid water into water vapor."},
+    {"prompt":"Every drop of rain must fall into the same river.","is_true":false,"explanation":"Rain takes many paths, including soaking into soil."},
+    {"prompt":"Water vapor can cool and form tiny drops.","is_true":true,"explanation":"This is condensation."},
+    {"prompt":"The water cycle stops each night.","is_true":false,"explanation":"Water continues moving and changing at night."}
+  ],
+  "blank": [
+    {"prompt":"When water falls from a cloud as rain, it is called ___.","solution":"precipitation"},
+    {"prompt":"Water that flows over the land is called ___.","solution":"runoff"},
+    {"prompt":"Frozen water is called ___.","solution":"ice"},
+    {"prompt":"Water vapor forming liquid drops is called ___.","solution":"condensation"}
+  ],
+  "match": [
+    {"prompt":"Match each water-cycle word with its meaning.","pairs":[{"item":"Evaporation","target":"Liquid changes to gas"},{"item":"Condensation","target":"Gas changes to liquid"},{"item":"Precipitation","target":"Water falls from clouds"}]},
+    {"prompt":"Connect each place with the movement of water there.","pairs":[{"item":"River","target":"Flows downhill"},{"item":"Soil","target":"Water soaks in"},{"item":"Ocean","target":"Stores vast amounts"}]},
+    {"prompt":"Match these water forms with where you may see them.","pairs":[{"item":"Ice","target":"Freezer"},{"item":"Liquid water","target":"Drinking glass"},{"item":"Water droplets","target":"Cold window"}]},
+    {"prompt":"Match each investigation tool to its use.","pairs":[{"item":"Ruler","target":"Measure water depth"},{"item":"Thermometer","target":"Measure temperature"},{"item":"Clock","target":"Measure time"}]}
+  ],
+  "order": [
+    {"prompt":"Start with a puddle warmed by the Sun. Arrange one possible path until rain falls.","ordered_steps":["The puddle warms","Water evaporates","Vapor cools into droplets","Rain falls"]},
+    {"prompt":"Put these observations of a cold cup in order, starting with pouring cold water.","ordered_steps":["Pour cold water","Nearby moist air cools","Drops form outside the cup"]},
+    {"prompt":"Sequence the path of rain on a hillside, starting with the rainstorm.","ordered_steps":["Rain falls on the hill","Water runs downhill","Water reaches a stream"]},
+    {"prompt":"Order a simple evaporation experiment, starting with a dry dish.","ordered_steps":["Pour water into the dish","Mark the starting water level","Wait in a warm place","Check the new water level"]}
+  ],
+  "sort": [
+    {"prompt":"Sort these examples by whether water is falling or collecting.","pairs":[{"item":"Rain from a cloud","target":"Falling"},{"item":"Snow from a cloud","target":"Falling"},{"item":"Water in a pond","target":"Collecting"},{"item":"Water in a bucket","target":"Collecting"}]},
+    {"prompt":"Sort these objects by the form of water they contain.","pairs":[{"item":"Ice cube","target":"Solid"},{"item":"Snowflake","target":"Solid"},{"item":"Lake water","target":"Liquid"},{"item":"Rain drop","target":"Liquid"}]},
+    {"prompt":"Group these observations as water heating or cooling.","pairs":[{"item":"Ice melts in sunshine","target":"Heating"},{"item":"Puddle warms","target":"Heating"},{"item":"Droplets form on cold glass","target":"Cooling"},{"item":"Water freezes overnight","target":"Cooling"}]},
+    {"prompt":"Group each surface by whether water can soak through it.","pairs":[{"item":"Garden soil","target":"Can soak in"},{"item":"Loose sand","target":"Can soak in"},{"item":"Glass sheet","target":"Cannot soak in"},{"item":"Metal roof","target":"Cannot soak in"}]}
+  ],
+  "label": [
+    {"prompt":"Label the four parts of a water-cycle diagram from these clues.","pairs":[{"item":"Arrows up from a lake","target":"Evaporation"},{"item":"Cloud droplets forming","target":"Condensation"},{"item":"Raindrops falling","target":"Precipitation"},{"item":"Water in the lake","target":"Collection"}]},
+    {"prompt":"Label the locations in a picture of a rainy hillside.","pairs":[{"item":"Water flowing downhill","target":"Runoff"},{"item":"Water under the soil","target":"Groundwater"},{"item":"Water in the sky","target":"Cloud"}]},
+    {"prompt":"Label parts of an evaporation investigation.","pairs":[{"item":"Bright lamp","target":"Heat source"},{"item":"Shallow water dish","target":"Water sample"},{"item":"Line drawn on the dish","target":"Starting level"}]},
+    {"prompt":"Label these water changes in a temperature diagram.","pairs":[{"item":"Ice changing to water","target":"Melting"},{"item":"Water changing to ice","target":"Freezing"},{"item":"Liquid changing to vapor","target":"Evaporation"}]}
+  ],
+  "image_match": [
+    {"prompt":"Match the water-cycle illustrations to their processes.","pairs":[{"item":"rain","target":"Precipitation"},{"item":"evaporation","target":"Evaporation"},{"item":"cloud","target":"Condensation"}]},
+    {"prompt":"Identify the pictured places where water moves or collects.","pairs":[{"item":"river","target":"River"},{"item":"lake","target":"Lake"},{"item":"cloud","target":"Cloud"}]},
+    {"prompt":"Match the weather pictures to what you could observe.","pairs":[{"item":"rain","target":"Water falling"},{"item":"cloud","target":"Droplets in the sky"}]},
+    {"prompt":"Match the landscapes with the direction of water movement.","pairs":[{"item":"river","target":"Downhill"},{"item":"evaporation","target":"Up toward the air"}]}
+  ],
+  "poll": [
+    {"prompt":"Which water-cycle process would you most like to draw?","options":["Evaporation","Condensation","Precipitation","Runoff"]},
+    {"prompt":"Which place would you like to observe after rain?","options":["Garden","Playground","Lake","River"]},
+    {"prompt":"Which classroom investigation sounds most exciting?","options":["Watching a puddle","Making drops on a cup","Melting ice","Measuring rainfall"]},
+    {"prompt":"How would you prefer to show your learning?","options":["Draw a diagram","Explain to a partner","Write a story","Make a model"]}
+  ],
+  "short": [
+    {"prompt":"Tell why a wet towel dries faster outside on a warm day.","solution":"Warm air and sunlight help water evaporate from the towel."},
+    {"prompt":"Why can tiny drops form on the outside of a cold glass?","solution":"Water vapor in nearby air cools and condenses."},
+    {"prompt":"Name two ways rainwater can travel after it reaches land.","solution":"It can flow downhill as runoff or soak into the soil."},
+    {"prompt":"Describe how you could show that a puddle is getting smaller.","solution":"Measure or mark its edge, wait, then compare its size."},
+    {"prompt":"Why is the water cycle called a cycle?","solution":"Water moves and changes repeatedly, with no single starting point."},
+    {"prompt":"What is one difference between rain and snow?","solution":"Rain is liquid water and snow is made of ice crystals."}
+  ]
+}

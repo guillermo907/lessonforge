@@ -1,0 +1,250 @@
+{
+    "title": "Water Cycle: Where Does the Water Go?",
+    "lessons": [
+        {
+            "title": "Water Cycle: From Puddle to Cloud and Back",
+            "objectives": [
+                "Describe how heating changes liquid water into water vapor during the investigation.",
+                "Use observations to explain how cooling water vapor forms liquid droplets.",
+                "Predict how changing sunlight or air temperature could affect water moving through the water cycle."
+            ],
+            "slides": [
+                {
+                    "title": "A Puddle That Shrinks",
+                    "bullets": [
+                        "After a sunny day, a puddle may be smaller even when no one has soaked it up.",
+                        "Some liquid water changes into water vapor, a gas that spreads through the air.",
+                        "This change is called evaporation; sunlight can provide energy that speeds it up.",
+                        "Water vapor is usually invisible, so we infer it from changes such as a shrinking puddle."
+                    ],
+                    "notes": "Ask learners where puddle water might go if it is not absorbed or carried away. The check is answered by evaporation: liquid water becomes water vapor that enters the air. A likely misconception is that water simply disappears; emphasize that it changes form and moves.",
+                    "visual_suggestion": "Sketch a small sunny puddle beside a larger puddle, with arrows rising from the sunny one into the air.",
+                    "check_question": "What is the name for liquid water changing into water vapor?",
+                    "diagram": null
+                },
+                {
+                    "title": "Water Vapor Cools",
+                    "bullets": [
+                        "Air can contain water vapor, even when the vapor cannot be seen.",
+                        "When water vapor cools, some of it changes into tiny liquid water droplets.",
+                        "This change is called condensation; droplets on a cool cup are one familiar example.",
+                        "Many tiny droplets gathered in the air form a cloud."
+                    ],
+                    "notes": "Connect the cup example to water vapor in air cooling against a cold surface. The check is condensation. Learners may think clouds are made of water vapor; clarify that visible clouds are mainly tiny liquid droplets or ice crystals.",
+                    "visual_suggestion": "Sketch a cold cup with droplets on its outside and a few arrows showing moist air cooling near the cup.",
+                    "check_question": "What process forms liquid droplets when water vapor cools?",
+                    "diagram": null
+                },
+                {
+                    "title": "From Clouds to Ground",
+                    "bullets": [
+                        "Cloud droplets can join together and grow larger.",
+                        "When droplets or ice crystals become heavy enough, water falls as precipitation.",
+                        "Rain, snow, sleet, and hail are forms of precipitation.",
+                        "Water may collect in rivers, lakes, oceans, or the ground, where it can move again."
+                    ],
+                    "notes": "Use the examples to distinguish precipitation from water collecting after it reaches the ground. The check is rain, snow, sleet, or hail falling from clouds. A likely misconception is that all precipitation is rain; explain that temperature and conditions affect its form.",
+                    "visual_suggestion": "Sketch one cloud with rain over a stream and snow over a nearby hill, with arrows pointing down.",
+                    "check_question": "What is the term for water falling from clouds as rain or snow?",
+                    "diagram": null
+                },
+                {
+                    "title": "Water Moves in Many Paths",
+                    "bullets": [
+                        "After rain, water can flow over land into a stream; this movement is runoff.",
+                        "Some water soaks into soil and becomes groundwater stored beneath the surface.",
+                        "Plants take up water, and water can return to the air from their leaves.",
+                        "The water cycle has no single first stage; water keeps changing form and moving among places."
+                    ],
+                    "notes": "Trace a concrete path from rain to stream, then back to the air through evaporation. The check is that runoff is water flowing over land into streams or other lower places. Learners may assume every drop follows the same route; highlight that water can take different paths.",
+                    "visual_suggestion": "Sketch rain falling on a hillside, with one arrow flowing over land to a stream and another arrow pointing into soil.",
+                    "check_question": "What do we call water flowing over land toward a stream?",
+                    "diagram": null
+                },
+                {
+                    "title": "Explain a New Water Path",
+                    "bullets": [
+                        "Start with a specific event: rain falls onto a warm parking lot beside a storm drain.",
+                        "Some water flows over the pavement into the drain and onward to a stream as runoff.",
+                        "Later, energy from the Sun can help water at the stream evaporate into the air.",
+                        "If the water vapor cools, it can condense into droplets; explain each change using observations."
+                    ],
+                    "notes": "Ask learners to build a cause-and-effect explanation from the stated rain event, rather than naming an unexplained first stage of the cycle. The check is that water flowing over the pavement to the drain is runoff. A likely misconception is that water moves directly from a drain into a cloud; require the intermediate changes and evidence.",
+                    "visual_suggestion": "Sketch a labeled sequence from rain on pavement to storm drain to stream, then upward arrows to air and a cloud.",
+                    "check_question": "In this example, what process moves rainwater over pavement into the storm drain?",
+                    "diagram": null
+                }
+            ],
+            "vocabulary": [
+                {
+                    "term": "Evaporation",
+                    "definition": "The change in which liquid water becomes water vapor, a gas."
+                },
+                {
+                    "term": "Water vapor",
+                    "definition": "Water in gas form, usually invisible in the air."
+                },
+                {
+                    "term": "Condensation",
+                    "definition": "The change in which water vapor cools and becomes liquid droplets."
+                },
+                {
+                    "term": "Precipitation",
+                    "definition": "Water that falls from clouds as rain, snow, sleet, or hail."
+                },
+                {
+                    "term": "Runoff",
+                    "definition": "Water that flows over the land toward a stream, lake, or other low place."
+                },
+                {
+                    "term": "Groundwater",
+                    "definition": "Water stored beneath Earth's surface in soil and rock spaces."
+                }
+            ],
+            "hook": "A wet patch on the playground is gone by lunchtime. Where could its water have gone, and what evidence could help you explain it?",
+            "activity": {
+                "materials": [
+                    "Two clear cups or jars",
+                    "A small amount of water",
+                    "Plastic wrap",
+                    "A rubber band",
+                    "A few ice cubes",
+                    "A sunny windowsill or a warm indoor spot",
+                    "Paper and pencil"
+                ],
+                "steps": [
+                    "Pour the same small amount of water into each cup and mark the water level on the outside.",
+                    "Cover one cup tightly with plastic wrap secured by a rubber band; leave the other cup uncovered.",
+                    "Place both cups side by side in a sunny windowsill or warm indoor spot for about 30 minutes. Do not drink the water.",
+                    "Observe and record the water levels. Look for droplets on the inside of the covered cup's plastic wrap.",
+                    "Place a few ice cubes on top of the plastic wrap over the covered cup, wait several minutes, and record any change in the droplets.",
+                    "Use your observations to explain where liquid water changed into vapor and where vapor changed back into liquid."
+                ],
+                "support": "Use a simple observation table with columns labeled before, after, and evidence. Offer sentence frames: “The water level changed by…” and “Droplets appeared when…”. If sunlight is unavailable, use a warm indoor location and allow extra time; results may be subtle.",
+                "extension": "Predict what would change if the cups were kept in a cooler place. Then test the prediction by comparing cups in a warm location and a cooler location for the same amount of time; use the observed levels and droplets as evidence."
+            },
+            "exit_ticket": [
+                {
+                    "prompt": "In the investigation, droplets appeared on the cooler plastic wrap. Name the process that formed them and explain what changed.",
+                    "answer": "Condensation formed the droplets: water vapor cooled and changed into liquid water."
+                },
+                {
+                    "prompt": "A school garden receives rain, and some water flows across the soil into a nearby ditch. What is this movement called? Explain how you know.",
+                    "answer": "It is runoff because water is flowing over the land toward a lower place, the ditch."
+                }
+            ],
+            "song": null
+        }
+    ],
+    "worksheet": {
+        "instructions": "Complete all five tasks independently. For choice tasks, select the one best answer. For written tasks, explain your reasoning clearly.",
+        "questions": [
+            {
+                "kind": "choice",
+                "prompt": "Which situation shows condensation?",
+                "choices": [
+                    "Water vapor cools and forms droplets on the outside of a chilled bottle.",
+                    "Liquid water warms and becomes vapor above a sunlit pond.",
+                    "Rain flows over a sloped field into a nearby stream."
+                ],
+                "answer": "Water vapor cools and forms droplets on the outside of a chilled bottle.",
+                "task_items": [],
+                "task_targets": []
+            },
+            {
+                "kind": "choice",
+                "prompt": "Which situation is an example of precipitation?",
+                "choices": [
+                    "Water vapor cools into droplets that gather in a cloud.",
+                    "Snow falls from a cloud onto a mountain.",
+                    "Water from a lawn soaks down into the soil."
+                ],
+                "answer": "Snow falls from a cloud onto a mountain.",
+                "task_items": [],
+                "task_targets": []
+            },
+            {
+                "kind": "short",
+                "prompt": "A puddle dries faster on a warm, sunny day than on a cool, cloudy day. Explain how the changed conditions affect the water.",
+                "choices": [],
+                "answer": "Sunlight and warmth provide energy that speeds evaporation, so liquid water changes into water vapor more quickly.",
+                "task_items": [],
+                "task_targets": []
+            },
+            {
+                "kind": "short",
+                "prompt": "Draw or describe two possible paths for rain that lands on a hillside. Label where water moves over land and where it moves into the ground.",
+                "choices": [],
+                "answer": "A complete response shows one path flowing over the land as runoff toward a stream, and another path soaking into soil and becoming groundwater.",
+                "task_items": [],
+                "task_targets": []
+            },
+            {
+                "kind": "blank",
+                "prompt": "Water stored beneath Earth's surface in soil and rock spaces is called ___.",
+                "choices": [],
+                "answer": "groundwater",
+                "task_items": [],
+                "task_targets": []
+            }
+        ]
+    },
+    "quiz": {
+        "instructions": "Answer each task independently. Choose one answer for choice tasks. Write complete, evidence-based responses for short tasks.",
+        "questions": [
+            {
+                "kind": "choice",
+                "prompt": "Which example shows runoff?",
+                "choices": [
+                    "Water from a garden hose soaks into dry soil.",
+                    "Rainwater flows along a street into a storm drain.",
+                    "Water vapor cools and forms droplets on a bathroom mirror."
+                ],
+                "answer": "Rainwater flows along a street into a storm drain.",
+                "task_items": [],
+                "task_targets": []
+            },
+            {
+                "kind": "choice",
+                "prompt": "Which situation best shows evaporation?",
+                "choices": [
+                    "A wet sidewalk dries as liquid water changes into vapor in warm air.",
+                    "A cloud releases rain onto a field.",
+                    "Water vapor forms tiny droplets on a cool window."
+                ],
+                "answer": "A wet sidewalk dries as liquid water changes into vapor in warm air.",
+                "task_items": [],
+                "task_targets": []
+            },
+            {
+                "kind": "choice",
+                "prompt": "Which example shows water entering the ground and becoming groundwater?",
+                "choices": [
+                    "Rain runs downhill from a driveway into a pond.",
+                    "Water soaks through soil and collects in spaces below the surface.",
+                    "Water vapor cools and forms a cloud."
+                ],
+                "answer": "Water soaks through soil and collects in spaces below the surface.",
+                "task_items": [],
+                "task_targets": []
+            },
+            {
+                "kind": "short",
+                "prompt": "A cloud's tiny droplets grow larger and fall as rain. Name what the falling rain is called, and explain how the droplets can become heavy enough to fall.",
+                "choices": [],
+                "answer": "The falling rain is precipitation. Tiny cloud droplets can join and grow; when they become heavy enough, they fall.",
+                "task_items": [],
+                "task_targets": []
+            },
+            {
+                "kind": "short",
+                "prompt": "A student says, “The water cycle must start with rain.” Correct the statement and give one possible path beginning with rain falling on a warm roof.",
+                "choices": [],
+                "answer": "The water cycle has no unique first stage because water moves repeatedly among places and forms. One possible path is rain falls on the roof, flows into a gutter and stream as runoff, evaporates with energy from the Sun, then cools and condenses into droplets.",
+                "task_items": [],
+                "task_targets": []
+            }
+        ]
+    },
+    "alignment": []
+}

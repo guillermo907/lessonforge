@@ -1,0 +1,249 @@
+{
+    "title": "Water Changes and Moves",
+    "lessons": [
+        {
+            "title": "Where Does Water Go?",
+            "objectives": [
+                "Point to water as it warms, cools, and falls.",
+                "Draw arrows to show water moving between places.",
+                "Sequence water events after rain begins.",
+                "Name one way people can observe water changing."
+            ],
+            "slides": [
+                {
+                    "title": "Rain Leaves Puddles",
+                    "bullets": [
+                        "Rain can make a puddle.",
+                        "Sunlight can warm the puddle.",
+                        "A puddle can get smaller.",
+                        "Some water moves into the air."
+                    ],
+                    "notes": "Ask learners to recall a puddle after rain. The check answer is that sunlight can warm it. A smaller puddle does not mean the water disappeared; some water moved into the air or ground.",
+                    "visual_suggestion": "Draw a puddle beside a sun, then draw one arrow upward.",
+                    "check_question": "What can warm a puddle?",
+                    "diagram": null
+                },
+                {
+                    "title": "Water Moves Into Air",
+                    "bullets": [
+                        "Warm water can move into air.",
+                        "We cannot see this water well.",
+                        "This change is called evaporation.",
+                        "A wet shirt can dry outside."
+                    ],
+                    "notes": "Say that warmth helps water move into the air. The check answer is evaporation. Some learners may think the shirt's water is gone; explain that water has moved into the air.",
+                    "visual_suggestion": "Draw a wet shirt in sunshine with small arrows rising.",
+                    "check_question": "What is water moving into air called?",
+                    "diagram": null
+                },
+                {
+                    "title": "Clouds Hold Tiny Drops",
+                    "bullets": [
+                        "Air can cool as it rises.",
+                        "Water can gather into tiny drops.",
+                        "Many tiny drops can form clouds.",
+                        "This change is called condensation."
+                    ],
+                    "notes": "Point upward, then make a cloud shape with your hands. The check answer is condensation. A cloud is not a puff of smoke; it holds tiny water drops.",
+                    "visual_suggestion": "Draw rising arrows ending at a cloud with tiny dots.",
+                    "check_question": "What can tiny water drops form?",
+                    "diagram": null
+                },
+                {
+                    "title": "Water Falls From Clouds",
+                    "bullets": [
+                        "Cloud drops can join together.",
+                        "Heavy drops can fall as rain.",
+                        "Rain is one kind of precipitation.",
+                        "Snow and hail also fall from clouds."
+                    ],
+                    "notes": "Ask learners to show falling rain with their fingers. The check answer is clouds. Rain is not the only precipitation; snow and hail can also fall from clouds.",
+                    "visual_suggestion": "Draw a cloud above a garden, with rain falling down.",
+                    "check_question": "Where can rain begin?",
+                    "diagram": null
+                },
+                {
+                    "title": "Water Keeps Moving",
+                    "bullets": [
+                        "Rain can fill a puddle or stream.",
+                        "The sun can warm that water.",
+                        "Water can move into air again.",
+                        "The same water can move many times."
+                    ],
+                    "notes": "Start the sequence with rain falling into a puddle. The check answer is that the sun can warm the puddle water. Learners may search for one first stage; explain that water keeps moving, so we can start with a chosen event.",
+                    "visual_suggestion": "Draw rain, a puddle, rising arrows, and a cloud.",
+                    "check_question": "What can warm puddle water?",
+                    "diagram": null
+                }
+            ],
+            "vocabulary": [
+                {
+                    "term": "water cycle",
+                    "definition": "Water moving through air, clouds, and land."
+                },
+                {
+                    "term": "evaporation",
+                    "definition": "Warm water moving into the air."
+                },
+                {
+                    "term": "condensation",
+                    "definition": "Tiny water drops gathering in cool air."
+                },
+                {
+                    "term": "precipitation",
+                    "definition": "Water falling from clouds as rain, snow, or hail."
+                },
+                {
+                    "term": "puddle",
+                    "definition": "A small pool of water on the ground."
+                },
+                {
+                    "term": "cloud",
+                    "definition": "A group of tiny water drops in the sky."
+                }
+            ],
+            "hook": "Have you seen a puddle shrink after sunshine? Where might its water go?",
+            "activity": {
+                "materials": [
+                    "One clear cup",
+                    "A little room-temperature water",
+                    "A sunny window or warm room",
+                    "A paper towel",
+                    "Crayons or pencils"
+                ],
+                "steps": [
+                    "Draw a line where the water starts.",
+                    "Place the cup in a warm, safe spot.",
+                    "Look again later with an adult.",
+                    "Mark any change in the water line.",
+                    "Draw arrows showing water moving upward.",
+                    "Tell or draw where the water might go."
+                ],
+                "support": "Use a small cup and adult help. Offer sun, cup, and cloud drawings to point to. Learners may answer by speaking or drawing.",
+                "extension": "Compare a damp paper towel in sunlight and shade. Draw which one dries sooner and tell why."
+            },
+            "exit_ticket": [
+                {
+                    "prompt": "Draw arrows from a warm puddle. Where can its water move?",
+                    "answer": "Model: Draw arrows upward from the puddle into the air. Accept an oral answer saying the water moves into the air."
+                },
+                {
+                    "prompt": "After rain fills a puddle, what can happen next?",
+                    "answer": "Model: The sun warms the puddle, and some water moves into the air. Accept either event in a sensible sequence."
+                }
+            ],
+            "song": null
+        }
+    ],
+    "worksheet": {
+        "instructions": "Read each task. Point, draw, or write your answer.",
+        "questions": [
+            {
+                "kind": "choice",
+                "prompt": "Which example shows evaporation?",
+                "choices": [
+                    "A wet sidewalk dries in warm sunshine.",
+                    "Tiny drops gather on a cool glass.",
+                    "Rain falls from a dark cloud."
+                ],
+                "answer": "A wet sidewalk dries in warm sunshine.",
+                "task_items": [],
+                "task_targets": []
+            },
+            {
+                "kind": "choice",
+                "prompt": "Which example shows precipitation?",
+                "choices": [
+                    "Snow falls onto a playground.",
+                    "A puddle shrinks on a sunny day.",
+                    "Tiny drops gather inside a cloud."
+                ],
+                "answer": "Snow falls onto a playground.",
+                "task_items": [],
+                "task_targets": []
+            },
+            {
+                "kind": "short",
+                "prompt": "Draw a cloud with tiny water drops.",
+                "choices": [],
+                "answer": "Criteria: Draw a cloud shape and several small drops inside or on it.",
+                "task_items": [],
+                "task_targets": []
+            },
+            {
+                "kind": "short",
+                "prompt": "Name one place rainwater can collect.",
+                "choices": [],
+                "answer": "Accept a puddle, lake, river, stream, or ocean.",
+                "task_items": [],
+                "task_targets": []
+            },
+            {
+                "kind": "blank",
+                "prompt": "A cloud can hold tiny water ___.",
+                "choices": [],
+                "answer": "drops",
+                "task_items": [],
+                "task_targets": []
+            }
+        ]
+    },
+    "quiz": {
+        "instructions": "Choose, draw, or write one answer for each task.",
+        "questions": [
+            {
+                "kind": "choice",
+                "prompt": "Which example shows condensation?",
+                "choices": [
+                    "Tiny drops form on a cold cup.",
+                    "A wet shirt dries in warm air.",
+                    "Rainwater runs along a street."
+                ],
+                "answer": "Tiny drops form on a cold cup.",
+                "task_items": [],
+                "task_targets": []
+            },
+            {
+                "kind": "choice",
+                "prompt": "A puddle gets smaller on a sunny day. What likely happened?",
+                "choices": [
+                    "Some water moved into the air.",
+                    "Some water gathered into cloud drops.",
+                    "Some water fell from a cloud."
+                ],
+                "answer": "Some water moved into the air.",
+                "task_items": [],
+                "task_targets": []
+            },
+            {
+                "kind": "choice",
+                "prompt": "Which example is water gathering into tiny drops?",
+                "choices": [
+                    "Cloud drops form as air cools.",
+                    "Warm lake water moves into the air.",
+                    "Rain falls onto a garden."
+                ],
+                "answer": "Cloud drops form as air cools.",
+                "task_items": [],
+                "task_targets": []
+            },
+            {
+                "kind": "short",
+                "prompt": "Start with rain falling into a puddle. Draw or tell what could happen next.",
+                "choices": [],
+                "answer": "Model: The sun warms the puddle water, and some water moves into the air. Accept either event as a possible next step.",
+                "task_items": [],
+                "task_targets": []
+            },
+            {
+                "kind": "short",
+                "prompt": "How can you safely watch water change?",
+                "choices": [],
+                "answer": "Accept watching a small cup of water in a warm place with adult help, then checking its level later.",
+                "task_items": [],
+                "task_targets": []
+            }
+        ]
+    },
+    "alignment": []
+}

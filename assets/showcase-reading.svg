@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 360">
+<defs>
+ <linearGradient id="woods" x2="0" y2="1"><stop stop-color="#47bda2"/><stop offset=".75" stop-color="#fff5a1"/></linearGradient>
+ <g id="tree"><path fill="currentColor" d="M-9 0h23l-6-140 40-60-41 42 3-190h-21l5 126-45-45 46 68Z"/><g fill="currentColor"><ellipse cy="-280" rx="77" ry="93"/><circle cx="50" cy="-231" r="33"/><circle cx="-44" cy="-237" r="54"/></g></g>
+ <path id="leaf" d="M0 0Q-46-10-30-51Q5-41 0 0" fill="currentColor"/>
+</defs>
+<path fill="url(#woods)" d="M0 0h600v360H0z"/>
+<circle cx="325" cy="122" r="70" fill="#fff8cc"/>
+<g color="#61ac7f" opacity=".6"><use href="#tree" x="217" y="215"/><use href="#tree" x="399" y="202"/><use href="#tree" x="151" y="203"/></g>
+<path fill="#83b941" d="M0 194Q193 139 327 192T600 132V360H0Z"/>
+<path fill="#ffcf75" d="M292 360Q50 248 306 220Q400 208 279 182Q510 217 320 241Q169 266 462 360Z"/>
+<g color="#16695b"><use href="#tree" x="108" y="263"/><use href="#tree" x="482" y="271"/></g>
+<g color="#073f47"><use href="#tree" transform="translate(37 342) scale(1.43)"/><use href="#tree" transform="translate(569 355) scale(1.44)"/></g>
+<g transform="translate(340 241)">
+ <path fill="#da431d" d="M30 61Q124 61 104-23Q53-12 46 35Z"/><path fill="#ffefce" d="M104-23Q115 5 95 24L74-8Z"/>
+ <path fill="#f77923" d="M-44 76Q-46-22 7-12Q56-16 58 76Z"/>
+ <path fill="#fff4ca" d="M-19 76Q-22-16 5-12Q31-5 24 76Z"/>
+ <path fill="#ff8528" d="M-56-79-14-52H20L56-79 52-9 1 24-53-8Z"/>
+ <path fill="#fff7d5" d="M-53-8Q-14-10 0 9Q10-8 52-9L1 24Z"/>
+ <g fill="#422549"><circle cx="-23" cy="-20" r="5"/><circle cx="23" cy="-20" r="5"/><path d="M-9 7H9L0 16Z"/></g>
+</g>
+<path fill="#065358" d="M0 231Q111 240 230 336Q479 335 600 209V360H0Z"/>
+<g color="#0c8071"><use href="#leaf" x="117" y="304"/><use href="#leaf" x="150" y="319"/><use href="#leaf" x="525" y="309"/></g>
+<g fill="#f9d768"><circle cx="82" cy="224" r="6"/><circle cx="192" cy="145" r="5"/><circle cx="432" cy="117" r="6"/><circle cx="501" cy="224" r="5"/></g>
+</svg>

@@ -1,0 +1,11 @@
+AddType text/javascript .mjs
+Options -Indexes -MultiViews
+DirectoryIndex index.php
+<FilesMatch "(?i)(^error_log(?:\..*)?$|^\.|\.(sql|md|ini|env|bak|log|zip)$|^runtime.*)">
+    Require all denied
+</FilesMatch>
+RewriteEngine On
+RewriteRule "(^|/)\.|^(app|config)(/|$)" - [F,NC]
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteRule ^ index.php [END]

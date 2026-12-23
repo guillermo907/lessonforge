@@ -1,0 +1,16 @@
+{
+  "name": "chalkraft",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Local packaging, syntax and integration checks for Chalkraft",
+  "scripts": {
+    "dev": "node scripts/dev.mjs",
+    "build": "npm run build_hostgator",
+    "build_hostgator": "node scripts/package.mjs full",
+    "build:ai": "node scripts/package.mjs ai",
+    "build:auth": "node scripts/package.mjs auth",
+    "check": "node scripts/package.mjs check",
+    "test": "npm run check && php tests/contracts.php",
+    "test:e2e": "node tests/e2e.cjs"
+  }
+}

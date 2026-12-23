@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 360">
+<defs>
+ <linearGradient id="space" x2=".6" y2="1"><stop stop-color="#221752"/><stop offset=".62" stop-color="#54369c"/><stop offset="1" stop-color="#d169bd"/></linearGradient>
+ <linearGradient id="planet" x2=".8" y2=".4"><stop stop-color="#ffe797"/><stop offset="1" stop-color="#fa747c"/></linearGradient>
+ <pattern id="stars" width="143" height="106" patternUnits="userSpaceOnUse"><g fill="white"><circle cx="17" cy="43" r="2"/><circle cx="91" cy="71" r="1.4"/><circle cx="67" cy="12" r="2"/><path d="m118 26 3 8 7 3-7 2-3 8-2-8-9-2 9-3Z"/></g></pattern>
+ <clipPath id="disc"><circle r="111"/></clipPath>
+</defs>
+<path fill="url(#space)" d="M0 0h600v360H0z"/><path fill="url(#stars)" d="M0 0h600v360H0z"/>
+<g transform="translate(294 181) rotate(-24)">
+ <ellipse rx="232" ry="41" stroke="#ddaafc" stroke-width="16" fill="none"/>
+ <circle r="111" fill="url(#planet)"/>
+ <g clip-path="url(#disc)">
+ <path fill="#ffca77" d="M-115-61q117 40 230 0v31q-115 31-230 0Z"/>
+ <path fill="#db457e" d="M-115 42q105 34 230 0v65h-230Z"/>
+ <path fill="none" stroke="#ffe49e" stroke-width="8" d="M-115-32q120 38 230 0M-115 65q120 42 230 0"/>
+ <circle cx="-42" cy="-22" r="126" fill="none" stroke="#752772" stroke-width="28" opacity=".27"/>
+ </g>
+ <path d="M-232 0a232 41 0 0 0 464 0" stroke="#ffe8e1" stroke-width="16" fill="none"/>
+ <path d="M-251 0a251 55 0 0 0 502 0" stroke="#ffc4dc" stroke-width="3" fill="none"/>
+</g>
+<circle cx="85" cy="71" r="35" fill="#63d8eb"/><path fill="#3495d3" d="M55 53q53 47 55-6Q139 84 96 104 51 109 55 53"/>
+<circle cx="531" cy="294" r="39" fill="#b99bfb"/><g fill="#876ed3"><circle cx="518" cy="277" r="10"/><circle cx="542" cy="300" r="14"/><circle cx="512" cy="307" r="5"/></g>
+</svg>

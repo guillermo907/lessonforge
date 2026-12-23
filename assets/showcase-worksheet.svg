@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 360">
+<defs>
+ <pattern id="cloth" width="42" height="42" patternUnits="userSpaceOnUse"><path fill="#ffb788" d="M0 0h42v42H0z"/><path stroke="#ec6958" opacity=".48" stroke-width="21" d="M10 0v42M0 10h42"/></pattern>
+ <g id="slice">
+  <path d="M0-4-57-142Q0-168 57-142Z" fill="#c75e32"/>
+  <path d="M0-5-56-139Q0-163 56-139Z" fill="#ffb349"/>
+  <path d="M0-5-48-122Q0-145 48-122Z" fill="#ffe479"/>
+  <circle cx="-17" cy="-99" r="18" fill="#ee513a"/><circle cx="8" cy="-52" r="12" fill="#e94432"/>
+  <path d="M9-104q6-26 28-15-7 21-28 15M-9-72q-18 2-13 18 15-1 13-18" fill="#287958"/>
+  <path d="M-27-134q11-5 25-4" stroke="#ffe6ad" stroke-width="5" stroke-linecap="round"/>
+  <g fill="#fff4c5"><circle cx="19" cy="-80" r="6"/><circle cx="-27" cy="-118" r="4"/><circle cx="-8" cy="-36" r="3"/></g>
+ </g>
+</defs>
+<path fill="url(#cloth)" d="M0 0h600v360H0z"/>
+<g transform="translate(199 187)">
+<circle cy="10" r="176" fill="#a33135" opacity=".45"/><circle r="175" fill="#fff9dc"/><circle r="161" fill="#274d77"/><circle r="155" fill="#396392"/>
+<use href="#slice"/><use href="#slice" transform="rotate(90)"/><use href="#slice" transform="rotate(135)"/><use href="#slice" transform="rotate(180)"/><use href="#slice" transform="rotate(225)"/><use href="#slice" transform="rotate(270)"/><use href="#slice" transform="rotate(315)"/>
+<path fill="none" stroke="#fff8d1" stroke-width="3" stroke-dasharray="7 6" d="M10-10 59-141Q120-116 142-58Z"/>
+</g>
+<g transform="translate(402 155) rotate(48)"><use href="#slice"/></g>
+<g transform="translate(392 186) rotate(-8)">
+ <rect y="9" width="165" height="159" rx="6" fill="#a63e42" opacity=".5"/><rect width="165" height="159" rx="6" fill="#fffbdf"/>
+ <path stroke="#b6d5df" stroke-width="2" d="M5 32h155M5 58h155M5 84h155M5 110h155M5 136h155"/>
+ <path stroke="#416193" stroke-width="5" fill="none" stroke-linecap="round" d="M86 56v49m-17-24h35M29 85h17m-13-17 7-5v14M38 94c-21 11 17 21 7 5l-12-9q-11-11 11-1M122 82h19m-15-15 7-6v13m-3 18h11l-13 18"/>
+ <path fill="#89ccbb" d="m40-11 82 4-1 23-85-4Z"/>
+</g>
+<path stroke="#234c67" stroke-width="14" d="m544 327 39-156"/><path stroke="#ffd454" stroke-width="9" d="m544 327 39-156"/>
+</svg>

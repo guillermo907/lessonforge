@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chalkraft · Showcase preview</title>
+<style>
+@font-face{font-family:DM;src:url('/assets/dm-sans.woff2')}
+@font-face{font-family:Fraunces;src:url('/assets/fraunces.woff2')}
+*{box-sizing:border-box}
+body{margin:0;background:#e7e3f1;color:#272941;font:16px/1.5 DM,system-ui,sans-serif}
+main{width:min(1180px,92%);margin:auto;padding:42px 0 80px}
+.brand{font-size:22px;font-weight:700;letter-spacing:-1px;border-bottom:1px solid #c8c5d8;padding-bottom:18px}
+section{margin-top:clamp(50px,8vh,100px)}
+header{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:24px}
+h1{font:500 clamp(32px,4vw,56px)/1.1 Fraunces,Georgia,serif;letter-spacing:-.04em;margin:0}
+nav{display:flex;gap:10px}
+button{font:inherit;cursor:pointer;color:inherit;border:1px solid #bcbcd1;background:#faf9fc;border-radius:50%;width:44px;height:44px}
+button:disabled{opacity:.45;cursor:default}
+.track{display:grid;grid-auto-flow:column;grid-auto-columns:calc((100% - 40px)/3);gap:20px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:thin;padding:4px 0 14px}
+article{min-width:0;background:#faf9fc;border:1px solid #c9c5d7;border-radius:20px;overflow:hidden;display:flex;flex-direction:column;scroll-snap-align:start;box-shadow:0 8px 24px #3122540d}
+article img{display:block;width:100%;aspect-ratio:5/3;object-fit:cover}
+.copy{padding:22px;display:flex;flex-direction:column;flex:1}
+.meta{font-size:13px;font-weight:700;color:#873569}
+h2{font:500 clamp(23px,2.3vw,32px)/1.15 Fraunces,Georgia,serif;letter-spacing:-.035em;margin:10px 0}
+p{color:#49536b;margin:0 0 22px}
+a{display:block;margin-top:auto;border-top:1px solid #d4d0dd;padding-top:16px;color:#3b42a2;text-decoration:none;font-weight:700}
+.note{font-size:14px;color:#555b73;margin-top:18px}
+@media(max-width:850px){.track{grid-auto-columns:calc((100% - 20px)/2)}}
+@media(max-width:560px){.track{grid-auto-columns:90%;gap:14px}main{padding-top:20px}header{align-items:flex-start}button{width:36px;height:36px}.copy{padding:17px}}
+</style>
+</head>
+<body><main>
+<div class="brand">Chalkraft</div>
+<section aria-label="Teaching ideas preview">
+<header><h1>What will you teach next?</h1><nav aria-label="Carousel controls"><button id="prev" aria-label="Previous">←</button><button id="next" aria-label="Next">→</button></nav></header>
+<div class="track" id="track" tabindex="0" aria-label="Teaching ideas">
+<article><img src="/assets/showcase-lesson.webp" alt="Geometric mountains, clouds, lake and winding stream"><div class="copy"><span class="meta">Full lesson · Grade 5</span><h2>Where does the rain go?</h2><p>Trace a drop of water from a mountain lake to a cloud with slides and a hands-on activity.</p><a href="/#create">Use this idea →</a></div></article>
+<article><img src="/assets/showcase-worksheet.webp" alt="Graphic overhead illustration of a sliced pizza and fresh basil"><div class="copy"><span class="meta">Worksheet · Grade 3</span><h2>Pizza shop fractions</h2><p>Share a pizza in equal slices. Practice halves, quarters and eighths on a printable worksheet.</p><a href="/#create">Use this idea →</a></div></article>
+<article><img src="/assets/showcase-quiz.webp" alt="A sailboat on the Nile near date palms and distant pyramids"><div class="copy"><span class="meta">Quiz · Grade 6</span><h2>Secrets of ancient Egypt</h2><p>Find out what students know about the Nile, the pyramids and daily life. Includes an answer key.</p><a href="/#create">Use this idea →</a></div></article>
+<article><img src="/assets/showcase-flashcards.webp" alt="Ringed planet and smaller planets against a starry sky"><div class="copy"><span class="meta">Flashcards · Grade 4</span><h2>A tour of the solar system</h2><p>Turn planet clues into a study deck students can use to quiz a partner.</p><a href="/#create">Use this idea →</a></div></article>
+<article><img src="/assets/showcase-reading.webp" alt="A russet fox on a winding woodland trail"><div class="copy"><span class="meta">Leveled reading · Grade 3</span><h2>The fox on the forest trail</h2><p>Explore one woodland adventure at three reading levels, with vocabulary and questions.</p><a href="/#create">Use this idea →</a></div></article>
+<article><img src="/assets/showcase-song.webp" alt="A whale swimming through a colorful underwater landscape"><div class="copy"><span class="meta">Song / chant · Grade 2</span><h2>Sing like a whale</h2><p>Teach how whales communicate with a chorus the whole class can sing together.</p><a href="/#create">Use this idea →</a></div></article>
+</div>
+<p class="note">Artwork direction preview · Editorial print illustration</p>
+</section>
+</main>
+<script>
+const track=document.querySelector('#track'),prev=document.querySelector('#prev'),next=document.querySelector('#next');
+function update(){prev.disabled=track.scrollLeft<2;next.disabled=track.scrollLeft+track.clientWidth>=track.scrollWidth-2}
+function move(direction){const step=track.children[1].offsetLeft-track.children[0].offsetLeft;track.scrollBy({left:direction*step,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'})}
+prev.onclick=()=>move(-1);next.onclick=()=>move(1);track.addEventListener('scroll',update,{passive:true});window.addEventListener('resize',update);update();
+</script>
+</body></html>

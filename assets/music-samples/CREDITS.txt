@@ -1,0 +1,43 @@
+Chalkraft recorded instrument subset
+
+Steinway B grand: Versilian Studios / Sam Gossner (VCSL), CC0 1.0.
+https://github.com/sgossner/VCSL/tree/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e
+Upright bass: D. Smolken / Karoryfer Samples, CC0 1.0.
+https://github.com/smpldsnds/sfzinstruments-dsmolken-double-bass/tree/0d093e8baf1ca8ce6ae0c7d250a0465f2c70774c
+Rim count-in: Versilian Studios / Karoryfer Samples / Austin McMahon, Virtuosity Drums, CC0 1.0.
+https://github.com/sfzinstruments/virtuosity_drums/tree/9f04cf9a734527edfbb0a4eee1f674e45bbf71bc
+
+JazzCoda curated the source recordings; Chalkraft uses a compact MP3 subset with pitch spacing, two piano touch layers, alternate bass plucks, trimmed natural decay and short tail fades. The CC0 license is included.
+
+Sample provenance (Chalkraft filename — JazzCoda filename — source recording):
+piano-44-soft.mp3 — grandSteinway-dynamic-6bf3d90bafef9154.m4a — Chordophones/Zithers/Grand Piano, Steinway B/NoSus/JHPiano_NoSus_Close_G#2_vl2_rr1.wav
+piano-44-medium.mp3 — grandSteinway-dynamic-4bffe50db1aa6264.m4a — Chordophones/Zithers/Grand Piano, Steinway B/NoSus/JHPiano_NoSus_Close_G#2_vl3_rr1.wav
+piano-48-soft.mp3 — grandSteinway-JHPiano_NoSus_Close_C3_vl2_rr1.m4a — Chordophones/Zithers/Grand Piano, Steinway B/NoSus/JHPiano_NoSus_Close_C3_vl2_rr1.wav
+piano-48-medium.mp3 — grandSteinway-JHPiano_NoSus_Close_C3_vl3_rr1.m4a — Chordophones/Zithers/Grand Piano, Steinway B/NoSus/JHPiano_NoSus_Close_C3_vl3_rr1.wav
+piano-52-soft.mp3 — grandSteinway-JHPiano_NoSus_Close_E3_vl2_rr1.m4a — Chordophones/Zithers/Grand Piano, Steinway B/NoSus/JHPiano_NoSus_Close_E3_vl2_rr1.wav
+piano-52-medium.mp3 — grandSteinway-JHPiano_NoSus_Close_E3_vl3_rr1.m4a — Chordophones/Zithers/Grand Piano, Steinway B/NoSus/JHPiano_NoSus_Close_E3_vl3_rr1.wav
+piano-56-soft.mp3 — grandSteinway-JHPiano_NoSus_Close_Gs3_vl2_rr1.m4a — Chordophones/Zithers/Grand Piano, Steinway B/NoSus/JHPiano_NoSus_Close_G#3_vl2_rr1.wav
+piano-56-medium.mp3 — grandSteinway-JHPiano_NoSus_Close_Gs3_vl3_rr1.m4a — Chordophones/Zithers/Grand Piano, Steinway B/NoSus/JHPiano_NoSus_Close_G#3_vl3_rr1.wav
+piano-60-soft.mp3 — grandSteinway-JHPiano_NoSus_Close_C4_vl2_rr1.m4a — Chordophones/Zithers/Grand Piano, Steinway B/NoSus/JHPiano_NoSus_Close_C4_vl2_rr1.wav
+piano-60-medium.mp3 — grandSteinway-JHPiano_NoSus_Close_C4_vl3_rr1.m4a — Chordophones/Zithers/Grand Piano, Steinway B/NoSus/JHPiano_NoSus_Close_C4_vl3_rr1.wav
+piano-64-soft.mp3 — grandSteinway-JHPiano_NoSus_Close_E4_vl2_rr1.m4a — Chordophones/Zithers/Grand Piano, Steinway B/NoSus/JHPiano_NoSus_Close_E4_vl2_rr1.wav
+piano-64-medium.mp3 — grandSteinway-JHPiano_NoSus_Close_E4_vl3_rr1.m4a — Chordophones/Zithers/Grand Piano, Steinway B/NoSus/JHPiano_NoSus_Close_E4_vl3_rr1.wav
+piano-68-soft.mp3 — grandSteinway-JHPiano_NoSus_Close_Gs4_vl2_rr1.m4a — Chordophones/Zithers/Grand Piano, Steinway B/NoSus/JHPiano_NoSus_Close_G#4_vl2_rr1.wav
+piano-68-medium.mp3 — grandSteinway-JHPiano_NoSus_Close_Gs4_vl3_rr1.m4a — Chordophones/Zithers/Grand Piano, Steinway B/NoSus/JHPiano_NoSus_Close_G#4_vl3_rr1.wav
+piano-72-soft.mp3 — grandSteinway-JHPiano_NoSus_Close_C5_vl2_rr1.m4a — Chordophones/Zithers/Grand Piano, Steinway B/NoSus/JHPiano_NoSus_Close_C5_vl2_rr1.wav
+piano-72-medium.mp3 — grandSteinway-JHPiano_NoSus_Close_C5_vl3_rr1.m4a — Chordophones/Zithers/Grand Piano, Steinway B/NoSus/JHPiano_NoSus_Close_C5_vl3_rr1.wav
+piano-76-soft.mp3 — grandSteinway-JHPiano_NoSus_Close_E5_vl2_rr1.m4a — Chordophones/Zithers/Grand Piano, Steinway B/NoSus/JHPiano_NoSus_Close_E5_vl2_rr1.wav
+piano-76-medium.mp3 — grandSteinway-JHPiano_NoSus_Close_E5_vl3_rr1.m4a — Chordophones/Zithers/Grand Piano, Steinway B/NoSus/JHPiano_NoSus_Close_E5_vl3_rr1.wav
+piano-80-soft.mp3 — grandSteinway-JHPiano_NoSus_Close_Gs5_vl2_rr1.m4a — Chordophones/Zithers/Grand Piano, Steinway B/NoSus/JHPiano_NoSus_Close_G#5_vl2_rr1.wav
+piano-80-medium.mp3 — grandSteinway-JHPiano_NoSus_Close_Gs5_vl3_rr1.m4a — Chordophones/Zithers/Grand Piano, Steinway B/NoSus/JHPiano_NoSus_Close_G#5_vl3_rr1.wav
+bass-34-0.mp3 — upright-original-e26a88658032578d9b6114192b5651e171c013a7.m4a — pizz/pizz_bb1_pa.wav
+bass-34-1.mp3 — upright-original-51b2d7d2803e2bcc04ee9e713f4868ca25c3e0a0.m4a — pizz/pizz_bb1_pb.wav
+bass-38-0.mp3 — upright-original-e66a3acf58cf18e7aad772dfea1fc37b97f66e09.m4a — pizz/pizz_d2_pa.wav
+bass-38-1.mp3 — upright-original-9b6b5c3b9488f2d5f2bed8640ed5939ace17e535.m4a — pizz/pizz_d2_pb.wav
+bass-41-0.mp3 — upright-original-4a8bbea8417c6a27bb1c9444c74653156b6827d7.m4a — pizz/pizz_f2_pa.wav
+bass-41-1.mp3 — upright-original-6427c8645794f1cfbe4baf329ceecf5017c10555.m4a — pizz/pizz_f2_pb.wav
+bass-45-0.mp3 — upright-original-58db61b2e78f011225fd9ea4d09784c5c8bf0577.m4a — pizz/pizz_a2_pa.wav
+bass-45-1.mp3 — upright-original-2f42fe86b4439655d916c5e6000b4693e360a0ae.m4a — pizz/pizz_a2_pb.wav
+bass-48-0.mp3 — upright-original-f33e5863c264c1dff6aa52c47b3c85a0627a90e1.m4a — pizz/pizz_c3_pa.wav
+bass-48-1.mp3 — upright-original-798281c1fca2df90181b20fb306bcd3ca4af5e92.m4a — pizz/pizz_c3_pb.wav
+rim.mp3 — rim-0-75-0.m4a — upstream studio recording
