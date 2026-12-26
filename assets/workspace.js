@@ -39,7 +39,6 @@
   const library=()=>home.resources.map(r=>[r.id,r.title]);
   function title(name,sub){
     host.replaceChildren();
-    node(host,'small',page==='games'?t('CLASSROOM GAMES','JUEGOS DE CLASE'):t('SCHOOL LIBRARY','BIBLIOTECA ESCOLAR'),'ws-caption');
     node(host,'h1',name);node(host,'p',sub);
   }
   function link(parent,text,href){
@@ -54,7 +53,8 @@
       const card=panel(grid);node(card,'small',role(s.access_level),'ws-caption');node(card,'h2',s.name);
       action(card,t('Open library','Abrir biblioteca'),()=>school(s.id),'primary');
     });
-    const form=panel(grid);node(form,'h2',t('Create a school','Crear escuela'));
+    const form=panel(grid);form.classList.add('new-school');
+    node(form,'h2',t('Create a school','Crear escuela'));
     const name=input(form,t('School name','Nombre de la escuela'));
     action(form,t('Create school','Crear escuela'),async()=>{
       if(!name.reportValidity())return;
@@ -228,7 +228,7 @@
     link(nav,t('Generate a set with AI','Generar tarjetas con IA'),'?game=1#create');
     const sources=home.resources.filter(r=>['quiz','worksheet','flashcards','lesson','series','reading'].includes(r.kind));
     if(!sources.length){node(host,'p',t('Create a set to start playing.','Crea un conjunto para empezar.'));return;}
-    const settings=panel(host);
+    const settings=panel(host);settings.classList.add('game-settings');
     const source=select(settings,t('Question set','Conjunto de preguntas'),sources.map(r=>[r.id,r.title]),selected||sources[0].id);
     const opts=row(settings);
     const teamCount=select(opts,t('Teams','Equipos'),[1,2,3,4].map(i=>[i,i===1?t('Solo','Individual'):i]));
@@ -238,8 +238,11 @@
     action(links,t('Edit set','Editar conjunto'),()=>location.assign(root+'edit/'+source.value));
     action(links,t('Host live','Clase en vivo'),()=>location.assign(root+'teach?resource='+source.value));
     const grid=node(host,'div','','ws-grid');
-    modes.forEach(([mode,label,desc],i)=>{
-      const card=panel(grid);card.classList.add('ws-mode');node(card,'small','0'+(i+1),'ws-caption');node(card,'h2',label);node(card,'p',desc);
+    const modeArt={race:'quiz',memory:'flashcards',match:'organiser',spell:'worksheet',board:'lesson'};
+    modes.forEach(([mode,label,desc])=>{
+      const card=panel(grid);card.classList.add('ws-mode');const art=node(card,'img');
+      art.src=root+'assets/'+modeArt[mode]+'.svg';art.alt='';art.width=58;
+      node(card,'h2',label);node(card,'p',desc);
       action(card,t('Play ','Jugar ')+label,async()=>{
         const set=await request('play',{resource:Number(source.value)});
         const seen=new Set(),answers=new Set();

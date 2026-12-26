@@ -60,8 +60,8 @@ function cloudCallback(): never {
         break;
     }
     session_write_close();
-    echo '<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Chalkraft</title><p>'.
-        e($ok?t('Connected. Return to Chalkraft.','Conexión lista. Vuelve a Chalkraft.'):
+    echo '<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Planea tu Clase</title><p>'.
+        e($ok?t('Connected. Return to Planea tu Clase.','Conexión lista. Vuelve a Planea tu Clase.'):
         t('Authorization failed. Close this window and retry.','No se autorizó el acceso. Cierra esta ventana y vuelve a intentarlo.')).'</p>';
     if ($ok) echo '<script src="'.e(url('assets/connected.js')).'"></script>';
     exit;

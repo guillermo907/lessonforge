@@ -41,8 +41,12 @@
    const tokens={
      'paper':bg,'surface':surface,'ink':text,'green':accent,'accent':accent,'secondary':section,'highlight':highlight,'muted':muted,
      'accent-raw':raw.accent,'secondary-raw':raw.section,'highlight-raw':raw.highlight,
+     'wash-accent':hex(raw.wash_colors?.accent)?raw.wash_colors.accent:raw.accent,
+     'wash-section':hex(raw.wash_colors?.section)?raw.wash_colors.section:raw.section,
+     'wash-highlight':hex(raw.wash_colors?.highlight)?raw.wash_colors.highlight:raw.highlight,
      'surface-raised':raised,'surface-alt':surfaceAlt,'header':header,'deep':header,
      'header-ink':text,'on-accent':onAccent,'on-secondary':onSection,'on-highlight':onHighlight,
+     'control-edge':safe(mix(surface,text,.48),[surface,raised,surfaceAlt,bg],dark,3.05),
      'line':mix(surface,text,dark?.22:.21),'strong-line':mix(surface,text,dark?.38:.36),
      'mint':mint,'secondary-wash':secondaryWash,'highlight-wash':highlightWash,
      'lime':highlight,'room-start':room,'room-end':roomEnd,'radius':'18px',
@@ -59,6 +63,10 @@
        'room-start':bg,'room-end':bg
      });
    }
+   // Keep the silhouette close to the wordmark, with a single saturated page.
+   tokens['owl-ink']=safe(mix(text,accent,.14),[surface,bg],dark,7);
+   tokens['owl-page']=safe(accent,[surface,bg],dark,4.5);
+   tokens['owl-brow']=safe(mix(accent,text,.52),[surface,bg],dark,5);
    return {dark,gradients,bg,surface,text,accent,section,highlight,muted,tokens};
  }
  function apply(node,raw){
@@ -66,7 +74,11 @@
    for(const [key,value] of Object.entries(resolved.tokens))node.style.setProperty('--'+key,value);
    node.dataset.dark=resolved.dark?'1':'0';
    node.dataset.gradients=resolved.gradients?'1':'0';
+   node.style.setProperty('--pattern-opacity',(raw.pattern_opacity??100)/100);
+   node.dataset.backgroundShapes=raw.background_shapes||'theme';
    node.dataset.themeStyle=raw.style==='classic'?'classic':'modern';
+   if(!resolved.dark&&raw.finish)node.dataset.lightFinish=raw.finish;
+   else delete node.dataset.lightFinish;
    if(node===document.documentElement){
      const modern=document.getElementById('modern-theme-css');
      if(modern)modern.media=raw.style==='classic'?'not all':'all';

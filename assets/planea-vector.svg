@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" aria-hidden="true" width="40" height="40" style="flex:none">
+<g fill="var(--owl-ink,currentColor)">
+<path d="M33 10Q50 1 67 10L50 23Z M25 16Q16 30 25 44Q10 62 24 75Q38 81 50 94L59 85Q53 78 51 72L40 82C20 64 22 52 38 42Q21 34 30 19ZM75 16Q84 30 75 44Q86 53 82 74Q72 76 63 83C42 62 50 49 64 41Q78 33 70 19Z"/>
+<path d="M2 42l7 3v32q21 1 41 17 20-16 41-17V45l7-3v42q-25 0-48 15Q27 84 2 84Z"/>
+<path fill-rule="evenodd" d="M39 27a5 5 0 1 0 .01 0M37 29a1.5 1.5 0 1 0 .01 0M61 27a5 5 0 1 0 .01 0M63 29a1.5 1.5 0 1 0 .01 0"/>
+</g>
+<g fill="var(--owl-brow,#099d88)">
+<path d="M23 1C31 11 42 6 50 19C58 6 69 11 77 1Q80 14 63 17Q51 20 52 31Q55 34 50 40Q45 34 48 31Q49 20 37 17Q20 14 23 1Z"/>
+<path fill="var(--owl-page,#099d88)" fill-rule="evenodd" d="M38 42Q47 46 49 52Q45 61 51 72L40 82Q12 59 38 42ZM38 50Q37 58 29 59Q37 60 38 68Q39 60 47 59Q39 58 38 50Z"/>
+</g></svg>

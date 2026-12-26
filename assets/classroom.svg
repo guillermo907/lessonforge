@@ -22,8 +22,29 @@
   <path d="M-32 1Q-38-40-10-39L7-46 4-40Q38-44 33 0Z"/>
   <path d="M-20 49q20 20 40 0" fill="none" stroke="white" stroke-width="3" opacity=".16"/>
  </g>
- <g id="braids" fill="currentColor">
-  <use href="#pupil"/><circle cy="-5" r="39"/><circle cx="-34" cy="-28" r="20"/><circle cx="34" cy="-28" r="20"/>
+ <g id="pigtails" fill="currentColor">
+  <use href="#pupil"/>
+  <path d="M-27-27Q-44-34-49-16t-7 42q20-2 27-21M27-27Q44-34 49-16t7 42Q36 24 29 5"/>
+ </g>
+ <g id="bob" fill="currentColor">
+  <use href="#pupil"/>
+  <path d="M-37 31Q-41 11-37-14Q-30-44 3-43Q38-41 41-11L43 34Q19 49-10 43Q-27 41-37 31Z"/>
+ </g>
+ <g id="swept" fill="currentColor">
+  <use href="#pupil"/>
+  <path d="M-32 3Q-42-18-29-34Q-14-52 15-43Q26-40 38-49Q39-36 33-28L41-31Q40-20 32-13L26 6Q1-16-32 3Z"/>
+ </g>
+ <g id="bun" fill="currentColor">
+  <use href="#pupil"/>
+  <ellipse cx="10" cy="-47" rx="20" ry="15" transform="rotate(-12 10 -47)"/>
+ </g>
+ <g id="braid" fill="currentColor">
+  <use href="#pupil"/>
+  <path d="M13-32Q38-20 34 7Q39 10 35 22Q42 28 37 39Q43 45 38 57L45 67Q34 73 29 63L30 54Q22 50 27 39Q20 33 25 23Q19 15 23 7Z"/>
+ </g>
+ <g id="cropped" fill="currentColor">
+  <use href="#pupil" transform="scale(.91 .90) translate(0 5)"/>
+  <path d="M-29-13Q-37-29-15-34Q-5-40 3-33Q16-39 23-31Q34-30 30-14Z"/>
  </g>
  <g id="curls" fill="currentColor">
   <use href="#pupil"/>
@@ -63,14 +84,15 @@
  <path fill="url(#jacket)" d="M336 387L385 418 390 393Q431 401 439 459L455 672H253L283 438Q290 401 336 387"/>
  <path fill="#fff4c8" d="M336 389L385 417 389 392 402 516Z"/>
  <path fill="#956ad0" d="M336 385L311 414 335 422 323 442 395 516ZM390 389L409 406 404 422 418 428 403 510Z"/>
- <path fill="#dd6643" d="M429 449L520 392 565 314
-   Q564 304 559 296L551 283Q549 275 556 278L569 291
-   577 254Q579 247 585 251L581 283
-   594 259Q599 254 602 261L590 288
-   606 269Q613 265 613 273L598 295
-   614 284Q621 282 620 289L601 309Q596 316 586 322
-   L546 421 437 500Z"/>
- <path fill="#4e378a" d="M399 413Q427 395 455 424L511 389 546 434 439 510 406 475"/>
+ <path fill="#dd6643" d="M493 419Q505 394 515 359
+   Q511 350 505 343L496 333Q491 326 497 325Q501 324 512 335
+   L511 310Q512 304 517 306L522 329
+   526 302Q529 297 533 301L531 328
+   539 308Q544 304 547 309L540 332
+   549 321Q554 317 557 323L547 343Q544 353 535 362
+   L528 421Q526 438 514 448Z"/>
+ <path fill="#4e378a" d="M399 413Q427 395 455 424L493 407
+   Q504 421 531 424Q530 444 515 455L439 493 406 475Z"/>
  <path fill="#261e53" d="M285 430Q315 404 327 447L345 513 404 499 421 548 331 572Q297 571 290 531Z"/>
  <path fill="#fff4c7" d="M391 471Q440 465 466 489Q494 456 544 457L523 514 472 535 411 526Z"/>
  <path fill="#f65a50" stroke="#442652" stroke-width="4" d="M386 480L465 499 550 465 527 524 474 544 411 535Z"/>
@@ -83,25 +105,25 @@
 </g>
 <!-- Rows of students, each facing the lesson -->
 <g color="#805598">
- <use href="#braids" transform="translate(233 589) scale(.86)"/><use href="#pupil" x="351" y="603"/>
- <use href="#curls" x="493" y="578"/><use href="#pupil" x="645" y="573"/>
- <use href="#hand" transform="translate(645 573) rotate(8)"/><use href="#braids" x="792" y="547"/>
+ <use href="#pigtails" transform="translate(233 589) scale(.86)"/><use href="#cropped" x="351" y="603"/>
+ <use href="#curls" x="493" y="578"/><use href="#swept" x="645" y="573"/>
+ <use href="#hand" transform="translate(651 592) rotate(9) scale(.85 .80)"/><use href="#bun" x="792" y="547"/>
 </g>
 <path fill="#654191" d="M128 682L900 612V800H128Z"/>
 <g color="#433279">
- <use href="#curls" x="147" y="665"/><use href="#pupil" x="294" y="666"/>
- <use href="#hand" transform="translate(294 666) scale(-1.1 1.5) rotate(8)"/>
- <use href="#braids" x="422" y="662"/><use href="#pupil" x="560" y="649"/>
- <use href="#curls" x="726" y="643"/><use href="#pupil" x="866" y="616"/>
- <use href="#hand" transform="translate(866 616) scale(-1.2 1.6)"/>
+ <use href="#curls" x="147" y="665"/><use href="#swept" x="294" y="666"/>
+ <use href="#hand" transform="translate(292 668) scale(-.9 .9) rotate(8)"/>
+ <use href="#bob" x="422" y="662"/><use href="#cropped" x="560" y="649"/>
+ <use href="#braid" x="726" y="643"/><use href="#pupil" x="866" y="616"/>
+ <use href="#hand" transform="translate(868 622) scale(-.9 .92) rotate(10)"/>
 </g>
 <path fill="#342766" d="M80 769L900 715V800H80Z"/>
 <g color="#211c50">
- <use href="#braids" transform="translate(68 760) scale(1.25)"/>
- <use href="#pupil" transform="translate(237 754) scale(1.38)"/>
+ <use href="#bun" transform="translate(68 760) scale(1.25)"/>
+ <use href="#swept" transform="translate(237 754) scale(1.38)"/>
  <use href="#curls" transform="translate(412 767) scale(1.35)"/>
- <use href="#braids" transform="translate(591 754) scale(1.34)"/>
- <use href="#hand" transform="translate(591 754) scale(1.38 1.58) rotate(4)"/>
- <use href="#pupil" transform="translate(810 745) scale(1.6)"/>
+ <use href="#pigtails" transform="translate(591 754) scale(1.25)"/>
+ <use href="#hand" transform="translate(593 754) scale(1.12 1.08) rotate(4)"/>
+ <use href="#bob" transform="translate(810 745) scale(1.48)"/>
 </g>
 </svg>

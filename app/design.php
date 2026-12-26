@@ -13,11 +13,69 @@ const THEMES=[
     'meadow'=>['21402C','40702C','F5FAE7','FFE783'],
     'cosmos'=>['272955','514BB1','F0F2FF','9BEADF'],
     'sunrise'=>['442D24','A54813','FFFAE9','FFCF71'],
-    'ink'=>['1F2938','425B76','F2F5F7','FFDC62']
+    'ink'=>['1F2938','425B76','F2F5F7','FFDC62'],
+    'blueprint'=>['173A59','245A96','EAF3FF','C9DFFF'],
+    'notebook'=>['493B2C','8F4929','FFF9EF','F5D89C'],
+    'deepsea'=>['102C46','166582','EEF8FA','A4F2EE'],
+    'laboratory'=>['162C3C','075D68','F0FAFA','A4F0D2'],
+    'evergreens'=>['172F28','356449','F0F6EC','E5ECA4'],
+    'canyon'=>['422820','963E29','FCF0E4','FFC780'],
+    'museum'=>['302D3B','6B3C56','FBF7ED','EBCD86'],
+    'aurora'=>['222340','6144A3','F6F3FF','B4F4C9'],
+    'orchard'=>['363625','526122','FBFBE9','F4CF79'],
+    'metro'=>['1C2F44','214F9F','F3F7FE','FFCA92'],
 ];
 const SECTION_COLORS=['objectives'=>'196958','vocabulary'=>'664399','activity'=>'955013',
     'exit'=>'A33653','worksheet'=>'146184','quiz'=>'484AA0','hook'=>'8D3E21'];
-const RESOURCE_FONTS=['classic'=>'Georgia','modern'=>'Arial','book'=>'Cambria','rounded'=>'Trebuchet MS'];
+const RESOURCE_FONTS=['classic'=>'Georgia','modern'=>'Arial','book'=>'Cambria','rounded'=>'Trebuchet MS','mono'=>'Courier New','humanist'=>'Verdana'];
+// Names, typography and shape families form a saved resource theme, independently of the site's appearance.
+const RESOURCE_DESIGNS=[
+    'grove'=>['Forest field notes','Notas del bosque','Botanical corners · warm serif','Esquinas botánicas · serif cálida','classic','modern','soft','left','tint',false],
+    'tide'=>['Coastal','Costa','Ocean ribbons · open typography','Ondas del mar · tipografía abierta','rounded','humanist','round','left','tint',false],
+    'clay'=>['Terracotta studio','Taller de terracota','Geometric mosaics · editorial serif','Mosaicos geométricos · serif editorial','book','modern','square','left','outline',false],
+    'iris'=>['Lavender orbit','Órbita lavanda','Soft circular forms · friendly type','Formas circulares suaves · tipografía amable','rounded','rounded','round','center','tint',false],
+    'lagoon'=>['Sky classroom','Aula celeste','Airy gradient · structured headings','Degradado ligero · títulos estructurados','modern','humanist','soft','left','tint',false],
+    'berry'=>['Paper collage','Collage de papel','Cut-paper shapes · playful lettering','Formas de papel · letras alegres','rounded','modern','round','center','tint',false],
+    'meadow'=>['Science garden','Jardín científico','Nature-inspired grid · clear type','Retícula natural · tipografía clara','humanist','modern','square','left','outline',false],
+    'cosmos'=>['Stargazer','Observatorio','Night-sky canvas · bright titles','Cielo nocturno · títulos luminosos','rounded','modern','soft','center','tint',true],
+    'sunrise'=>['Daybreak','Amanecer','Mountain silhouettes · literary type','Siluetas de montañas · tipografía literaria','classic','rounded','soft','center','tint',false],
+    'ink'=>['Editorial minimal','Editorial minimalista','Crisp borders · monochrome structure','Bordes limpios · estructura monocromática','modern','modern','square','left','plain',false],
+    'blueprint'=>['Drafting board','Tablero de diseño','Engineering grid · technical type','Cuadrícula técnica · tipografía técnica','mono','modern','square','left','outline',false],
+    'notebook'=>['Notebook','Cuaderno','Ruled paper · bookish headings','Papel rayado · títulos de libro','book','rounded','square','left','outline',false],
+    'deepsea'=>['Ocean trenches','Fosas oceánicas','Bathymetric contours · luminous accents','Contornos submarinos · acentos luminosos','rounded','humanist','soft','left','tint',true],
+    'laboratory'=>['Discovery lab','Laboratorio de descubrimientos','Instrument diagrams · crisp technical type','Diagramas de instrumentos · tipografía técnica','modern','humanist','square','left','outline',false],
+    'evergreens'=>['Pine canopy','Dosel de pinos','Layered mountain forest · field-guide typography','Bosque de montaña por capas · estilo de guía de campo','book','modern','soft','left','tint',true],
+    'canyon'=>['Canyon layers','Estratos del cañón','Sandstone strata · strong serif headings','Estratos de arenisca · títulos con serif','book','modern','square','left','outline',false],
+    'museum'=>['Museum collection','Colección de museo','Archival mats · fine corner details','Marcos de archivo · esquinas ornamentadas','classic','modern','square','center','plain',false],
+    'aurora'=>['Aurora ribbons','Cintas de aurora','Translucent ribbons · modern display type','Cintas translúcidas · títulos modernos','modern','rounded','round','center','tint',true],
+    'orchard'=>['Orchard press','Grabados del huerto','Leaf prints · warm paper','Grabados de hojas · papel cálido','classic','humanist','round','center','tint',false],
+    'metro'=>['Transit atlas','Atlas de transporte','Route maps · clear graphic labels','Mapas de rutas · etiquetas claras','humanist','modern','square','left','outline',false],
+];
+function resourceThemeKey(array $data): string {
+    return isset(THEMES[$data['theme']??''])?$data['theme']:'grove';
+}
+function resourceDesigns(): array {
+    $out=[];
+    foreach (RESOURCE_DESIGNS as $id=>[$en,$es,$description,$descriptionEs,$font,$body,$frame,$align,$card,$dark]) {
+        $out[$id]=['name'=>t($en,$es),'description'=>t($description,$descriptionEs),'font'=>$font,'body'=>$body,
+            'frame'=>$frame,'align'=>$align,'card'=>$card,'dark'=>$dark];
+    }
+    return $out;
+}
+function resourceFont(array $data): string {
+    return RESOURCE_FONTS[$data['font']??RESOURCE_DESIGNS[resourceThemeKey($data)][4]]??'Arial';
+}
+function resourceBodyFont(array $data): string {
+    return RESOURCE_FONTS[RESOURCE_DESIGNS[resourceThemeKey($data)][5]];
+}
+function resourceThemeImage(string $theme,string $variant='light'): string {
+    if (!isset(RESOURCE_DESIGNS[$theme]) || !in_array($variant,['light','dark','band'],true)) return '';
+    return __DIR__.'/../assets/resource-themes/'.$theme.'-'.$variant.'.jpg';
+}
+function resourceThemeDataUri(string $theme,string $variant='light'): string {
+    $path=resourceThemeImage($theme,$variant);
+    return $path&&is_file($path)?'data:image/jpeg;base64,'.base64_encode(file_get_contents($path)):'';
+}
 const SLIDE_LAYOUTS=['standard','reverse','contrast','split'];
 const SLIDE_ICONS=[
     'idea'=>'M9 17c0-4-4-4-4-9a7 7 0 0 1 14 0c0 5-4 5-4 9ZM9 20h6M11 23h2M12 17V9m-3-2 3 3 3-3',

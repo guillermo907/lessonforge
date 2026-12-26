@@ -1,4 +1,4 @@
-// QRCode by Kazuhiko Arase, MIT. Browser wrapper added for Chalkraft. See qr-license.txt.
+// QRCode by Kazuhiko Arase, MIT. Browser wrapper added for Planea tu Clase. See qr-license.txt.
 (()=>{const modules={},cache={};
 modules['./QR8bitByte']=function(module,require){
 var QRMode = require('./QRMode');

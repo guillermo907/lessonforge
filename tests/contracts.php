@@ -17,6 +17,24 @@ foreach (resourceTypes() as $type=>$label) {
     check(isset(creationSchema($type,4,$brief)['properties']['title']),$type);
 }
 echo "PASS saved examples and 13 creation contracts\n";
+
+check(count(THEMES)>=20 && array_keys(THEMES)===array_keys(RESOURCE_DESIGNS),'resource themes');
+$artwork=[];
+foreach (RESOURCE_DESIGNS as $key=>$design) {
+    check(isset(RESOURCE_FONTS[$design[4]],RESOURCE_FONTS[$design[5]]),'theme typography '.$key);
+    $selection=brief(['type'=>'worksheet','topic'=>'Water','subject'=>'Science','grade'=>'Grade 3','language'=>'en','resource_theme'=>$key,'resource_font'=>$design[4]]);
+    check($selection['resource_theme']===$key && $selection['resource_font']===$design[4],'theme choice '.$key);
+    check(resourceFont(['theme'=>$key])===RESOURCE_FONTS[$design[4]],'default theme font '.$key);
+    foreach (['light','dark','band'] as $variant) {
+        $path=resourceThemeImage($key,$variant);
+        check(is_file($path) && getimagesize($path)[2]===IMAGETYPE_JPEG,'theme asset '.$key.' '.$variant);
+        $hash=hash_file('sha256',$path);
+        check(!isset($artwork[$hash]),'distinct theme artwork '.$key.' '.$variant);
+        $artwork[$hash]=true;
+    }
+}
+echo "PASS twenty resource design profiles, font selection and unique background assets\n";
+
 $parts=['{"title":"El agua ', 'y el río 🌧️"}'];
 $wire=": keep-alive\r\n";
 foreach ($parts as $text) $wire.='data: '.encode(['choices'=>[['delta'=>['content'=>$text]]]])."\r\n\r\n";
@@ -170,6 +188,19 @@ check($after['theme']===$before['theme']&&str_contains($after['title'],'Guided')
 check((bool)array_filter($after['lessons'][0]['slides'],fn($slide)=>!empty($slide['free_canvas'])&&!empty($slide['layers'])),'retained objects');
 echo "PASS local saved editor revision, zero tokens, legacy choice counts and retained activity/object design\n";
 
+foreach(bundledArtGroups() as $topic=>$keys){
+    check(count(array_filter($keys,fn($id)=>artCollection($id)==='flat'))===0,'no flat illustration per subject '.$topic);
+    foreach($keys as $key)check(is_file(dirname(__DIR__).'/assets/lesson-art/'.$key.'.jpg'),'matched asset '.$key);
+}
+foreach(['auto'=>5,'photo'=>4,'painted'=>1] as $style=>$limit){
+    $seen=[];
+    for($j=0;$j<$limit;$j++){
+        $key=lessonArt(['topic'=>'Leones','subject'=>'Science'],['title'=>'Leones','illustration_style'=>$style],null,$seen);
+        check(!isset($seen[$key]) && ($style==='auto'||artCollection($key)===$style),'lion variety '.$style);
+        countLessonArt($seen,$key);
+    }
+}
+echo "PASS no flat illustration per topic and same-subject rotation\n";
 $usedArt=[];
 foreach (exampleCatalog() as $slug=>$entry) {
     if (!str_starts_with($slug,'en/water-')) continue;
@@ -183,7 +214,10 @@ foreach (exampleCatalog() as $slug=>$entry) {
 }
 check(count($usedArt)>=8,'water gallery variety');
 $art=lessonArt(['subject'=>'Science'],['title'=>'Water cycle','illustration_style'=>'editorial'],['title'=>'Condensation'],['editorialcondensation'=>1]);
-check($art==='condensation','alternate specific illustration');
+check($art==='editorialcondensation','stay in the chosen illustration style');
+check(lessonArt(['subject'=>'Science'],['title'=>'Water cycle','illustration_style'=>'auto'],['title'=>'Condensation'],['editorialcondensation'=>1])==='condensation','automatic alternative');
+check(lessonArt(['subject'=>'History','topic'=>'World War I'],['title'=>'World War I','illustration_style'=>'editorial'])==='','no mixed style');
+check(lessonArt(['subject'=>'History','topic'=>'World War I'],['title'=>'World War I','illustration_style'=>'archive'])==='wwiverdun','historical collection');
 check(lessonArt(['subject'=>'Science'],['title'=>'Water cycle'],['title'=>'Clouds','art'=>'editorialrain'],['editorialrain'=>5])==='editorialrain','manual slide art preserved');
 echo "PASS diverse gallery covers, related process illustrations and explicit artwork retention\n";
 

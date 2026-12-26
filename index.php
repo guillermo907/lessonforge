@@ -2,9 +2,24 @@
 declare(strict_types=1);
 require __DIR__.'/app/bootstrap.php';
 $route=trim(substr((string)parse_url($_SERVER['REQUEST_URI'],PHP_URL_PATH),strlen($path)),'/');
+require_once __DIR__.'/app/seo.php';
+require_once __DIR__.'/app/planning.php';
+if (in_array($route,['robots.txt','sitemap.xml'],true)) serveSearchFile($route);
+$promptLanguage=array_search($route,PROMPT_PATHS,true);
+if ($promptLanguage!==false) $lang=$_SESSION['lang']=$promptLanguage;
+if (in_array($route,['en','es'],true)) {
+    $lang=$_SESSION['lang']=$route;
+    $route='homepage';
+}
 $route=match($route){'pricing','plans'=>'upgrade','refunds','refund-policy'=>'refund','terms-of-service'=>'terms','privacy-policy'=>'privacy',default=>$route};
+if (isset($_GET['format']) || preg_match('~^(guest|join|teach|export|admin|edit|api|live-api|workspace-api|studio-media|cloud|auth)(/|$)~',$route)) header('X-Robots-Tag: noindex, nofollow');
 define('API_REQUEST',in_array($route,['api','live-api','source-import','cloud','workspace-api'],true));
 $user=isset($_SESSION['uid'])?account($_SESSION['uid']):false;
+if ($route==='plan-word') {
+    if (!$user) {http_response_code(403);exit;}
+    require __DIR__.'/app/plan-word.php';
+    wordEndpoint((int)$user['id']);
+}
 if ($route==='workspace-api' || preg_match('~^studio-media/([a-f0-9]{48})$~D',$route,$match)) {
     require __DIR__.'/app/workspace.php';
     if($route==='workspace-api') workspaceEndpoint($user);
@@ -17,8 +32,7 @@ if ($route==='cloud') cloudEndpoint($user);
 if ($route==='auth/google/callback' && is_string($_GET['state']??null) && str_starts_with($_GET['state'],'ck-')) cloudCallback();
 if (in_array($route,['auth/google','auth/google/callback'],true)) googleAuth($user);
 if (in_array($route,['join','teach','live-api'],true)) {
-    require __DIR__.'/app/live.php';
-    exit;
+    require __DIR__.'/app/live.php'; // Returns only for the teacher reports list.
 }
 if ($route==='source-import') { require __DIR__.'/app/source.php'; exit; }
 if (API_REQUEST) require __DIR__.'/app/api.php';
@@ -38,8 +52,29 @@ if ($_SERVER['REQUEST_METHOD']==='POST') {
         exit(t('Session expired. Reload and try again.','La sesión expiró. Recarga la página.'));
     }
     if (isset($_POST['locale'])) {
-        $_SESSION['lang']=$_POST['locale']==='es'?'es':'en';
-        go($route);
+        if (!in_array($_POST['locale'],['en','es'],true)) {
+            http_response_code(400);
+            exit;
+        }
+        $locale=$_SESSION['lang']=$_POST['locale'];
+        if ($promptLanguage!==false) go(PROMPT_PATHS[$locale]);
+        if (!$user && ($route==='' || $route==='homepage')) go(homePath($locale));
+        // The gallery URL chooses the catalog as well as the page language.
+        // A link to an individual resource, on the other hand, identifies that exact resource.
+        if (in_array($route,['gallery','gallery/en','gallery/es'],true)) {
+            $route='gallery/'.$locale;
+        }
+        $keep=match(true) {
+            str_starts_with($route,'gallery/') => ['q','type'],
+            $route==='library' => ['q','type','order','folder','p'],
+            $route==='admin/themes' => ['tab','theme'],
+            $route==='schools'||str_starts_with($route,'edit/') => ['school','item'],
+            $auth => ['next'],
+            $route==='' => ['game'],
+            default => []
+        };
+        $params=array_filter(array_intersect_key($_GET,array_flip($keep)),'is_string');
+        go($route.($params?'?'.http_build_query($params):''));
     }
     if ($route==='admin/ai') {
         try {
@@ -124,8 +159,16 @@ if ($_SERVER['REQUEST_METHOD']==='POST') {
         go('admin?saved=1');
     }
 }
+// Keep / as the signed-in workspace. Locale POSTs above retain the requested URL.
+$landing=$route==='homepage'||($route===''&&!$user);
+if ($route==='homepage') $route='';
 require __DIR__.'/app/growth-routes.php';
-if (!$user&&!in_array($route,['','register','signin','upgrade','tools','gallery','gallery/en','gallery/es','terms','privacy','refund','contact']) && !$publicView) go('signin'.($route==='library'?'?next=library':''));
+if (!$user&&!in_array($route,[...PROMPT_PATHS,'','register','signin','upgrade','tools','gallery','gallery/en','gallery/es','terms','privacy','refund','contact']) && !$publicView) {
+    if (in_array($route,['library','schools','games','teach','admin','preferences','checklist/teach'],true)
+        || preg_match('~^(edit|export|share)/[0-9]+$~D',$route)) go('signin'.($route==='library'?'?next=library':''));
+    http_response_code(404);
+    exit(t('Page not found','Página no encontrada'));
+}
 if ($auth&&$user) go();
 if ($route==='admin'&&!admin($user)) {
     http_response_code(403);
@@ -142,8 +185,12 @@ if ($publicView) { $page='public'; } elseif (preg_match('~^(edit|export)/(\d+)$~
         }
         $page='edit';
     } else $page='404';
-} else $page=in_array($route,['','schools','games','library','upgrade','admin','admin/ai','signin','register','tools','gallery','gallery/en','gallery/es','terms','privacy','refund','contact','admin/growth','admin/themes'])?$route:'404';
+} else $page=in_array($route,[...PROMPT_PATHS,'','schools','games','teach','library','upgrade','admin','admin/ai','signin','register','tools','gallery','gallery/en','gallery/es','terms','privacy','refund','contact','admin/growth','admin/themes'])?$route:'404';
 if ($page==='404') http_response_code(404);
 $planInfo=$user?:sql("SELECT allowance,period FROM plans WHERE code='free'")->fetch();
 $left=$user?max(0,$user['allowance']-used($user)):guestRemaining();
+if ($page!=='404' && ($_SESSION['usage_day_seen']??'')!==gmdate('Y-m-d')) {
+    planEvent('visit');
+    $_SESSION['usage_day_seen']=gmdate('Y-m-d');
+}
 require __DIR__.'/app/views.php';

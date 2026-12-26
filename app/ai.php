@@ -128,7 +128,7 @@ function schema(string $type,bool $stored=false,?int $choices=null): array {
         'theme'=>['type'=>'string','enum'=>array_keys(THEMES)],
         'font'=>['type'=>'string','enum'=>array_keys(RESOURCE_FONTS)],
         'highlight'=>['type'=>'string','pattern'=>'/^[0-9a-fA-F]{6}$/D'],
-        'illustration_style'=>['type'=>'string','enum'=>['painted','editorial']],
+        'illustration_style'=>['type'=>'string','enum'=>['auto',...array_keys(ART_COLLECTIONS)]],
         'paper_art'=>['type'=>'string','enum'=>array_merge(['none'],array_keys(LESSON_ART))],
         'card_style'=>['type'=>'string','enum'=>['tint','outline','plain']],
         'card_align'=>['type'=>'string','enum'=>['left','center','right']]
@@ -269,6 +269,11 @@ function brief(array $input): array {
         if(!is_string($value)||!in_array($value,$allowed,true)) throw new RequestFailure('invalid');
         $out[$key]=$value;
     }
+    if (in_array($out['type'],['lesson','series'],true) && isset($input['duration'])) {
+        $minutes=filter_var($input['duration'],FILTER_VALIDATE_INT);
+        if ($minutes===false || $minutes<10 || $minutes>180) throw new RequestFailure('invalid');
+        $out['duration']=$minutes;
+    }
     $ranges=match($out['type']) {
         'lesson'=>['slide_count'=>[1,35]],
         'series'=>['unit_count'=>[2,25],'slide_count'=>[1,10]],
@@ -317,6 +322,9 @@ function brief(array $input): array {
         if(!is_string($value)||($value!==''&&!isset($options[$value]))) throw new RequestFailure('invalid');
         if($value!=='') $out[$key]=$value;
     }
+    $style=$input['illustration_style']??'auto';
+    if(!is_string($style)||!isset(artStyleChoices()[$style])) throw new RequestFailure('invalid');
+    $out['illustration_style']=$style;
     $reading=$input['reading_level']??'';
     if(!is_string($reading)||mb_strlen($reading)>60) throw new RequestFailure('invalid');
     if($reading!=='') $out['reading_level']=$reading;
@@ -357,7 +365,7 @@ function completion(array $body,int $seconds,?array $settings=null): array {
         if ($status===404 && PHP_SAPI==='cli-server' && !empty(CFG['DEV_AI_REPLAY'])) throw new RequestFailure('fixture');
         if ($ok && $streaming && in_array($status,[400,422],true)) continue;
         if (!$ok||$status!==200) {
-            error_log('Chalkraft completion transport status='.$status.' curl='.curl_errno($ch));
+            error_log('Planea tu Clase completion transport status='.$status.' curl='.curl_errno($ch));
             throw new RequestFailure('provider',$reader->usage());
         }
         return $reader->result();
@@ -394,6 +402,12 @@ function prompt(array $b,string $action,?array $content,array $target,string $sh
         privateResourceType($shape)?'Write for an adult family member or educator; reflect the stated student grade without inventing evidence.':'Age fit is mandatory. '.teachingLevel($b)
     ];
     $full=in_array($shape,['lesson','series'],true);
+    if ($full && !empty($b['follow_up'])) {
+        $rules[]='Plan the next lesson in the sequence. The reference describes earlier learning, most recent lesson first. Start with a recall question and progress to a new challenge. Avoid repeating prior activities.';
+    }
+    if ($full && isset($b['duration'])) {
+        $rules[]='Fit each lesson into '.$b['duration'].' minutes. Include realistic timings in the hook, activity steps and teacher notes, reserving time for the exit ticket.';
+    }
     if ($full) {
         $units=$shape==='series'?($b['unit_count']??3):1;
         $slides=$b['slide_count']??($shape==='series'?3:5);
@@ -440,7 +454,7 @@ function prompt(array $b,string $action,?array $content,array $target,string $sh
         } elseif ($shape!=='question') $rules[]='Each assessment: five distinct tasks with clear instructions. Quiz: three choice, two short. Worksheet: two choice, two short, one blank (___). Never assess the same fact the same way twice, even across sections.';
         $rules[]='Set task_items and task_targets to [] unless the question kind or a worksheet template needs structured lists.';
         if($shape==='quiz'||($shape==='question'&&($target[0]??'')==='quiz')) {
-            $rules[]='For multi, choices are distinct statements and answer lists every correct choice verbatim, one per line. For tf, write one statement in prompt and answer starts with the literal true or false on its own line followed by the explanation. For poll provide choices and use answer="Poll (ungraded)". Blank uses ___ in prompt with one exact fill word or phrase as answer. For match, image_match, label and sort, task_items are the left items, task_targets are the selectable labels or categories, and answer contains the correct target for each left item, one per line in the same order. For order, task_items are unordered entries, task_targets=[], answer is the correct ordered sequence, one entry per line. For label, use 2–6 short diagram clues (32 characters max) as task_items and corresponding component labels as targets. For image_match, task_items must contain 2–6 distinct image keys from this bundled original illustration collection: '.implode(', ',array_keys(LESSON_ART)).'. Pick illustrations related to the topic and task_targets must contain their student-facing names or concepts. Choices=[] for all structured kinds. Never use ordinal indexes as answers.';
+            $rules[]='For multi, choices are distinct statements and answer lists every correct choice verbatim, one per line. For tf, write one statement in prompt and answer starts with the literal true or false on its own line followed by the explanation. For poll provide choices and use answer="Poll (ungraded)". Blank uses ___ in prompt with one exact fill word or phrase as answer. For match, image_match, label and sort, task_items are the left items, task_targets are the selectable labels or categories, and answer contains the correct target for each left item, one per line in the same order. For order, task_items are unordered entries, task_targets=[], answer is the correct ordered sequence, one entry per line. For label, use 2–6 short diagram clues (32 characters max) as task_items and corresponding component labels as targets. For image_match, task_items must contain 2–6 distinct image keys from this bundled image collection: '.implode(', ',array_keys(BASE_LESSON_ART)).'. Pick illustrations related to the topic and task_targets must contain their student-facing names or concepts. Choices=[] for all structured kinds. Never use ordinal indexes as answers.';
         }
         if(($b['template']??'mixed')!=='mixed' && ($shape!=='question'||($target[0]??'')==='worksheet') && ($shape==='worksheet'||$shape==='question'||$shape==='reading'||$full)) {
             $rules[]='Worksheet template: '.$b['template'].'. Adapt worksheet tasks to this format; preserve the normal quiz format. Use short questions for sorting, categorising, mystery, exam explanations, matching, sequencing, labeling and true/false with justification. Provide all word banks, lists, labels or source clues explicitly inside prompts; cloze uses blank questions; fluency uses short calculation/recall drills. Provide exact complete answer keys. The template overrides the default worksheet mix. For matching put terms in task_items and definitions in task_targets. For sorting use items and categories. For sequencing use unordered task_items. For labeling use descriptions and labels. For mystery put clues in task_items; for cloze use a word bank in task_targets. Use literal values in answer keys, never list positions because the app shuffles lists. Do not repeat the lists inside the prompt. For replacement preserve kind and produce the appropriate lists.';
@@ -606,7 +620,7 @@ function recordUsage(int $job,array $u,int $attempt,array $issues,array $setting
         cached_input_tokens=cached_input_tokens+?,cache_write_tokens=cache_write_tokens+? WHERE id=?',
         [$input,$output,$cached,$writes,$job]);
     $usd=estimatedUSD($settings['model'],$input,$output,$cached,$writes);
-    error_log('Chalkraft generation '.encode(['job'=>$job,'attempt'=>$attempt,'model'=>$settings['model'],
+    error_log('Planea tu Clase generation '.encode(['job'=>$job,'attempt'=>$attempt,'model'=>$settings['model'],
         'effort'=>$settings['reasoning_effort'],'cap'=>$settings['max_completion_tokens'],
         'input'=>$input,'cached_input'=>$cached,'output'=>$output,
         'reasoning'=>$u['completion_tokens_details']['reasoning_tokens']??0,
@@ -658,7 +672,7 @@ function typedQuizQuestionSchema(string $kind,int $choices): array {
         'order'=>['ordered_steps'=>listSchema($text)+['minItems'=>2,'maxItems'=>6]],
         'match'=>['pairs'=>$pair(['item'=>$text,'target'=>$text])],
         'label'=>['pairs'=>$pair(['item'=>$text,'target'=>$text])],
-        'image_match'=>['pairs'=>$pair(['item'=>['type'=>'string','enum'=>array_keys(LESSON_ART)],'target'=>$text])],
+        'image_match'=>['pairs'=>$pair(['item'=>['type'=>'string','enum'=>array_keys(BASE_LESSON_ART)],'target'=>$text])],
         'sort'=>['pairs'=>$pair(['item'=>$text,'target'=>$text],10)]
     };
     return objectSchema(['prompt'=>$text]+$fields);
@@ -884,8 +898,15 @@ function projectMaterial(array $data,string $shape,array $brief=[]): array {
         unset($unit);
     }
     if (!in_array($shape,['slide','question'],true)) {
+        $style=$brief['illustration_style']??'auto';
+        $enabled=allowedArtStyles();
+        if(!in_array($style,$enabled,true)) $style=count($enabled)===1?$enabled[0]:'auto';
+        $data['illustration_style']=$style;
         $data['theme']=$brief['resource_theme']??array_key_first(THEMES);
-        if(isset($brief['resource_font'])) $data['font']=$brief['resource_font'];
+        $design=RESOURCE_DESIGNS[resourceThemeKey($data)];
+        $data['font']=$brief['resource_font']??$design[4];
+        $data['card_style']=$design[8];
+        $data['card_align']=$design[7];
     }
     if(in_array($brief['template']??'',['sorting','matching','sequencing','labeling'],true)) {
         if($shape==='question') {

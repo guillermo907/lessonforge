@@ -2,6 +2,7 @@
 declare(strict_types=1);
 
 if (PHP_SAPI!=='cli' || !getenv('CHALKRAFT_DEV_SOCKET')) exit(1);
+function t(string $en, string $es): string { return $en; }
 $config=require __DIR__.'/dev-runtime.php';
 $db=new PDO('mysql:host='.$config['DB_HOST'].';dbname='.$config['DB_NAME'].';charset=utf8mb4','root','',[
     PDO::ATTR_ERRMODE=>PDO::ERRMODE_EXCEPTION

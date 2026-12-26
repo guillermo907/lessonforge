@@ -8,7 +8,16 @@
  let remaining=300000,total=300000,deadline=null,interval=null,audio;
  function draw(){const n=Math.ceil(remaining/1000),m=Math.floor(n/60);display.textContent=String(m).padStart(2,'0')+':'+String(n%60).padStart(2,'0');progress.max=Math.max(1,total);progress.value=remaining;}
  function clear(){clearInterval(interval);interval=null;deadline=null;start.disabled=false;pause.disabled=true;}
- function reset(){clear();minutes.value=bounded(minutes.value,0,180);seconds.value=bounded(seconds.value,0,59);remaining=total=(Number(minutes.value)*60+Number(seconds.value))*1000;status.textContent='';draw();}
+ const presets=$('timer-presets').querySelectorAll('button');
+ function reset(){
+   clear();
+   minutes.value=bounded(minutes.value,0,180);
+   seconds.value=bounded(seconds.value,0,59);
+   remaining=total=(Number(minutes.value)*60+Number(seconds.value))*1000;
+   for(const preset of presets) preset.setAttribute('aria-pressed',String(total===Number(preset.dataset.minutes)*60000));
+   status.textContent='';
+   draw();
+ }
  function chime(){if(!$('timer-sound').checked||!audio||audio.state!=='running')return;for(const [i,f] of [523.25,659.25,783.99].entries()){
    const osc=audio.createOscillator(),gain=audio.createGain(),now=audio.currentTime+i*.17;osc.frequency.value=f;gain.gain.setValueAtTime(0,now);gain.gain.linearRampToValueAtTime(.15,now+.03);gain.gain.exponentialRampToValueAtTime(.001,now+.25);osc.connect(gain);gain.connect(audio.destination);osc.start(now);osc.stop(now+.26);
  }}
@@ -21,7 +30,7 @@
  };
  pause.onclick=()=>{tick();clear();if(remaining)status.textContent=tr('Paused','Pausado');};
  $('timer-reset').onclick=reset;minutes.onchange=reset;seconds.onchange=reset;
- $('timer-presets').querySelectorAll('button').forEach(b=>b.onclick=()=>{minutes.value=b.dataset.minutes;seconds.value=0;reset();});
+ presets.forEach(b=>b.onclick=()=>{minutes.value=b.dataset.minutes;seconds.value=0;reset();});
  $('timer-fullscreen').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await $('class-timer').requestFullscreen();}catch{status.textContent=tr('Full screen is unavailable.','Pantalla completa no disponible.');}};
  const names=$('class-names'),picked=$('picked-name'),history=$('picked-history'),pickerStatus=$('picker-status'),groupResults=$('group-results'),groupStatus=$('group-status');
  let roster=[],pool=[],picks=[],groups=[];

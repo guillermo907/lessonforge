@@ -114,7 +114,7 @@ function join(){
  const form=node(stage,'form',null,'panel join-card');
  node(form,'h1',tr('Join your class','Entra a tu clase'));
  node(form,'p',tr('No name or account needed.','No necesitas nombre ni cuenta.'));
- const input=field(form,tr('Class code','Código de clase'),'input',{inputMode:'numeric',pattern:'[0-9]{7}',maxLength:7,value:code,autocomplete:'off'});
+ const input=field(form,tr('Class code (7 digits)','Código de clase (7 dígitos)'),'input',{inputMode:'numeric',pattern:'[0-9]{7}',maxLength:7,value:code,autocomplete:'off'});
  const send=btn(form,tr('Join','Entrar'),null,'primary');
  form.onsubmit=async e=>{
   e.preventDefault();send.disabled=true;
@@ -223,6 +223,7 @@ function draw(s){
   if(d.documentElement.requestFullscreen)btn(bar,tr('Full screen','Pantalla completa'),()=>d.fullscreenElement?d.exitFullscreen():d.documentElement.requestFullscreen());
  }
  const slide=node(stage,'section',null,'board'+(!q?' lobby':''));
+ slide.dataset.resourceDesign=s.design||'grove';
  s.palette.forEach((hex,i)=>slide.style.setProperty('--c'+i,'#'+hex));
  if(!q){
   const intro=node(slide,'div');

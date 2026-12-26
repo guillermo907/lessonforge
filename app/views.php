@@ -6,7 +6,7 @@ function token(): string {
     return '<input type="hidden" name="csrf" value="'.$_SESSION['csrf'].'">';
 }
 function icon(string $name): string {
-    return '<svg class="icon" aria-hidden="true"><use href="'.e(url('assets/icons.svg#'.$name)).'"/></svg>';
+    return '<svg class="icon" aria-hidden="true"><use href="'.e(url('assets/icons.svg?v=3#'.$name)).'"/></svg>';
 }
 function quota(): string {
     global $planInfo,$left;
@@ -15,13 +15,23 @@ function quota(): string {
     return '<span class="quota">'.icon('bolt').'<span><strong data-left>'.$left.'</strong> '.t("of $max generations left","de $max generaciones disponibles").' '.$period.'</span></span>';
 }
 $types=resourceTypes();
+$workspace=$user&&!$landing;
+$appearance=siteAppearance();
+$adminPage=$page==='admin'||str_starts_with($page,'admin/');
+$appearanceTab=($_GET['tab']??'')==='appearance';
+$preference=themePreference($user);
+$paletteSelection=$page==='admin/themes'&&!$appearanceTab
+    ?themeId($_POST['theme']??$_GET['theme']??$preference['theme'])
+    :null;
 $subtitles=resourceSubtitles();
 $nav=[''=>['plus',t('Create resource','Crear recurso')],'library'=>['library',t('My library','Mi biblioteca')]];
-$nav['gallery']=['library',t('Examples','Ejemplos')];
-$nav['tools']=['spark',t('Class tools','Herramientas')];
+$nav[PROMPT_PATHS[$lang]]=['spark',t('One-prompt lesson','Clase en una frase')];
+$nav['gallery']=['gallery',t('Examples','Ejemplos')];
+$nav['tools']=['timer',t('Class tools','Herramientas')];
 if($user){
-    $nav['games']=['spark',t('Games','Juegos')];
-    $nav['schools']=['library',t('Schools','Escuelas')];
+    $nav['games']=['game',t('Games','Juegos')];
+    $nav['teach']=['broadcast',t('Live classes','Clases en vivo')];
+    $nav['schools']=['school',t('Schools','Escuelas')];
 }
 $nav['join']=['arrow',t('Join class','Unirse a clase')];
 
@@ -39,50 +49,83 @@ if ($page==='admin/growth') $title=t('Growth settings','Ajustes de crecimiento')
 if ($page==='admin/ai') $title=t('AI settings','Ajustes de IA');
 ?>
 <!doctype html>
-<html lang="<?=$lang?>" data-themes="<?=e(encode(enabledThemes()))?>" data-preference="<?=e(encode(themePreference($user)))?>" data-signed="<?=$user?1:0?>"<?php if($page==='admin/themes'): ?> data-theme-preview="<?=e(themeId($_POST['theme']??$_GET['theme']??themePreference(false)['theme']))?>"<?php endif ?>>
+<html lang="<?=$lang?>" data-themes="<?=e(encode(enabledThemes()))?>" data-preference="<?=e(encode($preference))?>" data-signed="<?=$user?1:0?>"<?php if($paletteSelection!==null): ?> data-theme-preview="<?=e($paletteSelection)?>"<?php endif ?>>
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="csrf" content="<?=$_SESSION['csrf']?>">
-<?php if ($page==='public' && str_starts_with($publicBase,'guest/')): ?><meta name="robots" content="noindex,nofollow"><?php endif ?>
-<?php if ($page==='public' && str_starts_with($publicBase,'shared/') && empty($resource['listed'])): ?><meta name="robots" content="noindex,nofollow"><?php endif ?>
-<?php if (str_starts_with($page,'gallery')): ?><link rel="alternate" hreflang="en" href="<?=e(url('gallery/en'))?>"><link rel="alternate" hreflang="es" href="<?=e(url('gallery/es'))?>"><?php endif ?>
-<title><?=e($title.' · '.CFG['APP_NAME'])?></title>
-<link rel="icon" href="<?=e(url('assets/mark.svg'))?>">
+<?php searchHead($page,$landing,$title,$publicBase,$brief??[],!empty($resource['listed'])); ?>
+<link rel="icon" href="<?=e(url('assets/planea-vector.svg?v=6'))?>">
 <link rel="stylesheet" href="<?=e(url('assets/style.css?v=6'))?>">
-<link rel="stylesheet" href="<?=e(url('assets/growth.css?v=13'))?>">
+<link rel="stylesheet" href="<?=e(url('assets/growth.css?v=24'))?>">
 <script defer src="<?=e(url('assets/growth.js?v=5'))?>"></script>
 <link rel="stylesheet" href="<?=e(url('assets/phase5.css?v=2'))?>">
-<link rel="stylesheet" href="<?=e(url('assets/themes.css?v=6'))?>">
-<link rel="stylesheet" id="modern-theme-css" href="<?=e(url('assets/themes-modern.css?v=1'))?>">
-<script src="<?=e(url('assets/theme-init.js?v=7'))?>"></script>
-<?php if($page==='admin/themes'): ?><script defer src="<?=e(url('assets/theme-studio.js?v=3'))?>"></script><?php endif ?>
+<link rel="stylesheet" href="<?=e(url('assets/themes.css?v=10'))?>">
+<link rel="stylesheet" id="modern-theme-css" href="<?=e(url('assets/themes-modern.css?v=3'))?>">
+<script src="<?=e(url('assets/theme-init.js?v=15'))?>"></script>
+<?php if($page==='admin/themes'): ?><script defer src="<?=e(url('assets/theme-studio.js?v=8'))?>"></script><?php endif ?>
 <script defer src="<?=e(url('assets/music.js?v=5'))?>"></script>
-<script defer src="<?=e(url('assets/class-tools.js'))?>"></script>
-<link rel="stylesheet" href="<?=e(url('assets/create-ui.css?v=25'))?>">
+<script defer src="<?=e(url('assets/class-tools.js?v=2'))?>"></script>
+<link rel="stylesheet" href="<?=e(url('assets/create-ui.css?v=26'))?>">
+<link rel="stylesheet" href="<?=e(url('assets/resource-themes.css?v=2'))?>">
 <script defer src="<?=e(url('assets/cloud.js?v=1'))?>"></script>
 <script defer src="<?=e(url('assets/editor-state.js?v=1'))?>"></script>
 <script defer src="<?=e(url('assets/slide-studio.js?v=5'))?>"></script>
 <link rel="stylesheet" href="<?=e(url('assets/workspace.css?v=1'))?>">
 <script defer src="<?=e(url('assets/layers.js?v=1'))?>"></script>
-<script defer src="<?=e(url('assets/app.js?v=33'))?>"></script>
-<script defer src="<?=e(url('assets/workspace.js?v=1'))?>"></script>
+<script defer src="<?=e(url('assets/app.js?v=46'))?>"></script>
+<script defer src="<?=e(url('assets/workspace.js?v=2'))?>"></script>
+<?php if($workspace): ?><link rel="stylesheet" href="<?=e(url('assets/teacher.css?v=8'))?>"><?php endif ?>
+<?php if($landing): ?>
+<link rel="stylesheet" href="<?=e(url('assets/homepage.css?v=5'))?>">
+<script defer src="<?=e(url('assets/homepage.js?v=3'))?>"></script>
+<?php endif ?>
+<link rel="stylesheet" href="<?=e(url('assets/site-appearance.css?v=4'))?>">
+<link rel="stylesheet" href="<?=e(url('assets/light-themes.css?v=10'))?>">
+<link rel="stylesheet" href="<?=e(url('assets/interface.css?v=sky11'))?>">
 </head>
-<body data-drive="<?=$user && cloudGoogleEnabled('drive')?'1':'0'?>" data-root="<?=e(url())?>" data-page="<?=e($page)?>" data-user="<?=$user?(int)$user['id']:0?>">
+<body data-drive="<?=$user && cloudGoogleEnabled('drive')?'1':'0'?>" data-root="<?=e(url())?>" data-page="<?=e($page)?>" data-user="<?=$user?(int)$user['id']:0?>"
+ data-navigation="<?=$workspace?e($appearance['navigation']):'public'?>"
+ data-shadow="<?=e($appearance['shadow'])?>" style="--site-panel-border:<?=$appearance['panel_border']?>px;--site-control-border:<?=$appearance['control_border']?>px;--site-radius:<?=$appearance['radius']?>px">
+<a class="skip-main" href="#main-content"><?=t('Skip to content','Saltar al contenido')?></a>
 <header><div class="bar">
-<a class="brand" href="<?=e(url())?>"><img src="<?=e(url('assets/mark.svg'))?>" width="36" alt=""><?=e(CFG['APP_NAME'])?></a>
-<nav><?php foreach ($nav as $link=>[$symbol,$label]): ?>
-<a href="<?=e(url($link))?>" <?=$page===$link?'aria-current="page"':''?>><?=icon($symbol).$label?></a>
+<?php if(!$landing): ?><button class="nav-toggle" type="button" aria-label="<?=t('Navigation','Navegación')?>" aria-controls="teacher-nav" aria-expanded="false"><?=icon('menu')?></button><?php endif ?>
+<a class="brand planea-brand" aria-label="<?=e(CFG['APP_NAME'])?>" href="<?=e(url())?>"><?php readfile(__DIR__.'/../assets/planea-vector.svg'); ?><span class="planea-name">planea<span>tu</span>clase</span></a>
+<?php if ($user && $page==='edit'): ?><span class="open-resource"><?=e($resource['title'])?></span><?php endif ?>
+<?php if($landing): ?>
+<nav class="site-links" aria-label="<?=t('Main navigation','Navegación principal')?>">
+<a href="#create"><?=t('Create','Crear')?></a>
+<a href="<?=e(url(PROMPT_PATHS[$lang]))?>"><?=t('One prompt','En una frase')?></a>
+<a href="#tour"><?=t('Product tour','Recorrido')?></a>
+<a href="<?=e(url('gallery/'.$lang))?>"><?=t('Examples','Ejemplos')?></a>
+<a href="#pricing"><?=t('Pricing','Precios')?></a>
+</nav>
+<?php else: ?>
+<nav id="teacher-nav"  aria-label="<?=t('Main navigation','Navegación principal')?>"><?php foreach ($nav as $link=>[$symbol,$label]): ?>
+<?php if($user && $link===''): ?><span class="nav-section"><?=t('Workspace','Espacio de trabajo')?></span><?php endif ?>
+<?php if($user && $link==='tools'): ?><span class="nav-section"><?=t('Classroom','Aula')?></span><?php endif ?>
+<a href="<?=e(url($link))?>" <?=($page===$link||($link==='gallery'&&str_starts_with($page,'gallery/')))?'aria-current="page"':''?>><?=icon($symbol).$label?></a>
 <?php endforeach ?></nav>
-<div class="account"><a class="upgrade-pill" href="<?=e(url('upgrade'))?>" <?=$page==='upgrade'?'aria-current="page"':''?>><?=icon('crown').t('Upgrade','Mejorar plan')?></a>
+<?php endif ?>
+<div class="account">
+<?php if($landing): ?>
+<details class="site-more"><summary aria-label="<?=t('More links','Más enlaces')?>"><?=icon('menu')?></summary>
+<div class="menu"><?php foreach($nav as $link=>[$symbol,$label]): ?><a href="<?=e(url($link))?>"><?=icon($symbol).$label?></a><?php endforeach ?></div></details>
+<?php else: ?><a class="upgrade-pill"  aria-label="<?=t('Upgrade','Mejorar plan')?>" href="<?=e(url('upgrade'))?>" <?=$page==='upgrade'?'aria-current="page"':''?>><?=icon('crown').t('Upgrade','Mejorar plan')?></a><?php endif ?>
 <details class="theme-menu"><summary aria-label="<?=t('Appearance','Apariencia')?>"><?=icon('sliders')?></summary><form id="theme-form" class="panel theme-picker" action="<?=e(url('preferences'))?>"><?=token()?>
 <h3><?=t('Choose your theme','Elige tu tema')?></h3>
 <?php foreach([false,true] as $dark): ?><small><?= $dark?t('Dark themes','Temas oscuros'):t('Light themes','Temas claros') ?></small><div class="theme-picker-grid"><?php foreach(enabledThemes() as $key=>$palette): if($palette['dark']!==$dark)continue; ?>
 <button type="button" data-theme-choice="<?=e($key)?>" data-swatch-gradients="<?=themeGradients($palette)?1:0?>" class="theme-choice" style="--swatch-bg:<?=e($palette['bg'])?>;--swatch-surface:<?=e($palette['surface'])?>;--swatch-a:<?=e($palette['accent'])?>;--swatch-b:<?=e($palette['section'])?>;--swatch-c:<?=e($palette['highlight'])?>"><span class="theme-swatch"><i></i><i></i><i></i></span><strong><?=e($palette['name'])?></strong></button>
 <?php endforeach ?></div><?php endforeach ?><p role="status"></p></form></details>
-<form class="locale" method="post"><?=token()?><button name="locale" value="en" aria-pressed="<?=$lang==='en'?'true':'false'?>">EN</button><button name="locale" value="es" aria-pressed="<?=$lang==='es'?'true':'false'?>">ES</button></form>
+<form class="locale" role="group" aria-label="<?=t('Site language','Idioma del sitio')?>" method="post">
+<?=token()?>
+<?php foreach (['en'=>'English','es'=>'Español'] as $code=>$name): ?>
+<button type="submit" name="locale" lang="<?=$code?>" aria-label="<?=$name?>" title="<?=$name?>" value="<?=$code?>" aria-pressed="<?=$lang===$code?'true':'false'?>"><?=strtoupper($code)?></button>
+<?php endforeach ?>
+</form>
 <?php if ($user): $picture=googleProfilePicture($user); ?>
 <details class="profile"><summary class="profile-avatar" aria-label="<?=t('Account','Cuenta')?>"><span><?=e(strtoupper(substr($user['email'],0,1)))?></span><?php if($picture!==null): ?><img class="google-avatar" src="<?=e($picture)?>" alt="" referrerpolicy="no-referrer"><?php endif ?></summary>
 <div class="menu"><strong><?=e($user['email'])?></strong><p><?=ucfirst($user['plan'])?></p><?=quota()?>
+<a class="soft profile-admin" href="<?=e(url($landing?'':'homepage'))?>"><?=icon('book').($landing?t('My workspace','Mi espacio'):t('Homepage','Página de inicio'))?></a>
 <?php if(admin($user)): ?><a class="soft profile-admin" href="<?=e(url('admin'))?>"><?=icon('admin').t('Admin','Administración')?></a><?php endif ?>
 <?php if (googleEnabled()): ?>
 <form action="<?=e(url('auth/google'.$next))?>" method="post"><?=token()?><button class="soft"><?=t('Link Google','Vincular Google')?></button></form>
@@ -90,15 +133,34 @@ if ($page==='admin/ai') $title=t('AI settings','Ajustes de IA');
 <form method="post" action="<?=e(url('logout'))?>"><?=token()?><button class="soft"><?=t('Sign out','Cerrar sesión')?></button></form></div></details>
 <?php else: ?><a class="signin" href="<?=e(url('signin'))?>"><?=$signin?> <?=icon('arrow')?></a><?php endif ?>
 </div></div></header>
-<main>
+<main id="main-content" tabindex="-1">
+<?php if ($adminPage && $user && $user['role']==='master_admin'): ?>
+<nav class="admin-sections" aria-label="<?=t('Administration','Administración')?>">
+<?php foreach ([
+    'admin'=>['admin',t('Accounts','Cuentas')],
+    'admin/themes?tab=appearance'=>['sliders',t('Appearance','Apariencia')],
+    'admin/themes'=>['palette',t('Palettes','Paletas')],
+    'admin/growth'=>['bolt',t('Growth','Crecimiento')],
+    'admin/ai'=>['spark',t('AI settings','Ajustes de IA')],
+] as $path=>[$symbol,$label]):
+    $active=$path===$page || ($page==='admin/themes'&&$appearanceTab&&str_contains($path,'?'));
+    if ($path==='admin/themes'&&$appearanceTab) $active=false;
+?>
+<a href="<?=e(url($path))?>" <?=$active?'aria-current="page"':''?>><?=icon($symbol)?><?=e($label)?></a>
+<?php endforeach ?>
+</nav>
+<?php endif ?>
 <?php if(isset($_SESSION['notice'])): ?><p class="panel" role="status"><?=e($_SESSION['notice'])?></p><?php unset($_SESSION['notice']); endif ?>
 <?php if(in_array($page,['games','schools'],true)): ?>
 <section id="workspace" data-page="<?=$page?>"><h1><?=e($title)?></h1><p role="status"><?=t('Loading…','Cargando…')?></p></section>
+<?php elseif (in_array($page,PROMPT_PATHS,true)): ?>
+<?php require __DIR__.'/prompt-view.php'; ?>
 <?php elseif ($page===''): ?>
-<?php if (!$user): ?>
+<?php if ($landing): ?>
 <section class="growth-hero">
-  <div>
-    <h1><?=t('Make time for the <em>“aha!”</em> moments.','Más tiempo para oír <em>«¡Ya entendí!»</em>')?></h1>
+  <div class="hero-copy">
+    <div class="home-label"><?=icon('spark').t('Teaching resources','Recursos para docentes')?></div>
+    <h1><?=t('Plan your next lesson <em>with AI</em>','Planea tu próxima clase <em>con IA</em>')?></h1>
     <p><?=t('Start with a topic and a grade. Get editable slides, a printable worksheet and a quiz with answer keys in minutes.','Elige un tema y un grado. En minutos tendrás diapositivas editables, una hoja de trabajo para imprimir y una evaluación con respuestas.')?></p>
     <form class="lesson-starter" action="#create">
       <label for="hero-topic"><?=t('What are you teaching next?','¿Qué vas a enseñar en tu próxima clase?')?></label>
@@ -112,27 +174,47 @@ if ($page==='admin/ai') $title=t('AI settings','Ajustes de IA');
         <?php endforeach ?>
       </div>
     </form>
-    <small><?=t('5 free resources a week · No sign-up needed','5 recursos gratis por semana · Sin registro')?></small>
-    <a class="sample-lesson" href="<?=e(url('example/'.$lang.'/water-cycle'))?>"><?=t('See a sample lesson','Ver una clase de ejemplo')?><?=icon('arrow')?></a>
+    <div class="hero-note">
+      <?php if($user): ?><a href="<?=e(url())?>"><?=t('Back to workspace','Volver a mi espacio')?></a>
+      <?php else: ?><small><?=t('5 free resources a week · No sign-up needed','5 recursos gratis por semana · Sin registro')?></small><?php endif ?>
+    </div>
   </div>
-  <div class="hero-illustration" aria-hidden="true"><?php readfile(__DIR__.'/../assets/classroom.svg'); ?></div>
+  <div class="hero-carousel" role="region" aria-label="<?=t('Classroom highlights','En el aula')?>">
+    <div class="hero-switch" hidden>
+      <button class="hero-motion" type="button" data-play="<?=t('Play slideshow','Reproducir presentación')?>" data-pause="<?=t('Pause slideshow','Pausar presentación')?>"></button>
+      <button type="button" aria-label="<?=t('Show teacher illustration','Mostrar ilustración de la maestra')?>" aria-pressed="true"></button>
+      <button type="button" aria-label="<?=t('Show interactive lesson','Mostrar clase interactiva')?>" aria-pressed="false"></button>
+    </div>
+    <img class="hero-teacher" src="<?=e(url('assets/classroom.svg?v=2'))?>" width="900" height="800" fetchpriority="high" alt="<?=t('A teacher reads to students as a colorful sky unfolds from her book.','Una maestra lee a su clase mientras un cielo de colores se despliega desde su libro.')?>">
+    <?php homepageDemo(); ?>
+  </div>
 </section>
-<?php else: onboarding($user); endif ?>
+<?php homepageTour($lang); ?>
+<?php else: ?>
+<form id="create" method="post"><?=token()?>
+<div class="creation-heading">
+<?php endif ?>
 <section class="intro create-intro">
-<div><h1><?=t('Create a resource','Crea un recurso')?></h1>
-<p><?=t('Turn a topic into classroom-ready materials in minutes.','Convierte un tema en materiales para tu clase en minutos.')?></p></div>
-<img src="<?=e(url('assets/flight.svg'))?>" alt="">
+<div><?php if ($landing): ?><h2><?=t('Create a resource','Crea un recurso')?></h2><?php else: ?><h1><?=t('Create a resource','Crea un recurso')?></h1><?php endif ?>
+<a class="phrase-link" href="<?=e(url(PROMPT_PATHS[$lang]))?>"><?=icon('spark').t('Create a lesson in one sentence','Crear una clase en una frase')?></a>
+<?php if(!$user): ?><p><?=t('Turn a topic into classroom-ready materials in minutes.','Convierte un tema en materiales para tu clase en minutos.')?></p><?php endif ?></div>
+
 </section>
-<?php if (PHP_SAPI==='cli-server'&&!empty(CFG['DEV_AI_REPLAY'])): ?>
+<?php if (!$user && PHP_SAPI==='cli-server'&&!empty(CFG['DEV_AI_REPLAY'])): ?>
 <p class="notice" role="status"><?=t('Local testing · Saved AI responses for all 13 resource types · No API tokens used. Select a type and use the Water cycle sample.','Pruebas locales · Respuestas guardadas para los 13 tipos · Sin consumo de tokens. Selecciona un tipo y usa el ejemplo del ciclo del agua.')?></p>
 <?php endif ?>
-<form id="create" method="post"><?=token()?>
+<?php if ($landing): ?><form id="create" method="post"><?=token()?><?php endif ?>
 <nav class="create-progress" aria-label="<?=t('Creation progress','Progreso de creación')?>" hidden>
 <?php foreach([t('Topic','Tema'),t('Refine','Ajustes'),t('Theme','Diseño')] as $i=>$step): ?>
 <button type="button" data-create-go="<?=$i+1?>"><span><?=$i+1?></span> <b><?=e($step)?></b></button>
 <?php endforeach ?></nav>
+<?php if ($workspace): ?></div><?php endif ?>
+<?php $continuation=$workspace && isset($_GET['continue']) ? nextLesson((int)$_GET['continue'],(int)$user['id']) : null; ?>
+<?php if ($continuation): ?><p class="notice" id="continue-plan" data-plan="<?=e(encode($continuation))?>"><?=t('Following','A continuación de')?> <strong><?=e($continuation['title'])?></strong></p><?php endif ?>
 <fieldset data-create-stage="1"><legend><?=t('Resource type','Tipo de recurso')?></legend>
-<div class="types">
+<button id="type-switch" type="button" hidden aria-expanded="false" aria-controls="resource-types">
+<span></span><small><?=t('Change type','Cambiar tipo')?></small><?=icon('down')?></button>
+<div class="types" id="resource-types">
 <?php foreach ($types as $code=>$name): if(!$user && privateResourceType($code)) continue; ?>
 <label class="type <?=$code?>"><input type="radio" name="type" value="<?=$code?>" <?=$code==='lesson'?'checked':''?>>
 <img alt="" src="<?=e(url("assets/".resourceIcon($code).".svg"))?>"><div class="type-copy"><b><?=e($name)?></b><small><?=e($subtitles[$code])?></small></div><span class="type-check"><?=icon('check')?></span></label>
@@ -144,7 +226,7 @@ if ($page==='admin/ai') $title=t('AI settings','Ajustes de IA');
 <button class="idea" type="button" id="idea"><?=icon('shuffle').t('Suggest a topic','Sugerir tema')?></button></div>
 <div class="topic-box"><textarea id="topic" name="topic" rows="2" required maxlength="500" placeholder="<?=t('What would you like to teach? e.g. The water cycle','¿Qué quieres enseñar? Por ejemplo, el ciclo del agua')?>"></textarea>
 <?php if (PHP_SAPI==='cli-server'&&!empty(CFG['DEV_AI_REPLAY'])): ?>
-<div class="actions local-sample-actions"><button type="button" id="local-use-sample" class="soft" data-science="<?=array_search('Science',array_keys(SUBJECTS),true)?>"><?=t('Use a saved Water cycle sample','Usar un ejemplo guardado del ciclo del agua')?></button><small><?=t('Reading, posters, cards, quizzes, series and more.','Lectura, pósteres, tarjetas, evaluaciones, series y más.')?></small></div>
+<div class="actions local-sample-actions"><button type="button" id="local-use-sample" class="soft" data-science="<?=array_search('Science',array_keys(SUBJECTS),true)?>"><?=t('Use a saved Water cycle sample','Usar un ejemplo guardado del ciclo del agua')?></button><small><?=$user?t('Local replay · 0 tokens','Prueba local · 0 tokens'):t('Reading, posters, cards, quizzes, series and more.','Lectura, pósteres, tarjetas, evaluaciones, series y más.')?></small></div>
 <?php endif ?>
 <div class="topic-examples" aria-label="<?=t('Example topics','Temas de ejemplo')?>">
 <?php foreach([t('Water cycle for 3rd grade','Ciclo del agua para 3.º de primaria'),t('Introduction to fractions','Introducción a las fracciones'),t('Parts of a plant','Partes de una planta')] as $example): ?><button type="button" data-topic-example="<?=e($example)?>"><?=e($example)?></button><?php endforeach ?>
@@ -158,7 +240,7 @@ $grades[]=t('College','Universidad');
 $grades[]=t('Adult learners','Adultos');
 foreach (['subject'=>['book',t('Subject','Asignatura'),t('Select subject','Elige asignatura'),$subjects],
     'grade'=>['cap',t('Grade / level','Grado / nivel'),t('Select grade','Elige grado'),$grades],
-    'language'=>['globe',t('Language','Idioma'),'', ['en'=>t('English','Inglés'),'es'=>t('Spanish','Español')]]] as $key=>[$symbol,$label,$hint,$options]): ?>
+    'language'=>['globe',t('Resource language','Idioma del recurso'),'', ['en'=>t('English','Inglés'),'es'=>t('Spanish','Español')]]] as $key=>[$symbol,$label,$hint,$options]): ?>
 <label><?=$label?><span class="select"><?=icon($symbol)?><select name="<?=$key?>" required>
 <?php if ($hint): ?><option disabled selected value=""><?=$hint?></option><?php endif ?>
 <?php foreach ($options as $v=>$text): ?><option value="<?=$v?>" <?=$v===$lang?'selected':''?>><?=$text?></option><?php endforeach ?>
@@ -166,19 +248,23 @@ foreach (['subject'=>['book',t('Subject','Asignatura'),t('Select subject','Elige
 </select><?=icon('down')?></span>
 <?php if ($hint): ?><input name="<?=$key?>Text" hidden maxlength="60" aria-label="<?=$label?>"><?php endif ?></label>
 <?php endforeach ?>
-</div>
+<label data-for-types="lesson series"><?=t('Duration (minutes)','Duración (minutos)')?><input type="number" name="duration" value="45" min="10" max="180" required></label>
+<?php if ($landing): ?></div><?php endif ?>
 <label data-for-types="lesson series worksheet quiz reading"><?=t('Reading level','Nivel de lectura')?><select name="reading_level">
 <option value=""><?=t('Same as grade','Igual al grado')?></option>
 <?php foreach($grades as $grade): ?><option value="<?=e($grade)?>"><?=e($grade)?></option><?php endforeach ?>
 </select></label>
+<?php if ($workspace): ?></div><div class="level-options"><?php endif ?>
 <div class="plan-options">
 <label data-for-types="series"><?=t('Lessons in series','Clases de la serie')?><input name="unit_count" type="number" min="2" max="25" value="3"></label>
 <label data-for-types="lesson series"><?=t('Teaching slides per lesson','Diapositivas por clase')?><input name="slide_count" required type="number" min="1" max="35" value="10"></label></div>
+<?php if ($workspace): ?></div><details class="extra objectives"><summary><?=icon('target').t('Instructions and objectives','Instrucciones y objetivos')?><?=icon('down')?></summary><?php endif ?>
 <label><?=t('Additional instructions or learning objectives','Instrucciones adicionales u objetivos de aprendizaje')?><textarea name="objective" rows="2" maxlength="800"></textarea></label>
+<?php if ($workspace): ?></details><?php endif ?>
 <p id="communication-hint" hidden><?=t('Describe the situation and evidence without names or student identifiers. This creates a private editable draft. Review it before sending.','Describe la situación y las evidencias sin nombres ni identificadores de estudiantes. Se crea un borrador privado y editable. Revísalo antes de enviarlo.')?></p>
-<details class="extra"><summary><?=icon('sliders').t('Add source material','Añadir material de referencia')?><?=icon('down')?></summary>
+<details class="extra sources"><summary><?=icon('sliders').t('Add source material','Añadir material de referencia')?><?=icon('down')?></summary>
 <?php if($user): ?>
-<?php $sourceLessons=sql("SELECT id,title,brief FROM resources WHERE user_id=? AND JSON_UNQUOTE(JSON_EXTRACT(brief,'$.type')) IN ('lesson','series') ORDER BY updated_at DESC,id DESC LIMIT 250",[$user['id']])->fetchAll(); ?>
+<?php $sourceLessons=sql("SELECT id,title,brief FROM resources WHERE user_id=? AND JSON_UNQUOTE(JSON_EXTRACT(brief,'$.type')) IN ('lesson','series') ORDER BY (id=?) DESC, updated_at DESC,id DESC LIMIT 250",[$user['id'],$continuation['id']??0])->fetchAll(); ?>
 <?php if($sourceLessons): ?><label><?=t('Use an existing lesson or series','Usar una clase o serie existente')?><select name="source_resource"><option value=""><?=t('Start from a topic','Empezar con un tema')?></option>
 <?php foreach($sourceLessons as $saved): $meta=json_decode($saved['brief'],true); ?>
 <option value="<?=(int)$saved['id']?>" data-topic="<?=e(mb_substr($saved['title'],0,500))?>" data-subject="<?=e($meta['subject'])?>" data-grade="<?=e($meta['grade'])?>" data-language="<?=e($meta['language'])?>" data-standard="<?=e($meta['standard']??'')?>"><?=e($saved['title'])?></option>
@@ -193,7 +279,7 @@ foreach (['subject'=>['book',t('Subject','Asignatura'),t('Select subject','Elige
 <small><?=t('Public imports send the video link to Supadata. Only import material you have permission to use.','La importación pública envía el enlace a Supadata. Importa solo material que tengas permiso de usar.')?></small>
 <?php endif ?>
 <?php if ($user && cloudGoogleEnabled('youtube')): ?><button class="soft" type="button" data-captions="youtube"><?=t('Import from my YouTube channel','Importar de mi canal de YouTube')?></button>
-<small><?=t('Requires caption editing access. Google requests channel permissions. Chalkraft only reads captions.','Requiere permiso para editar subtítulos. Google pide acceso al canal. Chalkraft solo lee los subtítulos.')?></small><?php endif ?>
+<small><?=t('Requires caption editing access. Google requests channel permissions. Planea tu Clase only reads captions.','Requiere permiso para editar subtítulos. Google pide acceso al canal. Planea tu Clase solo lee los subtítulos.')?></small><?php endif ?>
 </div><p role="status" id="caption-status"></p></div>
 <label><?=t('Import PDF, Word, PowerPoint, text or subtitles (SRT/VTT)','Importar PDF, Word, PowerPoint, texto o subtítulos (SRT/VTT)')?><input id="source-file" type="file" accept=".pdf,.docx,.pptx,.txt,.vtt,.srt"></label>
 <label><?=t('Import article URL','Importar URL de artículo')?><input id="source-url" type="url"><button id="source-fetch" type="button" class="soft"><?=t('Extract text','Extraer texto')?></button></label>
@@ -237,16 +323,27 @@ foreach (['subject'=>['book',t('Subject','Asignatura'),t('Select subject','Elige
 </section>
 <section data-create-stage="3">
 <h2><?=t('Choose a theme','Elige un diseño')?></h2>
-<div class="resource-theme-options">
-<?php foreach(THEMES as $key=>$colors): ?>
-<label style="--theme-ink:#<?=$colors[0]?>;--theme-accent:#<?=$colors[1]?>;--theme-paper:#<?=$colors[2]?>;--theme-highlight:#<?=$colors[3]?>">
-<input type="radio" name="resource_theme" value="<?=e($key)?>" <?=$key==='grove'?'checked':''?>>
-<span class="resource-theme-preview"><b><?=e(t('Your lesson','Tu clase'))?></b><span><?=t('Sample text','Texto de ejemplo')?></span><i><?=t('Key idea','Idea clave')?></i></span>
-<strong><?=e(ucfirst($key))?></strong></label>
+<div class="resource-art-style">
+<label for="resource-image-style"><?=t('Image style','Estilo de imágenes')?></label>
+<div class="art-style-controls">
+<select id="resource-image-style" name="illustration_style" aria-describedby="image-style-hint"><?php foreach(artStyleChoices() as $id=>$label): ?><option value="<?=e($id)?>"><?=e($label)?></option><?php endforeach ?></select>
+<div class="art-style-samples">
+<?php foreach(allowedArtStyles() as $style): $sample=ART_COLLECTIONS[$style]; ?>
+<img data-style-example="<?=$style?>" width="64" height="48" style="border-radius:8px;object-fit:cover" src="<?=e(url('assets/lesson-art/'.$sample[2].'.jpg'))?>" alt="<?=e(t($sample[0],$sample[1]))?>" title="<?=e(t($sample[0],$sample[1]))?>">
+<?php endforeach ?>
+</div></div>
+<small id="image-style-hint"><?=t('Automatic uses any available style. With a specific style, topics without a match have no image.','En automático se usa cualquier estilo disponible. Si eliges uno, los temas sin coincidencias quedan sin imagen.')?></small>
+</div>
+<div class="resource-theme-options" role="group" aria-label="<?=t('Resource theme','Diseño del recurso')?>">
+<?php $resourceDesigns=resourceDesigns(); foreach(THEMES as $key=>$colors): $design=$resourceDesigns[$key]; ?>
+<label class="resource-theme-choice" data-resource-design="<?=e($key)?>" style="--theme-ink:#<?=$colors[0]?>;--theme-accent:#<?=$colors[1]?>;--theme-paper:#<?=$colors[2]?>;--theme-highlight:#<?=$colors[3]?>">
+<input type="radio" name="resource_theme" aria-label="<?=e($design['name'])?>" value="<?=e($key)?>" data-theme-font="<?=e($design['font'])?>" <?=$key==='grove'?'checked':''?>>
+<span class="resource-theme-preview"><b><?=e($design['name'])?></b><span><?=t('Sample text','Texto de ejemplo')?></span><i><?=t('Key idea','Idea clave')?></i></span>
+<small><?=e($design['description'])?></small></label>
 <?php endforeach ?></div>
 <fieldset class="font-picker"><legend><?=t('Font','Tipografía')?></legend><div class="font-preview-grid">
 <?php foreach(RESOURCE_FONTS as $key=>$font): ?><label>
-<input type="radio" name="resource_font" value="<?=e($key)?>" <?=$key==='modern'?'checked':''?>>
+<input type="radio" name="resource_font" value="<?=e($key)?>" <?=$key===RESOURCE_DESIGNS['grove'][4]?'checked':''?>>
 <span class="font-sample" style="font-family:<?=e($font)?>">Aa Bb 123</span><span><?=e($font)?></span>
 </label><?php endforeach ?></div></fieldset>
 </section>
@@ -255,12 +352,25 @@ foreach (['subject'=>['book',t('Subject','Asignatura'),t('Select subject','Elige
 <div class="bottom create-bottom">
 <button class="soft" type="button" id="create-back" hidden><?=t('Back','Atrás')?></button>
 <?=quota()?>
+<button class="soft" type="button" hidden id="plan-settings"><?=icon('sliders').t('Advanced options','Ajustes avanzados')?></button>
+<button class="primary" type="submit" hidden id="quick-plan"><?=icon('spark').t('Generate lesson','Generar clase')?></button>
 <button class="primary" type="button" id="create-next" hidden><?=t('Continue','Continuar')?><?=icon('arrow')?></button>
 <button class="primary" type="submit" id="create-generate"><?=icon('spark').t('Generate','Generar')?></button>
 </div>
 </section>
 </form>
-<?php if (!$user): resourceShowcase(); homepageExamples($lang); pricingCards($user); endif ?>
+<?php
+if ($workspace) onboarding($user);
+resourceShowcase();
+if ($workspace) homepageExamples($lang,$appearance);
+if ($landing): ?>
+<section id="pricing">
+<div class="home-label"><?=icon('crown').t('Pricing','Precios')?></div>
+<h2><?=t('Choose your plan','Elige tu plan')?></h2>
+<?php pricingCards($user); ?>
+</section>
+<?php endif;
+?>
 <?php elseif ($auth): ?>
 <section class="panel auth">
 <img src="<?=e(url('assets/lesson.svg'))?>" alt="" width="76"><h1><?=$register?$signup:t('Welcome back','Te damos la bienvenida')?></h1>
@@ -271,11 +381,27 @@ foreach (['subject'=>['book',t('Subject','Asignatura'),t('Select subject','Elige
 <?php if ($error): ?><p role="alert"><?=e($error)?></p><?php endif ?>
 <form method="post"><?=token()?>
 <label><?=t('Email','Correo electrónico')?><input type="email" autocomplete="email" required name="email" maxlength="254" value="<?=e($_POST['email']??'')?>"></label>
-<label><?=t('Password','Contraseña')?> <small><?=t('10+ characters · max 72 bytes','10+ caracteres · máx. 72 bytes')?></small><input type="password" required minlength="10" maxlength="72" name="password" autocomplete="<?=$register?'new':'current'?>-password"></label>
+<label><?=t('Password','Contraseña')?><?php if($register): ?><small><?=t('10+ characters · max 72 bytes','10+ caracteres · máx. 72 bytes')?></small><?php endif ?><input type="password" required minlength="10" maxlength="72" name="password" autocomplete="<?=$register?'new':'current'?>-password"></label>
 <button class="primary"><?=$register?$signup:$signin?></button>
 </form>
 <a href="<?=e(url(($register?'signin':'register').$next))?>"><?=$register?t('Already registered? Sign in','¿Ya tienes cuenta? Inicia sesión'):t('New here? Create a free account','¿Primera vez? Crea una cuenta gratis')?></a>
 </section>
+<?php elseif ($page==='teach'): ?>
+<section class="intro"><div><h1><?=t('Live classes and reports','Clases en vivo e informes')?></h1>
+<p><?=t('Choose a saved resource and select Teach live to start a class.','Elige un recurso guardado y selecciona Clase en vivo para comenzar.')?></p></div>
+<a class="primary" href="<?=e(url('library'))?>"><?=icon('library').t('Choose a resource','Elegir recurso')?></a></section>
+<div class="class-reports">
+<?php $rooms=sql('SELECT id,title,started,report IS NOT NULL AS finished FROM live_rooms WHERE teacher=? ORDER BY started DESC',[$user['id']]);
+$hasRooms=false;
+foreach ($rooms as $item): $hasRooms=true; ?>
+<a class="panel live-row" href="?room=<?=(int)$item['id']?>">
+<div><strong><?=e($item['title'])?></strong><small><?=e($item['started'])?> UTC</small></div>
+<span><?=($item['finished']?t('Report','Informe'):t('Resume','Continuar')).icon('arrow')?></span></a>
+<?php endforeach ?>
+</div>
+<?php if (!$hasRooms): ?><section class="panel empty"><img width="84" src="<?=e(url('assets/lesson.svg'))?>" alt="">
+<h2><?=t('No classes yet','Aún no hay clases')?></h2>
+<p><?=t('Your class reports will appear here after you teach live.','Aquí verás los informes de tus clases en vivo.')?></p></section><?php endif ?>
 <?php elseif ($page==='tools'): require __DIR__.'/class-tools.php'; ?>
 <?php elseif ($page==='library'):
 $q=mb_substr(trim((string)($_GET['q']??'')),0,150);
@@ -303,11 +429,10 @@ if ($folder) {
 }
 $filing=$folders?'(SELECT folder_id FROM forge_filing WHERE resource_id=resources.id)':'NULL';
 $rows=sql("SELECT id,title,brief,updated_at,version,$filing AS folder_id FROM resources WHERE $where ORDER BY $order,id DESC LIMIT 25 OFFSET ".(($pg-1)*24),$args)->fetchAll(); ?>
-<div class="intro"><h1><?=$title?></h1><a class="primary" href="<?=e(url())?>"><?=icon('plus').$nav[''][1]?></a></div>
-<div class="actions"><a class="soft" href="<?=e(url('teach'))?>"><?=t('Live classes and reports','Clases en vivo e informes')?></a></div>
+<div class="intro"><h1><?=$title?></h1><div class="actions"><a class="soft" href="<?=e(url('teach'))?>"><?=icon('broadcast').t('Live classes and reports','Clases en vivo e informes')?></a><a class="primary" href="<?=e(url())?>"><?=icon('plus').$nav[''][1]?></a></div></div>
 <?php $units=sql("SELECT id,title,JSON_UNQUOTE(JSON_EXTRACT(brief,'$.language')) AS lang FROM resources WHERE user_id=? AND JSON_UNQUOTE(JSON_EXTRACT(brief,'$.type'))='lesson' ORDER BY updated_at DESC,id DESC LIMIT 250",[$user['id']])->fetchAll();
 if(count($units)>1): ?>
-<details class="panel series-builder"><summary><?=t('Build a series from saved lessons','Crear una serie con clases guardadas')?></summary>
+<details class="panel series-builder"><summary><?=icon('library')?><?=t('Build a series from saved lessons','Crear una serie con clases guardadas')?></summary>
 <p><?=t('Add 2–25 lessons in the same language, in teaching order. The first sets the grade, subject and design. The last supplies the worksheet and quiz. Originals stay intact. No credits used.','Añade de 2 a 25 clases en el mismo idioma, en el orden deseado. La primera define el grado, la asignatura y el diseño. La última aporta la hoja de trabajo y la evaluación. Conservas los originales y no gastas créditos.')?></p>
 <form id="assemble">
 <label><?=t('Series title','Título de la serie')?><input name="title" required maxlength="250"></label>
@@ -320,7 +445,7 @@ if(count($units)>1): ?>
 <div class="actions folder-strip">
 <a class="soft" href="?<?=e(http_build_query(array_diff_key($_GET,['folder'=>1,'p'=>1])))?>" <?=$folder===0?'aria-current="page"':''?>><?=t('All resources','Todos los recursos')?></a>
 <?php foreach($folders as $key=>$name): ?>
-<a class="soft" href="?<?=e(http_build_query(['folder'=>$key]+array_diff_key($_GET,['p'=>1])))?>" <?=$key===$folder?'aria-current="page"':''?>><?=e($name)?></a>
+<a class="soft" href="?<?=e(http_build_query(['folder'=>$key]+array_diff_key($_GET,['p'=>1])))?>" <?=$key===$folder?'aria-current="page"':''?>><?=icon('folder').e($name)?></a>
 <?php endforeach ?>
 <button type="button" class="soft" id="new-folder"><?=t('+ New folder','+ Nueva carpeta')?></button>
 </div>
@@ -335,29 +460,106 @@ if(count($units)>1): ?>
 </form>
 </dialog>
 <?php endif ?>
-<form class="search library-search">
+<form class="search library-search" role="search">
 <input type="hidden" name="folder" value="<?=$folder?>">
+<div class="query-field"><?=icon("search")?><input type="search" name="q" aria-label="<?=t('Search','Buscar')?>" value="<?=e($q)?>" placeholder="<?=t('Search library','Buscar en biblioteca')?>"></div><button class="soft"><?=t('Search','Buscar')?></button>
 <select name="type" aria-label="<?=t('Resource type','Tipo de recurso')?>"><option value=""><?=t('All types','Todos los tipos')?></option><?php foreach($types as $code=>$name): ?><option value="<?=e($code)?>" <?=$filter===$code?'selected':''?>><?=e($name)?></option><?php endforeach ?></select>
 <select name="order" aria-label="<?=t('Sort by','Ordenar por')?>"><option value="recent"><?=t('Recently edited','Edición reciente')?></option><option value="title" <?=$order==='title'?'selected':''?>><?=t('Title A–Z','Título A–Z')?></option></select>
-<input type="search" name="q" aria-label="<?=t('Search','Buscar')?>" value="<?=e($q)?>" placeholder="<?=t('Search by title, topic or subject','Buscar por título, tema o asignatura')?>"><button class="soft"><?=t('Search','Buscar')?></button></form>
+</form>
 <?php if (!$rows): ?>
 <section class="empty panel"><img width="96" alt="" src="<?=e(url('assets/series.svg'))?>"><h2><?=($q||$filter||$folder)?t('No matching resources','Sin resultados'):t('Your first resource starts here','Aquí empieza tu primer recurso')?></h2><a href="<?=e(url(($q||$filter||$folder)?'library':''))?>"><?=($q||$filter||$folder)?t('Clear search','Borrar búsqueda'):$nav[''][1]?></a></section>
 <?php endif ?>
-<div class="cards"><?php foreach (array_slice($rows,0,24) as $r): $b=json_decode($r['brief'],true); ?>
-<article class="panel"><a href="<?=e(url('edit/'.$r['id']))?>"><img src="<?=e(url('assets/'.resourceIcon($b['type']).'.svg'))?>" alt="" width="55"><small><?=$types[$b['type']]?> · <?=strtoupper($b['language'])?></small><h2><?=e($r['title'])?></h2></a>
+<div class="cards library-cards"><?php $usedArt=[]; foreach (array_slice($rows,0,24) as $r):
+$b=json_decode($r['brief'],true);
+$coverData=['title'=>$r['title'],'illustration_style'=>'editorial'];
+$cover=privateResourceType($b['type'])?null:documentArt($b,$coverData);
+if ($cover) {
+    $cover=relatedLessonArt($cover,$coverData,$usedArt,true);
+    countLessonArt($usedArt,$cover);
+}
+$typeIcon=url('assets/'.resourceIcon($b['type']).'.svg');
+?>
+<article class="panel"><a class="library-open" href="<?=e(url('edit/'.$r['id']))?>">
+<div class="library-cover"><?php if ($cover): ?><img loading="lazy" src="<?=e(url('assets/lesson-art/'.$cover.'.jpg'))?>" alt=""><?php else: ?><img class="cover-symbol" src="<?=e($typeIcon)?>" alt=""><?php endif ?></div>
+<small><img src="<?=e($typeIcon)?>" alt="" width="24"><?=$types[$b['type']]?> · <?=e(strtoupper($b['language']))?></small><h2><?=e($r['title'])?></h2></a>
 <p><?=e(subjectName($b['subject']).' · '.gradeLabel($b['grade']))?></p>
-<?php if(isset($r['folder_id'],$folders[$r['folder_id']])): ?><small><?=t('Folder','Carpeta')?> · <?=e($folders[$r['folder_id']])?></small><?php endif ?><small><?=e(substr($r['updated_at'],0,10))?> UTC</small>
+<?php if(isset($r['folder_id'],$folders[$r['folder_id']])): ?><small><?=t('Folder','Carpeta')?> · <?=e($folders[$r['folder_id']])?></small><?php endif ?><time datetime="<?=e(substr($r['updated_at'],0,10))?>"><?=t('Edited','Edición')?> <?=e(substr($r['updated_at'],0,10))?></time>
 <div class="actions" data-id="<?=$r['id']?>" data-version="<?=$r['version']?>" data-folder="<?=intval($r['folder_id'])?>">
-<a class="soft" href="<?=e(url('edit/'.$r['id'].'#export'))?>"><?=t('Export','Exportar')?></a>
-<button class="soft" data-action="rename"><?=t('Rename','Renombrar')?></button>
-<?php if($folders): ?><button class="soft" data-action="move"><?=t('Move','Mover')?></button><?php endif ?><?php if(!privateResourceType($b['type'])): ?><a href="<?=e(url('teach?resource='.$r['id']))?>"><?=t('Teach live','Clase en vivo')?></a><?php endif ?><button class="soft" data-action="duplicate"><?=t('Duplicate','Duplicar')?></button><button class="delete" data-action="delete"><?=t('Delete','Eliminar')?></button></div></article>
+<a class="soft" href="<?=e(url('edit/'.$r['id'].'#export'))?>"><?=icon('download').t('Export','Exportar')?></a>
+<?php if(!privateResourceType($b['type'])): ?><a href="<?=e(url('teach?resource='.$r['id']))?>"><?=icon('broadcast').t('Teach live','Clase en vivo')?></a><?php endif ?>
+<?php if (in_array($b['type'],['lesson','series'],true)): ?><a class="soft" href="<?=e(url('?continue='.$r['id'].'#create'))?>"><?=t('Next lesson','Siguiente clase')?></a><?php endif ?>
+<details class="library-menu" name="library-actions"><summary aria-label="<?=e(t('More actions for ','Más acciones para ').$r['title'])?>"><?=icon('more')?></summary>
+<div>
+<button data-action="rename"><?=icon('pencil').t('Rename','Renombrar')?></button>
+<?php if($folders): ?><button data-action="move"><?=icon('folder').t('Move','Mover')?></button><?php endif ?>
+<button data-action="duplicate"><?=icon('copy').t('Duplicate','Duplicar')?></button>
+<button class="delete" data-action="delete"><?=icon('trash').t('Delete','Eliminar')?></button>
+</div></details></div></article>
 <?php endforeach ?></div>
 <div class="actions"><?php foreach ([-1,1] as $dir) if ($dir<0?$pg>1:count($rows)>24): ?><a class="soft" href="?q=<?=rawurlencode($q)?>&amp;type=<?=e($filter)?>&amp;order=<?=$order==='title'?'title':'recent'?>&amp;folder=<?=$folder?>&amp;p=<?=$pg+$dir?>"><?=$dir<0?t('Previous','Anterior'):t('Next','Siguiente')?></a><?php endif ?></div>
 <?php elseif ($page==='upgrade'): ?><h1><?=t('Choose your plan','Elige tu plan')?></h1><?php pricingCards($user); ?>
 <?php elseif (str_starts_with($page,'gallery')): ?>
-<h1><?=t('Resource gallery','Galería de recursos')?></h1><div class="actions"><a href="<?=e(url('gallery/en'))?>">English</a><a href="<?=e(url('gallery/es'))?>">Español</a></div><form method="get" class="search"><input name="q" aria-label="<?=t('Search published resources','Buscar recursos publicados')?>" value="<?=e($_GET['q']??'')?>" maxlength="100"><button class="soft"><?=t('Search','Buscar')?></button></form><div class="cards"><?php $query=mb_substr(trim((string)($_GET['q']??'')),0,100); galleryCards($lang,$query); foreach(sql('SELECT r.title,r.brief,s.token FROM forge_shares s JOIN resources r ON r.id=s.resource_id WHERE s.listed=1 AND (CHAR_LENGTH(?)=0 OR LOCATE(?,r.title)>0) ORDER BY s.created_at DESC LIMIT 60',[$query,$query]) as $entry): ?><article class="panel"><?php $sharedBrief=json_decode($entry['brief'],true); $sharedType=resourceIcon($sharedBrief['type']??'lesson'); ?><div class="gallery-resource-type"><img src="<?=e(url('assets/'.$sharedType.'.svg'))?>" alt="" width="28" height="28"><span><?=e($types[$sharedType])?></span></div><h2><?=e($entry['title'])?></h2><a href="<?=e(url('shared/'.$entry['token']))?>"><?=t('View resource','Ver recurso')?></a></article><?php endforeach ?></div>
+<?php
+$query=mb_substr(trim((string)($_GET['q']??'')),0,100);
+$filter=is_string($_GET['type']??null) && isset($types[$_GET['type']]) ? $_GET['type'] : '';
+?>
+<?php
+$gradeFilter=is_string($_GET['grade']??null)?$_GET['grade']:'';
+$subjectFilter=is_string($_GET['subject']??null)?$_GET['subject']:'';
+$galleryGrades=$gallerySubjects=[];
+foreach(exampleCatalog() as $entry) {
+    $meta=$entry['brief'];
+    if ($meta['language']!==$lang) continue;
+    $galleryGrades[]=gradeLabel($meta['grade']);
+    $gallerySubjects[]=subjectName($meta['subject']);
+}
+?>
+<div class="intro gallery-heading">
+  <h1><?=t('Resource gallery','Galería de recursos')?></h1>
+</div>
+<form method="get" class="search gallery-search" role="search">
+  <div class="query-field"><?=icon('search')?><input type="search" name="q" placeholder="<?=t('Search resources','Buscar recursos')?>" aria-label="<?=t('Search published resources','Buscar recursos publicados')?>" value="<?=e($query)?>" maxlength="100"></div>
+  <select name="type" aria-label="<?=t('Resource type','Tipo de recurso')?>">
+    <option value=""><?=t('All types','Todos los tipos')?></option>
+    <?php foreach($types as $code=>$name): ?><option value="<?=e($code)?>" <?=$filter===$code?'selected':''?>><?=e($name)?></option><?php endforeach ?>
+  </select>
+  <?php foreach (['grade'=>[t('All grades','Todos los grados'),$galleryGrades,$gradeFilter],
+      'subject'=>[t('All subjects','Todas las materias'),$gallerySubjects,$subjectFilter]] as $field=>[$label,$options,$selected]): ?>
+  <select name="<?=$field?>" aria-label="<?=e($label)?>">
+    <option value=""><?=e($label)?></option>
+    <?php foreach (array_unique($options) as $option): ?><option <?=$selected===$option?'selected':''?>><?=e($option)?></option><?php endforeach ?>
+  </select>
+  <?php endforeach ?>
+  <button class="soft"><?=t('Search','Buscar')?></button>
+  <?php if ($query!=='' || $filter!=='' || $gradeFilter!=='' || $subjectFilter!==''): ?><a class="clear-gallery" href="<?=e(url('gallery/'.$lang))?>"><?=t('Clear filters','Limpiar filtros')?></a><?php endif ?>
+</form>
+<div class="cards gallery-results">
+<?php
+$shown=galleryCards($lang,$query,0,$filter,$gradeFilter,$subjectFilter);
+$listed=sql("SELECT r.title,r.brief,s.token FROM forge_shares s JOIN resources r ON r.id=s.resource_id
+    WHERE s.listed=1 AND JSON_UNQUOTE(JSON_EXTRACT(r.brief,'$.language'))=?
+    AND (CHAR_LENGTH(?)=0 OR LOCATE(?,r.title)>0)
+    AND (?='' OR JSON_UNQUOTE(JSON_EXTRACT(r.brief,'$.type'))=?)
+    ORDER BY s.created_at DESC LIMIT 60",[$lang,$query,$query,$filter,$filter]);
+foreach($listed as $entry):
+    $sharedBrief=json_decode($entry['brief'],true);
+    if (($gradeFilter!=='' && gradeLabel($sharedBrief['grade'])!==$gradeFilter) ||
+        ($subjectFilter!=='' && subjectName($sharedBrief['subject'])!==$subjectFilter)) continue;
+    $shown++;
+    $sharedType=resourceIcon($sharedBrief['type']??'lesson');
+?>
+<article class="panel">
+  <div class="gallery-resource-type"><img src="<?=e(url('assets/'.$sharedType.'.svg'))?>" alt="" width="28" height="28"><span><?=e($types[$sharedType])?></span></div>
+  <h2><?=e($entry['title'])?></h2>
+  <a class="gallery-open" aria-label="<?=e(t('View resource','Ver recurso').' · '.$entry['title'])?>" href="<?=e(url('shared/'.$entry['token']))?>"><?=t('View resource','Ver recurso').icon('arrow')?></a>
+</article>
+<?php endforeach ?>
+</div>
+<?php if(!$shown): ?>
+<section class="empty panel"><h2><?=t('No matching resources','Sin resultados')?></h2><p><?=t('Try a different search or choose another resource type.','Prueba otra búsqueda o elige otro tipo de recurso.')?></p></section>
+<?php endif ?>
 <?php elseif ($page==='public'): publicResource($data,$brief,$publicBase,$keysAllowed,(bool)$user); ?>
-<?php elseif ($page==='admin/growth'): $policy=growthSettings(); ?>
+<?php elseif ($page==='admin/growth'): $policy=growthSettings(); planReport(); ?>
 <h1><?=t('Growth settings','Ajustes de crecimiento')?></h1><form class="panel" method="post"><?=token()?><label><?=t('Daily guest budget (USD)','Presupuesto diario invitados (USD)')?><input type="number" name="daily" min="0" max="100" step=".0001" value="<?=e($policy['daily_guest_usd'])?>"></label>
 <?php if(isset($policy['showcase_layout'])): ?>
 <label><?=t('Homepage resource showcase','Recursos destacados en portada')?>
@@ -367,7 +569,7 @@ if(count($units)>1): ?>
 </select></label>
 <?php else: ?><p><?=t('Import showcase.sql to choose the homepage layout.','Importa showcase.sql para elegir el diseño de la portada.')?></p><?php endif ?>
 <button class="primary"><?=t('Save','Guardar')?></button></form><a class="soft" href="<?=e(url('admin/themes'))?>"><?=t('Open theme studio','Abrir estudio de temas')?></a><section class="panel"><h2><?=t('Guest usage today','Uso de invitados hoy')?></h2><?php $stats=sql('SELECT COUNT(*) AS jobs,COALESCE(SUM(input_tokens),0) AS input,COALESCE(SUM(output_tokens),0) AS output,COALESCE(SUM(COALESCE(cost,reserved)),0) AS spending FROM forge_guests WHERE created_at>=UTC_DATE()')->fetch(); ?><p><?=e(encode($stats))?></p></section>
-<?php elseif ($page==='admin/themes'): require __DIR__.'/theme-studio.php'; ?>
+<?php elseif ($page==='admin/themes'): require __DIR__.($appearanceTab?'/site-appearance.php':'/theme-studio.php'); ?>
 <?php elseif (in_array($page,['terms','privacy','refund','contact'],true)): ?>
 <section class="panel"><h1><?=e(match($page){'terms'=>t('Terms','Condiciones'),'privacy'=>t('Privacy','Privacidad'),'refund'=>t('Refunds','Reembolsos'),default=>t('Contact','Contacto')})?></h1>
 <?php if ($page==='terms'): ?><p><?=t('Review generated content before use. Share only material you have permission to publish. Guest access is limited and resources expire after seven days.','Revisa el contenido generado antes de usarlo. Comparte solo material que tengas permiso de publicar. El acceso de invitados es limitado y los recursos caducan a los siete días.')?></p>
@@ -377,11 +579,8 @@ if(count($units)>1): ?>
 <?php elseif ($page==='admin/ai'): ?>
 <?php require __DIR__.'/ai-admin.php'; ?>
 <?php elseif ($page==='admin'): ?>
-<div class="intro"><h1><?=t('Teacher accounts','Cuentas docentes')?></h1>
-<?php if ($user['role']==='master_admin'): ?>
-<a class="soft" href="<?=e(url('admin/growth'))?>"><?=t('Growth settings','Crecimiento')?></a><a class="soft" href="<?=e(url('admin/themes'))?>"><?=t('Theme studio','Estudio de temas')?></a><a class="soft" href="<?=e(url('admin/ai'))?>"><?=t('AI settings','Ajustes de IA')?></a>
-<?php endif ?></div>
-<details class="panel"><summary><?=t('Check service health','Comprobar servicios')?></summary>
+<div class="intro"><h1><?=t('Teacher accounts','Cuentas docentes')?></h1></div>
+<details class="panel health-panel"><summary><?=icon("broadcast").t('Check service health','Comprobar servicios')?><?=icon('down')?></summary>
 <form method="post" action="<?=e(url('health.php'))?>" target="_blank"><?=token()?>
 <div class="actions"><button class="soft"><?=t('Run tiny AI request','Enviar solicitud de prueba')?></button></div>
 </form></details>
@@ -390,9 +589,9 @@ if(count($units)>1): ?>
 $plans=sql('SELECT code FROM plans ORDER BY price')->fetchAll(PDO::FETCH_COLUMN);
 $roles=['teacher'=>t('Teacher','Docente'),'admin'=>'Admin','master_admin'=>t('Master admin','Administrador principal')];
 ?>
-<div class="panel" style="overflow-x:auto;margin-top:20px">
-<table style="width:100%;text-align:left;border-spacing:12px">
-<thead><tr><th><?=t('Email','Correo')?></th><th><?=t('Role','Rol')?></th><th><?=t('Usage','Uso')?></th><th>Plan</th><th></th></tr></thead>
+<div class="panel account-list" role="region" tabindex="0" aria-label="<?=t('Teacher accounts','Cuentas docentes')?>">
+<table>
+<thead><tr><th><?=t('Email','Correo')?></th><th><?=t('Role','Rol')?></th><th><?=t('Usage','Uso')?></th><th>Plan</th><th><?=t('Actions','Acciones')?></th></tr></thead>
 <tbody>
 <?php foreach (sql('SELECT u.id,email,u.`role`,plan,period,allowance FROM users u JOIN plans p ON p.code=u.plan ORDER BY u.id DESC') as $teacher):
     $form='user-'.$teacher['id'];
@@ -400,17 +599,17 @@ $roles=['teacher'=>t('Teacher','Docente'),'admin'=>'Admin','master_admin'=>t('Ma
     $editable=$master || $teacher['role']==='teacher';
 ?>
 <tr>
-<td><?=e($teacher['email'])?></td>
-<td><?php if ($master && $teacher['role']!=='master_admin'): ?>
-<select form="<?=$form?>" name="role" aria-label="<?=t('Role','Rol')?>">
+<th scope="row"><?=e($teacher['email'])?></th>
+<td><span aria-hidden="true"><?=t('Role','Rol')?></span><?php if ($master && $teacher['role']!=='master_admin'): ?>
+<select form="<?=$form?>" name="role" aria-label="<?=e(t('Role','Rol').' · '.$teacher['email'])?>">
 <?php foreach (['teacher','admin'] as $role): ?>
 <option value="<?=$role?>" <?=$role===$teacher['role']?'selected':''?>><?=$roles[$role]?></option>
 <?php endforeach ?></select>
 <?php else: ?><?=$roles[$teacher['role']]?><?php endif ?></td>
-<td><?=used($teacher)?> / <?=$teacher['allowance']?> · <?=$teacher['period']==='week'?t('week','semana'):t('month','mes')?></td>
-<td><select form="<?=$form?>" name="plan" aria-label="Plan" <?=$editable?'':'disabled'?>><?php foreach ($plans as $plan): ?><option <?=$teacher['plan']===$plan?'selected':''?> value="<?=e($plan)?>"><?=e(ucfirst($plan))?></option><?php endforeach ?></select></td>
+<td><span aria-hidden="true"><?=t('Usage','Uso')?></span><?=used($teacher)?> / <?=$teacher['allowance']?> · <?=$teacher['period']==='week'?t('week','semana'):t('month','mes')?></td>
+<td><span aria-hidden="true">Plan</span><select form="<?=$form?>" name="plan" aria-label="Plan · <?=e($teacher['email'])?>" <?=$editable?'':'disabled'?>><?php foreach ($plans as $plan): ?><option <?=$teacher['plan']===$plan?'selected':''?> value="<?=e($plan)?>"><?=e(ucfirst($plan))?></option><?php endforeach ?></select></td>
 <td><?php if ($editable): ?><form id="<?=$form?>" method="post"><?=token()?><input type="hidden" name="uid" value="<?=$teacher['id']?>">
-<button class="soft"><?=t('Save','Guardar')?></button></form><?php endif ?></td>
+<button class="soft" aria-label="<?=e(t('Save','Guardar').' · '.$teacher['email'])?>"><?=t('Save','Guardar')?></button></form><?php endif ?></td>
 </tr>
 <?php endforeach ?>
 </tbody></table></div>
@@ -442,11 +641,15 @@ $editorData=[
     'speechModel'=>!empty(CFG['STUDIO_SPEECH_MODEL'])&&!empty(CFG['OPENAI_API_KEY']),
     'artPatterns'=>privateResourceType($brief['type'])?[]:LESSON_ART,
     'artVariants'=>EDITORIAL_ART,
+    'artGroups'=>bundledArtGroups(),'artSearchKeys'=>array_keys(artSearchPatterns()),
+    'artStyles'=>artStyleChoices(),'artCollections'=>array_map('artCollection',array_combine(array_keys(LESSON_ART),array_keys(LESSON_ART))),
+    'warArt'=>WAR_ART_GROUPS,
     'waterArt'=>WATER_ART,
     'worksheetTemplate'=>$brief['template']??'mixed','extraFields'=>resourceFields($brief['type']),'extraLabels'=>phase2Labels(),'review'=>reviewLocations($data),'icons'=>SLIDE_ICONS,'fonts'=>RESOURCE_FONTS,
     'id'=>$resource['id'],'version'=>$resource['version'],'content'=>$data,
     'brief'=>['topic'=>$brief['topic']??$data['title'],'subject'=>subjectName($brief['subject']),'grade'=>gradeLabel($brief['grade']),'language'=>$brief['language'],'type'=>$brief['type']],
-    'choices'=>choiceCount($brief['grade']),'path'=>subjectPath($brief['subject']),'themes'=>THEMES,'colors'=>SECTION_COLORS
+    'hasTemplate'=>!empty($data['lessons']) && hasPlanTemplate((int)$user['id']),
+    'choices'=>choiceCount($brief['grade']),'path'=>subjectPath($brief['subject']),'themes'=>THEMES,'themeDesigns'=>resourceDesigns(),'colors'=>SECTION_COLORS
 ];
 ?>
 <?php if(!privateResourceType($brief['type'])): $sharing=sql('SELECT * FROM forge_shares WHERE resource_id=?',[$resource['id']])->fetch(); ?>

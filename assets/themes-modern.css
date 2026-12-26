@@ -5,6 +5,7 @@ p,small{color:var(--muted)}
 :focus-visible{outline-color:var(--highlight)}
 header{color:var(--header-ink);background-color:var(--header);background-image:repeating-radial-gradient(ellipse at 12% 0%,transparent 0 32px,color-mix(in srgb,var(--secondary-raw) 10%,transparent) 33px 34px,transparent 35px 53px),linear-gradient(105deg,var(--secondary-wash),transparent 45%,var(--mint));border-bottom:1px solid var(--strong-line);position:relative}
 header::after{content:'';position:absolute;bottom:-2px;left:0;right:0;height:3px;background:linear-gradient(90deg,var(--accent) 0 28%,var(--secondary) 28% 54%,var(--highlight) 54% 64%,transparent 64%);pointer-events:none}
+html[data-dark="0"] header{background-image:none}
 header a,.brand,.signin{color:var(--header-ink)}
 .bar{width:min(1560px,95%);min-height:74px;gap:14px}
 .brand{font-size:24px;letter-spacing:-.6px;gap:10px}
@@ -53,7 +54,7 @@ input[type=checkbox],input[type=radio]{accent-color:var(--accent)}
 .primary .icon,[data-dark="1"] .primary .icon{color:var(--on-accent)}
 .primary:hover,[data-dark="1"] .primary:hover{background:var(--secondary);border-color:var(--secondary);color:var(--on-secondary)}
 .primary:hover .icon,[data-dark="1"] .primary:hover .icon{color:var(--on-secondary)}
-.soft,[data-dark="1"] .soft{background:var(--mint)!important;color:var(--accent)!important;border:1px solid color-mix(in srgb,var(--accent) 35%,var(--line))!important;border-radius:10px}
+.soft,[data-dark="1"] .soft{background:var(--mint)!important;color:var(--accent)!important;border:var(--site-control-border, 1px) solid color-mix(in srgb,var(--accent) 35%,var(--line))!important;border-radius:10px}
 .actions .soft:nth-child(3n+2){background:var(--secondary-wash)!important;color:var(--secondary)!important;border-color:color-mix(in srgb,var(--secondary) 35%,var(--line))!important}
 .actions .soft:nth-child(3n){background:var(--highlight-wash)!important;color:var(--highlight)!important;border-color:color-mix(in srgb,var(--highlight) 35%,var(--line))!important}
 .soft:hover,[data-dark="1"] .soft:hover{background:var(--accent)!important;color:var(--on-accent)!important}

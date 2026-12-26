@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <rect x="1" y="1" width="62" height="62" rx="16" fill="#124a48" stroke="#70d7b3" stroke-width="2"/>
+  <!-- A teacher indicating the next step on a ruled lesson board. -->
+  <path d="M25 15h27v27H34" fill="none" stroke="#fff8e5" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M33 23h11m-5 7h5" stroke="#9ae8c2" stroke-width="3.5" stroke-linecap="round"/>
+  <circle cx="19" cy="27" r="6" fill="#ffd37f"/>
+  <path d="M11 49v-7a8 8 0 0 1 8-8h6l9-8 3 4-11 12h-4v9H11z" fill="#fff8e5"/>
+</svg>

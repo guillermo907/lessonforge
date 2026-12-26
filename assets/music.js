@@ -356,7 +356,7 @@
      });
    }
    showLyrics(current());
-   const filename=()=>((getSong().title||'chalkraft-song').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,80)||'chalkraft-song');
+   const filename=()=>((getSong().title||'planea-tu-clase').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,80)||'planea-tu-clase');
    async function playScore(s,preview=false){
      stop();
      if(!preview)showLyrics(s);

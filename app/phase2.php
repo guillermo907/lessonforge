@@ -103,6 +103,7 @@ function phase2Blocks(array $data,bool $keys,array $brief=[]): array {
             $meta=$group==='pages'?['break'=>$i>0]:[];
             if ($brief && in_array($group,['pages','sections','panels','levels','cards'],true)) {
                 $art=$item['art']??null;
+                if(isset(LESSON_ART[$art])) $art=artForStyle($art,$data);
                 if ($art===null && $group!=='cards' && ($data['paper_art']??'')!=='none') {
                     $itemBrief=['title'=>$heading,'bullets'=>[$item['text']??'']];
                     $art=$i===0?documentArt($brief,$data,$itemBrief):lessonArt($brief,$data,$itemBrief,$usedArt);

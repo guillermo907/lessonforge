@@ -1,14 +1,32 @@
 <?php
 $themes=enabledThemes();$records=themeRecords();
-$selected=themeId($_POST['theme']??$_GET['theme']??themePreference(false)['theme']);
-$stock=APP_THEMES[$selected];$stock['gradients']=themeGradients($stock);$saved=$themes[$selected];
+$selected=$paletteSelection;
+$stock=APP_THEMES[$selected];$stock['gradients']=themeGradients($stock);$stock['background_shapes']='theme';$stock['pattern_opacity']=100;$saved=$themes[$selected];
 $record=$records[$selected]??null;$revision=(int)($record['revision']??0);
 $draft=$saved;
 if($_SERVER['REQUEST_METHOD']==='POST' && $error && isset($_POST['colors']) && is_array($_POST['colors'])) {
     foreach(THEME_COLORS as $role) if(is_string($_POST['colors'][$role]??null)&&preg_match('/^#[a-fA-F0-9]{6}$/D',$_POST['colors'][$role])) $draft[$role]=$_POST['colors'][$role];
     $revision=max(0,(int)($_POST['revision']??$revision));
     if(in_array($_POST['gradients']??null,['0','1'],true)) $draft['gradients']=$_POST['gradients']==='1';
+    $opacity=filter_var($_POST['pattern_opacity']??null,FILTER_VALIDATE_INT);
+    if($opacity!==false) $draft['pattern_opacity']=max(0,min(100,$opacity));
+    if(in_array($_POST['background_shapes']??null,THEME_PATTERNS,true)) $draft['background_shapes']=$_POST['background_shapes'];
+    $draft['wash_colors']=washColors($_POST['wash_colors']??[]);
 }
+$patterns=[
+    'theme'=>match($draft['finish']??''){
+        'porcelain'=>t('Porcelain grid','Cuadrícula de porcelana'),
+        'botanical'=>t('Botanical washes','Manchas botánicas'),
+        'terracotta'=>t('Terracotta arcs','Arcos de terracota'),
+        'linen'=>t('Linen weave','Tejido de lino'),
+        default=>t('No pattern','Sin patrón')
+    },
+    'none'=>t('No pattern','Sin patrón'),
+    'grid'=>t('Fine grid','Cuadrícula fina'),
+    'washes'=>t('Soft washes','Manchas suaves'),
+    'arcs'=>t('Contour arcs','Arcos de contorno'),
+    'weave'=>t('Linen weave','Trama de lino'),
+];
 $labels=['bg'=>t('Room background','Fondo del aula'),'surface'=>t('Card surface','Superficie de tarjetas'),'text'=>t('Main text','Texto principal'),'accent'=>t('Primary accent','Acento principal'),'section'=>t('Secondary accent','Acento secundario'),'highlight'=>t('Highlight','Resalte'),'muted'=>t('Muted text','Texto secundario')];
 $default=themePreference(false)['theme'];
 ?>
@@ -24,7 +42,33 @@ $default=themePreference(false)['theme'];
 <form id="palette-form" method="post" action="<?=e(url('admin/themes'))?>"><?=token()?>
 <input type="hidden" name="intent" value="palette"><input type="hidden" name="theme" value="<?=e($selected)?>"><input type="hidden" name="revision" value="<?=$revision?>">
 <div class="studio-color-list"><?php foreach($labels as $role=>$label): ?><div class="studio-color"><label for="color-<?=$role?>"><?=e($label)?></label><div class="studio-color-input"><input type="color" id="color-<?=$role?>" data-picker="<?=$role?>" value="<?=e($draft[$role])?>"><input type="text" name="colors[<?=$role?>]" data-color-role="<?=$role?>" aria-label="<?=e($label.' HEX')?>" value="<?=e($draft[$role])?>" pattern="#[A-Fa-f0-9]{6}" maxlength="7" required spellcheck="false"></div><small data-adjusted="<?=$role?>"></small></div><?php endforeach ?></div>
+<div class="studio-background-controls">
 <label><?=t('Background style','Estilo de fondo')?><select name="gradients"><option value="1" <?=$draft['gradients']?'selected':''?>><?=t('Gradients','Degradados')?></option><option value="0" <?=!$draft['gradients']?'selected':''?>><?=t('Solid colors','Colores sólidos')?></option></select></label>
+<label><?=t('Background pattern','Patrón de fondo')?>
+<select name="background_shapes">
+<?php foreach (THEME_PATTERNS as $value): ?>
+<?php if ($patterns['theme']===$patterns['none'] && $value===($draft['background_shapes']==='none'?'theme':'none')) continue; ?>
+<option value="<?=$value?>" <?=$draft['background_shapes']===$value?'selected':''?>><?=e($patterns[$value])?></option>
+<?php endforeach ?>
+</select></label>
+<label class="studio-opacity" for="pattern-opacity"><?=t('Pattern opacity','Opacidad del patrón')?>
+<output for="pattern-opacity"><?=$draft['pattern_opacity']?>%</output>
+<input type="hidden" name="pattern_opacity" value="<?=$draft['pattern_opacity']?>">
+<input id="pattern-opacity" type="range" min="0" max="100" value="<?=$draft['pattern_opacity']?>">
+</label>
+</div>
+<fieldset class="studio-wash-colors" hidden>
+<legend><?=t('Soft wash colors','Colores de las manchas')?></legend>
+<div class="studio-wash-fields">
+<?php foreach (WASH_COLOR_ROLES as $position=>$role): ?>
+<label for="wash-<?=$role?>"><?=t('Wash','Mancha')?> <?=$position+1?>
+<input type="color" id="wash-<?=$role?>" data-wash-picker="<?=$role?>" value="<?=e($draft['wash_colors'][$role]??$draft[$role])?>">
+</label>
+<input type="hidden" name="wash_colors[<?=$role?>]" value="<?=e($draft['wash_colors'][$role]??'')?>">
+<?php endforeach ?>
+</div>
+<button class="soft" id="reset-wash-colors" type="button"><?=t('Use theme colors','Usar colores del tema')?></button>
+</fieldset>
 <label class="studio-preview-toggle"><input type="checkbox" id="preview-entire-theme" checked><?=t('Preview changes on this page','Previsualizar cambios en esta página')?></label>
 <div class="actions studio-save-actions"><button class="primary" type="submit"><?=t('Publish palette','Publicar paleta')?></button><button class="soft" id="theme-reset" type="button"><?=t('Reset to standard','Restablecer estándar')?></button></div>
 <p id="palette-status" role="status"></p>

@@ -12,12 +12,19 @@ function pdfMarkup(array $blocks,array $palette,string $language,string $cardSty
     $title=$blocks[0][1];
     $settings=$blocks[0][3];
     $marginCSS=implode('pt ',$settings['margins']??[43,43,48,43]).'pt';
-    $headingFont=in_array($blocks[0][3]['font'],['Georgia','Cambria'],true)?'DejaVu Serif':'DejaVu Sans';
+    $pdfFont=fn($font)=>match($font){'Georgia','Cambria'=>'DejaVu Serif','Courier New'=>'DejaVu Sans Mono',default=>'DejaVu Sans'};
+    $headingFont=$pdfFont($settings['font']);
+    $bodyFont=$pdfFont($settings['bodyFont']??'Arial');
+    $theme=$settings['theme']??'';
+    $profile=RESOURCE_DESIGNS[$theme]??null;
+    $themeBand=$theme?resourceThemeDataUri($theme,'band'):'';
+    $themeLight=$theme?resourceThemeDataUri($theme,'light'):'';
+    $themeDark=$theme?resourceThemeDataUri($theme,'dark'):'';
     $termBackground=$cardStyle==='tint'?'#'.$sheet:'#FFFFFF';
     $termBorder=$cardStyle==='outline'?'1px solid #'.$accent:'none';
     $html='<!doctype html><html lang="'.e($language).'"><head><meta charset="UTF-8"><title>'.e($title).'</title><style>
 @page { margin: '.$marginCSS.'; }
-body { font-family: DejaVu Sans, sans-serif; font-size: '.($settings['fontSize']??10.5).'pt; line-height: '.($settings['spacing']??1.45).'; color: #'.$tone.'; }
+body { font-family: '.$bodyFont.', sans-serif; font-size: '.($settings['fontSize']??10.5).'pt; line-height: '.($settings['spacing']??1.45).'; color: #'.$tone.'; }
 h1,h2,h3 { margin: 0 0 8pt; line-height: 1.2; page-break-after: avoid; word-wrap: break-word; }
 h1,h2 { font-family: "'.$headingFont.'"; }
 h1 { font-size: 25pt; } h2 { font-size: 17pt; } h3 { font-size: 11pt; }
@@ -47,6 +54,12 @@ mark { background: #'.$pop.'; color: #'.$tone.'; }
 a { color: inherit; }
 .keep { page-break-inside: avoid; }
 .new-page { page-break-before: always; }
+'.($profile?'
+.title { background:#'.$sheet.' url("'.$themeBand.'") no-repeat center top; background-size:100% auto; text-align:'.$profile[7].'; padding:14pt 12pt; }
+.slide { background:#'.$sheet.' url("'.$themeLight.'") no-repeat center; background-size:100% 100%; border-bottom:none; border-radius:'.($profile[6]==='square'?'0':'9').'pt; }
+.slide.contrast {background:#'.$tone.' url("'.$themeDark.'") no-repeat center; background-size:100% 100%; }
+.passage {border-radius:'.($profile[6]==='square'?'0':'9').'pt; border-left:3pt solid #'.$accent.';}
+':'').'
 </style></head><body>';
 
     foreach ($blocks as $index=>[$kind,$heading,$lines,$meta]) {
@@ -156,7 +169,7 @@ function sendPdf(array $blocks,string $filename,array $palette,string $language,
         $canvas=$pdf->getCanvas();
         $canvas->add_info('Title',$blocks[0][1]);
         $font=$pdf->getFontMetrics()->getFont('DejaVu Sans');
-        $brand=defined('CFG') ? (CFG['APP_NAME']??'Chalkraft') : 'Chalkraft';
+        $brand=defined('CFG') ? (CFG['APP_NAME']??'Planea tu Clase') : 'Planea tu Clase';
         $footer=$brand.' · '.$blocks[0][2][0];
         $canvas->page_text(43,$canvas->get_height()-32,mb_strimwidth($footer,0,75,'…'),$font,8,[.35,.4,.4]);
         $canvas->page_text($canvas->get_width()-105,$canvas->get_height()-32,'{PAGE_NUM} / {PAGE_COUNT}',$font,8,[.35,.4,.4]);

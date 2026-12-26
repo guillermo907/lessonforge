@@ -10,7 +10,8 @@ function baseExampleCatalog(): array {
 function exampleCatalog(): array {
     static $examples;
     if ($examples!==null) return $examples;
-    $examples=baseExampleCatalog();
+    require_once __DIR__.'/sequences.php';
+    $examples=baseExampleCatalog()+spanishSequences();
     foreach($examples as $key=>$entry) {
         $examples[$key]['content']=sampleDocumentDesign(array_replace($entry['content'],[
             'theme'=>'lagoon','font'=>'modern','illustration_style'=>'editorial'

@@ -12,10 +12,17 @@ function respond(array $payload,int $status=200): never {
     exit(encode($payload));
 }
 function updateResource(array $row,array $data): void {
+    $style=$data['illustration_style']??'auto';
+    if(!is_string($style)||(!isset(artStyleChoices()[$style])&&$style!==(json_decode($row['content'],true)['illustration_style']??null))) throw new RequestFailure('invalid');
     if (!wellFormed($data,json_decode($row['brief'],true)['type'])) throw new RequestFailure('invalid');
+    $ownTransaction=!db()->inTransaction();
+    if ($ownTransaction) db()->beginTransaction();
     $change=sql('UPDATE resources SET title=?, content=?,updated_at=NOW(),version=version+1 WHERE id=? AND user_id=? AND version=?',
         [$data['title'],encode($data),$row['id'],$row['user_id'],$row['version']]);
     if (!$change->rowCount()) throw new RequestFailure('conflict');
+    sql('INSERT INTO plan_versions VALUES (?,?,?,?)',[$row['id'],$row['version'],$row['content'],$row['updated_at']]);
+    sql('DELETE FROM plan_versions WHERE resource_id=? AND version<=?',[$row['id'],$row['version']-10]);
+    if ($ownTransaction) db()->commit();
 }
 function runApi(array $in,int $uid): array {
     $action=$in['action']??'';
@@ -88,7 +95,9 @@ function runApi(array $in,int $uid): array {
             if(!in_array($sourceMeta['type'],['lesson','series'],true)) throw new RequestFailure('invalid');
             $sourceDoc=json_decode($sourceRow['content'],true);
             $lines=[$sourceDoc['title']];
-            foreach($sourceDoc['lessons'] as $unit) {
+            $followUp=($in['follow_up']??false)===true;
+            $units=$followUp?array_reverse($sourceDoc['lessons']):$sourceDoc['lessons'];
+            foreach($units as $unit) {
                 array_push($lines,$unit['title'],...$unit['objectives']);
                 if(isset($unit['hook'])) $lines[]=$unit['hook'];
                 foreach($unit['slides'] as $slide) array_push($lines,$slide['title'],...$slide['bullets']);
@@ -99,6 +108,7 @@ function runApi(array $in,int $uid): array {
             if(empty($in['standard'])) $in['standard']=$sourceMeta['standard']??'';
         }
         $b=brief($in);
+        if (!empty($followUp) && $b['type']==='lesson') $b['follow_up']=true;
         if ($action==='outline'&&!in_array($b['type'],['lesson','series','quiz'],true)) throw new RequestFailure('invalid');
         $b['grade']=localGrade($b);
     } else {
@@ -115,6 +125,16 @@ function runApi(array $in,int $uid): array {
             return ['id'=>insertResource($uid,$b,$current)];
         }
         if ((int)$row['version']!==($in['version']??0)) throw new RequestFailure('conflict');
+        if ($action==='versions') {
+            $versions=sql('SELECT version,saved_at FROM plan_versions WHERE resource_id=? ORDER BY version DESC',[$id])->fetchAll();
+            return ['versions'=>$versions];
+        }
+        if ($action==='restore') {
+            $snapshot=sql('SELECT content FROM plan_versions WHERE resource_id=? AND version=?',[$id,(int)($in['snapshot']??0)])->fetchColumn();
+            if (!$snapshot) throw new RequestFailure('missing');
+            $in['content']=json_decode($snapshot,true);
+            $action='save';
+        }
         if ($action==='rename') {
             $name=$in['name']??null;
             if (!is_string($name)||!trim($name)||mb_strlen($name)>250) throw new RequestFailure('invalid');
@@ -313,7 +333,16 @@ if (!is_array($in)) respond(['error'=>'invalid'],400);
 if (str_contains($_SERVER['HTTP_ACCEPT']??'','application/x-ndjson') &&
     in_array($in['action']??'',['create','outline','replace','revise','add_song'],true)) GenerationStream::start();
 try {
-    respond($user?runApi($in,$user['id']):guestCreate($in));
+    $operation=$in['action']??'';
+    if ($operation==='plan-start') {
+        planEvent('start');
+        respond(['ok'=>true]);
+    }
+    if ($user) planningTables();
+    $result=$user?runApi($in,$user['id']):guestCreate($in);
+    if ($operation==='create') planEvent('created');
+    if ($user && in_array($operation,['create','save','restore'],true)) planEvent('saved');
+    respond($result);
 } catch (RequestFailure $err) {
     if (db()->inTransaction()) db()->rollBack();
     respond(['error'=>$err->getMessage()],422);

@@ -8,10 +8,10 @@
 .theme-menu form.theme-picker{width:400px;max-width:calc(100vw - 28px);padding:16px;right:0;top:calc(100% + 10px)}
 .theme-picker h3{margin:0 0 10px;font-size:16px}.theme-picker>small{display:block;margin:10px 0 6px;font-weight:700;letter-spacing:.03em}
 .theme-picker-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-.theme-choice{display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;gap:6px;min-width:0;text-align:left;padding:8px;border:1px solid var(--line);border-radius:12px;background:var(--surface-raised);color:var(--ink);font-size:12px;text-decoration:none;line-height:1.3}
+.theme-choice{display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;gap:6px;min-width:0;text-align:left;padding:8px;border:var(--site-control-border, 1px) solid var(--line);border-radius:12px;background:var(--surface-raised);color:var(--ink);font-size:12px;text-decoration:none;line-height:1.3}
 .theme-choice strong{white-space:normal;overflow-wrap:anywhere;font-size:12px;min-height:2em}
-.theme-choice:hover,.theme-choice[aria-pressed=true],.theme-choice.selected{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent);background:var(--mint);text-decoration:none}
-.theme-swatch{display:flex;align-items:flex-end;justify-content:flex-end;gap:4px;background:linear-gradient(135deg,var(--swatch-bg),var(--swatch-surface));border:1px solid color-mix(in srgb,var(--swatch-a) 45%,var(--swatch-surface));height:44px;border-radius:8px;padding:7px}
+.theme-choice:hover,.theme-choice[aria-pressed=true],.theme-choice.selected{border-color:var(--accent);box-shadow:inset 0 0 0 var(--site-control-border, 1px) var(--accent);background:var(--mint);text-decoration:none}
+.theme-swatch{display:flex;align-items:flex-end;justify-content:flex-end;gap:4px;background:linear-gradient(135deg,var(--swatch-bg),var(--swatch-surface));border:var(--site-control-border, 1px) solid color-mix(in srgb,var(--swatch-a) 45%,var(--swatch-surface));height:44px;border-radius:8px;padding:7px}
 .theme-choice[data-swatch-gradients="0"] .theme-swatch{background:var(--swatch-bg);position:relative;isolation:isolate}
 .theme-choice[data-swatch-gradients="0"] .theme-swatch::before{content:"";position:absolute;inset:5px 5px 5px 42%;border-radius:5px;background:var(--swatch-surface);z-index:-1}
 .theme-swatch i{width:14px;height:14px;border-radius:50%;background:var(--swatch-a);border:1px solid #ffffff55;display:block}
@@ -69,6 +69,15 @@ html[data-gradients="0"] .hero-card::before,html[data-gradients="0"] .create::be
 html[data-gradients="0"] .type{background:var(--surface)}
 html[data-gradients="0"] .type:hover,html[data-gradients="0"] .type:has(:checked){background:var(--mint)}
 html[data-gradients="0"] #busy::after{background:var(--accent);animation:none}
-.studio-controls select[name="gradients"]{max-width:280px}
+.studio-background-controls{display:flex;flex-wrap:wrap;gap:12px 16px;margin-bottom:12px}
+.studio-background-controls label{flex:0 1 280px;min-width:0;max-width:100%;margin:0}
+.studio-opacity output{float:right;font-variant-numeric:tabular-nums}
+.studio-background-controls input[type=range]{display:block;width:100%;height:48px;padding:0;margin:4px 0 0;accent-color:var(--accent);cursor:pointer}
+.studio-background-controls input[type=range]:disabled{opacity:.45;cursor:default}
+.studio-background-controls select{margin-top:4px}
+.studio-wash-colors{max-width:576px;margin:0 0 16px;padding:12px 16px 16px;border:var(--site-panel-border,1px) solid var(--line);border-radius:12px}
+.studio-wash-fields{display:flex;flex-wrap:wrap;gap:10px 20px;margin-bottom:12px}
+.studio-wash-fields label{margin:0;font-size:14px}
+.studio-wash-fields input[type="color"]{width:64px;height:40px;padding:4px;margin-top:4px}
 html[data-theme-style="classic"][data-gradients="1"] body{background:linear-gradient(145deg,var(--paper),var(--surface-alt));background-attachment:fixed}
 html[data-theme-style="classic"][data-gradients="1"] header{background:linear-gradient(110deg,var(--deep),color-mix(in srgb,var(--deep) 90%,var(--accent)))}

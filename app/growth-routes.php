@@ -29,6 +29,10 @@ if ($_SERVER['REQUEST_METHOD']==='POST') {
     }
     if($route==='admin/themes') {
         try {
+            if (($_POST['intent']??'')==='appearance') {
+                saveSiteAppearance(is_array($_POST['appearance']??null)?$_POST['appearance']:[]);
+                go('admin/themes?tab=appearance&saved=1');
+            }
             $id=(string)($_POST['theme']??'');
             if(!isset(APP_THEMES[$id])) throw new InvalidArgumentException(t('Unknown theme.','Tema desconocido.'));
             if(($_POST['intent']??'')==='default') {
@@ -38,7 +42,9 @@ if ($_SERVER['REQUEST_METHOD']==='POST') {
                 if($revision===false||$revision===null||$revision<0||!is_array($_POST['colors']??null)) throw new InvalidArgumentException(t('Invalid palette submission.','Paleta no válida.'));
                 $gradient=$_POST['gradients']??null;
                 if(!in_array($gradient,['0','1'],true)) throw new InvalidArgumentException(t('Invalid background setting.','Fondo no válido.'));
-                saveThemePalette($id,$_POST['colors'],$revision,(int)$user['id'],$gradient==='1');
+                $pattern=$_POST['background_shapes']??null;
+                if(!is_string($pattern)) throw new InvalidArgumentException(t('Choose a valid background pattern.','Elige un patrón de fondo válido.'));
+                saveThemePalette($id,$_POST['colors'],$revision,(int)$user['id'],$gradient==='1',$pattern,$_POST['wash_colors']??[],$_POST['pattern_opacity']??100);
             }
             go('admin/themes?theme='.rawurlencode($id).'&saved=1');
         } catch(InvalidArgumentException $exception) {
@@ -66,7 +72,9 @@ if (preg_match('~^guest/([a-f0-9]{64})$~D',$route,$m)) {
 } elseif (preg_match('~^shared/([a-f0-9]{48})$~D',$route,$m)) {
     $resource=shareRow($m[1]); $publicBase=$route; $keysAllowed=(bool)($resource['keys_visible']??false);
 } elseif (preg_match('~^example/(en|es)/([a-z-]+)$~D',$route,$m)) {
-    $resource=exampleRow($m[1],$m[2]); $publicBase=$route; $keysAllowed=true; $lang=$m[1];
+    $resource=exampleRow($m[1],$m[2]); $publicBase=$route; $keysAllowed=true;
+    // Direct links can supply the initial UI language without overriding a teacher's choice.
+    $lang=$_SESSION['lang']??$m[1];
 }
 if ($publicBase!=='') {
     if (!$resource || privateResourceType(json_decode($resource['brief'],true)['type'])) { http_response_code(404); exit(t('Resource unavailable','Recurso no disponible')); }
@@ -74,7 +82,10 @@ if ($publicBase!=='') {
     if ($_SERVER['REQUEST_METHOD']==='POST' && isset($_POST['remix'])) {
         if (!$user) { $_SESSION['remix']=$publicBase; go('register'); }
         if (!$keysAllowed) { http_response_code(403); exit(t('The owner has disabled answer keys and copying.','El propietario ha desactivado las respuestas y las copias.')); }
-        $brief['source']=''; go('edit/'.insertResource($user['id'],$brief,$data));
+        $brief['source']='';
+        $copyId=insertResource($user['id'],$brief,$data);
+        planEvent('saved');
+        go('edit/'.$copyId);
     }
     if (isset($_GET['format'])) {
         if (!$keysAllowed) { $_GET['keys']='0'; $_GET['notes']='0'; }
@@ -82,5 +93,6 @@ if ($publicBase!=='') {
     }
 }
 if ($user && isset($_SESSION['remix']) && !$publicView) { $pending=$_SESSION['remix']; unset($_SESSION['remix']); go($pending); }
-if ($route==='gallery/en') $lang='en';
-if ($route==='gallery/es') $lang='es';
+if (in_array($route,['gallery/en','gallery/es'],true)) {
+    $lang=$_SESSION['lang']=substr($route,-2);
+}

@@ -254,12 +254,14 @@ function workspaceEndpoint(array|false $user): never {
     $action=$in['action'];
     if($action==='search'&&isset($_SERVER['HTTP_X_STUDIO_SEARCH']))mediaSearch($in);
     if($action==='delete_file'){
+        planningTables();
         $id=workspaceText($in,'id',48);
         db()->beginTransaction();
         $owned=sql('SELECT id FROM studio_files WHERE id=? AND creator=? FOR UPDATE',[$id,$uid])->fetchColumn();
         if(!$owned||!preg_match('/^[0-9a-f]{48}$/D',$id))denyWorkspace();
         $like='%'.$id.'%';
         if(sql('SELECT 1 FROM resources WHERE content LIKE ? LIMIT 1',[$like])->fetchColumn()||
+            sql('SELECT 1 FROM plan_versions WHERE content LIKE ? LIMIT 1',[$like])->fetchColumn()||
             sql('SELECT 1 FROM school_versions WHERE content LIKE ? LIMIT 1',[$like])->fetchColumn()||
             sql('SELECT 1 FROM studio_access WHERE file_id=? AND user_id<>?',[$id,$uid])->fetchColumn())denyWorkspace('linked',409);
         sql('DELETE FROM studio_files WHERE id=? AND creator=?',[$id,$uid]);
@@ -295,7 +297,7 @@ function workspaceEndpoint(array|false $user): never {
 // Search only a fixed catalog. Imported thumbnails come from its image host.
 function catalogRead(string $url,int $max=1000000): string {
     $ch=curl_init($url);$body='';
-    curl_setopt_array($ch,[CURLOPT_USERAGENT=>'Chalkraft/1.0 ('.BASE.')',
+    curl_setopt_array($ch,[CURLOPT_USERAGENT=>'Planea tu Clase/1.0 ('.BASE.')',
         CURLOPT_TIMEOUT=>12,CURLOPT_CONNECTTIMEOUT=>4,CURLOPT_FOLLOWLOCATION=>false,
         CURLOPT_WRITEFUNCTION=>static function($ch,$chunk)use(&$body,$max){
             if(strlen($body)+strlen($chunk)>$max)return 0;

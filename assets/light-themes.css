@@ -1,0 +1,104 @@
+/* Preset finishes use the resolved palette, including published custom colors. */
+html[data-light-finish="porcelain"] {
+  --app-display: DM, Arial, sans-serif;
+  --app-copy: DM, Arial, sans-serif;
+  --app-title-weight: 760;
+  --app-title-tracking: -.04em;
+  --app-wash: linear-gradient(105deg, var(--surface), var(--surface-alt) 92%);
+}
+html[data-light-finish="botanical"] {
+  --app-display: Georgia, "Times New Roman", serif;
+  --app-copy: DM, sans-serif;
+  --app-title-weight: 700;
+  --app-title-tracking: -.035em;
+  --app-wash: linear-gradient(120deg, var(--surface) 40%, var(--paper));
+}
+html[data-light-finish="terracotta"] {
+  --app-display: Fraunces, Georgia, serif;
+  --app-copy: "Trebuchet MS", DM, sans-serif;
+  --app-title-weight: 590;
+  --app-title-tracking: -.034em;
+  --app-wash: linear-gradient(145deg, var(--surface) 30%, var(--highlight-wash));
+}
+html[data-light-finish="linen"] {
+  --app-display: Baskerville, "Palatino Linotype", "Book Antiqua", Georgia, serif;
+  --app-copy: "Segoe UI", system-ui, sans-serif;
+  --app-title-weight: 600;
+  --app-title-tracking: -.02em;
+  --app-wash: linear-gradient(100deg, var(--surface), var(--surface-alt));
+}
+
+html[data-background-shapes="grid"],
+html[data-gradients="1"][data-light-finish="porcelain"][data-background-shapes="theme"] {
+  --site-pattern: repeating-linear-gradient(90deg, color-mix(in srgb, var(--accent) calc(4.5% * var(--pattern-opacity, 1)), transparent) 0 1px, transparent 1px 32px),
+                 repeating-linear-gradient(color-mix(in srgb, var(--accent) calc(4.5% * var(--pattern-opacity, 1)), transparent) 0 1px, transparent 1px 32px);
+}
+html[data-background-shapes="washes"],
+html[data-gradients="1"][data-light-finish="botanical"][data-background-shapes="theme"] {
+  --site-pattern: radial-gradient(ellipse at 86% 12%, color-mix(in srgb, var(--wash-accent) calc(19% * var(--pattern-opacity, 1)), transparent), transparent 54%),
+                 radial-gradient(ellipse at 12% 76%, color-mix(in srgb, var(--wash-section) calc(16% * var(--pattern-opacity, 1)), transparent), transparent 49%),
+                 radial-gradient(ellipse at 67% 100%, color-mix(in srgb, var(--wash-highlight) calc(17% * var(--pattern-opacity, 1)), transparent), transparent 53%);
+}
+html[data-background-shapes="arcs"],
+html[data-gradients="1"][data-light-finish="terracotta"][data-background-shapes="theme"] {
+  --site-pattern: repeating-radial-gradient(ellipse at 94% 104%, transparent 0 31px,
+                  color-mix(in srgb, var(--accent) calc(8% * var(--pattern-opacity, 1)), transparent) 32px 33px, transparent 34px 46px);
+}
+html[data-background-shapes="weave"],
+html[data-gradients="1"][data-light-finish="linen"][data-background-shapes="theme"] {
+  --site-pattern: repeating-linear-gradient(0deg, color-mix(in srgb, var(--highlight) calc(4% * var(--pattern-opacity, 1)), transparent) 0 1px, transparent 1px 5px),
+                 repeating-linear-gradient(90deg, color-mix(in srgb, var(--highlight) calc(3% * var(--pattern-opacity, 1)), transparent) 0 1px, transparent 1px 7px);
+}
+
+html[data-dark][data-background-shapes]:not([data-background-shapes="theme"],[data-background-shapes="none"]) body,
+html[data-light-finish][data-gradients="1"][data-background-shapes="theme"] body {
+  background-image: var(--site-pattern, none);
+}
+html[data-dark][data-background-shapes]:not([data-background-shapes="theme"],[data-background-shapes="none"]) .growth-hero::before,
+html[data-light-finish][data-gradients="1"][data-background-shapes="theme"] .growth-hero::before {
+  background-image: var(--site-pattern), var(--app-wash, linear-gradient(120deg, var(--surface), var(--surface-alt)));
+}
+html[data-light-finish] body:not([data-page="edit"],[data-page="public"]) {
+  font-family: var(--app-copy);
+}
+html[data-light-finish] body:not([data-page="edit"],[data-page="public"]) main :is(h1,h2,.price),
+html[data-light-finish] body main :is(.hero-copy h1,#tour h2,#pricing > h2,.showcase-header h2,.create-intro h1,.library-cards h2) {
+  font-family: var(--app-display);
+  font-weight: var(--app-title-weight);
+  letter-spacing: var(--app-title-tracking);
+}
+html[data-light-finish] .growth-hero h1 em::after {
+  border: 0;
+  border-radius: 0;
+  height: .07em;
+  transform: none;
+  background: var(--highlight);
+}
+html[data-light-finish="botanical"] .growth-hero h1 em::after {
+  border-radius: 100% 12%;
+  transform: rotate(-3deg);
+}
+html[data-light-finish="terracotta"] .growth-hero h1 em::after {
+  height: .085em;
+  border-radius: 40% 16%;
+  transform: rotate(1.5deg);
+}
+html[data-light-finish="linen"] .growth-hero h1 em::after {
+  height: .12em;
+  background: linear-gradient(var(--highlight) 0 20%, transparent 20% 60%, var(--highlight) 60% 80%, transparent 80%);
+}
+html[data-light-finish="porcelain"] .showcase-controls button {
+  border-radius: 8px;
+}
+html[data-light-finish="botanical"] .hero-entry .primary {
+  border-radius: 20px;
+}
+html[data-light-finish="terracotta"] .home-label {
+  color: var(--accent);
+  letter-spacing: .065em;
+}
+html[data-light-finish="linen"] .home-label {
+  color: var(--highlight);
+  font-family: var(--app-display);
+  font-size: 17px;
+}

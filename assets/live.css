@@ -58,3 +58,25 @@ html:fullscreen #live main{max-width:1500px;padding-top:16px}
 #stage .panel{break-inside:avoid;color:black;background:white;box-shadow:none}
 }
 .live-question-images{display:flex;flex-wrap:wrap;justify-content:center;gap:12px}.live-question-images figure{margin:0;max-width:150px;display:grid;gap:4px;text-align:center}.live-question-images img{width:100%;height:110px;object-fit:cover;border-radius:8px}
+
+/* Live rooms have a standalone header and share the workspace palette. */
+#live .livebar {
+  display: flex; position: static; padding: 10px 4%; gap: 8px;
+  background: var(--surface); color: var(--ink); border-bottom: 1px solid var(--line);
+}
+#live .livebar strong { display: inline-flex; gap: 9px; align-items: center; letter-spacing: -.02em }
+#live .livebar img { background: #22294d; border-radius: 10px; padding: 4px }
+#live .livebar a { color: var(--accent); padding: 9px 12px; background: var(--mint); border-radius: 10px; font-size: .9rem }
+#live .livebar a:hover { text-decoration: underline; text-underline-offset: 3px }
+#live #stage .join-card { padding: clamp(22px,5vw,36px); gap: 18px; margin-top: min(9vh,80px) }
+#live .join-card h1 { font-size: clamp(1.8rem,5vw,2.25rem); line-height: 1.15; text-wrap: balance }
+#live .join-card p { color: var(--muted); margin: -8px 0 6px }
+#live .join-card input { margin: 0; font-variant-numeric: tabular-nums }
+#live #stage :is(input,textarea,select,.pick) { border-color: var(--control-edge,var(--strong-line)) }
+#live #stage .pick:has(:checked) { border-color: var(--accent); background: var(--mint) }
+#live :is(a,button,summary,input,select,textarea):focus-visible { outline: 3px solid var(--accent); outline-offset: 3px }
+#live:fullscreen .livebar, :fullscreen #live .livebar { display: none }
+@media (max-width:380px) {
+  #live .livebar { font-size: .875rem }
+  #live .livebar a { padding-inline: 8px }
+}

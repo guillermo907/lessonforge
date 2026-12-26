@@ -10,7 +10,8 @@ if ($path==='/showcase-preview') {
 }
 
 if (preg_match('~^/assets/music-samples/[A-Za-z0-9_-]+[.](?:mp3|txt)$~D',$path) && is_file($root.$path)) return false;
-if (preg_match('~^/assets/lesson-art/[a-z]+[.]jpg$~D',$path) && is_file($root.$path)) return false;
+if (preg_match('~^/assets/resource-themes/[a-z]+-(?:light|dark|band)[.]jpg$~D',$path) && is_file($root.$path)) return false;
+if (preg_match('~^/assets/lesson-art/[a-z][a-z0-9]*[.]jpg$~D',$path) && is_file($root.$path)) return false;
 if (preg_match('~^/assets/[A-Za-z0-9_-]+\.(?:css|js|mjs|svg|webp|woff2|txt)$~D',$path) && is_file($root.$path)) {
     if(str_ends_with($path,'.mjs')) {
         header('Content-Type: text/javascript');

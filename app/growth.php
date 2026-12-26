@@ -40,6 +40,7 @@ function claimGuest(int $uid): ?int {
             sql('UPDATE forge_guests SET claimed=?,brief=NULL,content=NULL WHERE id=?',[$uid,$row['id']]);
         }
         db()->commit();
+        if ($last && function_exists('planEvent')) planEvent('saved');
         return $last;
     } catch(Throwable $e) { db()->rollBack(); throw $e; }
 }
@@ -86,7 +87,7 @@ function guestCreate(array $in): array {
                     $knownUsage=$knownUsage&&isset($usage['prompt_tokens'],$usage['completion_tokens']);
                     $input+=(int)($usage['prompt_tokens']??0);$output+=(int)($usage['completion_tokens']??0);
                     sql('UPDATE forge_guests SET input_tokens=?,output_tokens=? WHERE id=?',[$input,$output,$id]);
-                    error_log('Chalkraft guest generation '.encode(['job'=>$id,'attempt'=>$attempt,'model'=>$settings['model'],'issues'=>$issues]));
+                    error_log('Planea tu Clase guest generation '.encode(['job'=>$id,'attempt'=>$attempt,'model'=>$settings['model'],'issues'=>$issues]));
                 });
             $cost=$knownUsage?estimatedUSD($settings['model'],$input,$output,0,0):null;
             sql('UPDATE forge_guests SET cost=? WHERE id=?',[$cost,$id]);

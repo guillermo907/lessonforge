@@ -51,7 +51,11 @@ function liveStart(array $in,int $uid): never {
     }
     if (!$deck) liveError('invalid');
     liveSweep();
-    $palette=resourcePalette(json_decode($row['content'],true));
+    $resourceContent=json_decode($row['content'],true);
+    $palette=resourcePalette($resourceContent);
+    $design=resourceThemeKey($resourceContent);
+    foreach ($deck as &$card) $card['design']=$design;
+    unset($card);
     db()->beginTransaction();
     for ($attempt=0;$attempt<5;$attempt++) {
         try {
@@ -132,7 +136,7 @@ if ($route==='live-api') {
         } else liveError('changed',409);
         liveSend(['ok'=>true]);
     }
-    $out+=['pos'=>$pos,'total'=>count($deck),'revision'=>$rev,'shown'=>$shown,'palette'=>json_decode($r['palette'],true)];
+    $out+=['pos'=>$pos,'total'=>count($deck),'revision'=>$rev,'shown'=>$shown,'palette'=>json_decode($r['palette'],true),'design'=>$card['design']??$deck[0]['design']??'grove'];
     if ($card && $shown && $card['key']!=='') {
         $out['solution']=liveLabel($card,$card['key']);
         if(!empty($card['explanation'])) $out['solution'].=' — '.$card['explanation'];
@@ -175,6 +179,8 @@ $code=preg_match('/^[0-9]{7}$/D',(string)($_GET['code']??''))?$_GET['code']:'';
 $setup=null;
 if ($teacher) {
     liveSweep();
+    // The reports list shares the teacher workspace. Keep active rooms distraction-free.
+    if (!$room && !isset($_GET['resource'])) return;
     if ($room) {
         if (!sql('SELECT id FROM live_rooms WHERE id=? AND teacher=?',[$room,$user['id']])->fetchColumn()) {
             http_response_code(404); exit(t('Class not found.','Clase no encontrada.'));
@@ -195,24 +201,21 @@ if ($teacher) {
 <title><?=t('Live class','Clase en vivo')?> · <?=e(CFG['APP_NAME'])?></title>
 <link rel="stylesheet" href="<?=e(url('assets/style.css'))?>">
 <link rel="stylesheet" href="<?=e(url('assets/growth.css'))?>">
-<link rel="stylesheet" href="<?=e(url('assets/live.css'))?>">
+<link rel="stylesheet" href="<?=e(url('assets/live.css?v=2'))?>">
+<link rel="stylesheet" href="<?=e(url('assets/resource-themes.css?v=1'))?>">
 <?php if ($teacher): ?><script defer src="<?=e(url('assets/qr.js'))?>"></script><?php endif ?>
 <link rel="stylesheet" href="<?=e(url('assets/phase5.css?v=2'))?>">
 <link rel="stylesheet" href="<?=e(url('assets/themes.css?v=5'))?>">
 <link rel="stylesheet" id="modern-theme-css" href="<?=e(url('assets/themes-modern.css?v=1'))?>">
-<script src="<?=e(url('assets/theme-init.js?v=5'))?>"></script>
+<link rel="stylesheet" href="<?=e(url('assets/light-themes.css?v=9'))?>">
+<script src="<?=e(url('assets/theme-init.js?v=15'))?>"></script>
 <?php if($teacher): ?><script defer src="<?=e(url('assets/music.js?v=5'))?>"></script><?php endif ?>
-<script defer src="<?=e(url('assets/live.js?v=5'))?>"></script>
+<script defer src="<?=e(url('assets/live.js?v=7'))?>"></script>
 </head>
 <body id="live" data-root="<?=e(url())?>" data-teacher="<?=$teacher?1:0?>" data-room="<?=$teacher?$room:0?>" data-code="<?=e($code)?>" data-setup="<?=e(encode($setup))?>">
-<div class="livebar"><strong><?=e(CFG['APP_NAME'])?> · <?=t('Live class','Clase en vivo')?></strong>
+<header class="livebar"><strong><?php readfile(__DIR__.'/../assets/planea-vector.svg'); ?><?=e(CFG['APP_NAME'])?> · <?=t('Live class','Clase en vivo')?></strong>
 <?php if ($teacher): ?><a href="<?=e(url('library'))?>"><?=t('Library','Biblioteca')?></a>
-<?php else: ?><a href="?code=<?=e($code)?>&amp;lang=<?=$lang==='en'?'es':'en'?>"><?=$lang==='en'?'Español':'English'?></a><?php endif ?></div>
+<?php else: ?><a lang="<?=$lang==='en'?'es':'en'?>" href="?code=<?=e($code)?>&amp;lang=<?=$lang==='en'?'es':'en'?>"><?=$lang==='en'?'Español':'English'?></a><?php endif ?></header>
 <main><div role="alert" id="live-error"></div><div id="stage">
-<?php if ($teacher && !$room && !$setup): ?>
-<h1><?=t('Live classes and reports','Clases en vivo e informes')?></h1>
-<p><?=t('Choose Teach live on a saved resource to start a class.','Elige Clase en vivo en un recurso guardado para iniciar una clase.')?></p>
-<?php foreach(sql('SELECT id,title,started,report IS NOT NULL AS finished FROM live_rooms WHERE teacher=? ORDER BY started DESC',[$user['id']]) as $item): ?>
-<a class="panel live-row" href="?room=<?=$item['id']?>"><strong><?=e($item['title'])?></strong><span><?=e($item['started'])?> UTC · <?=$item['finished']?t('Report','Informe'):t('Resume','Continuar')?></span></a>
-<?php endforeach; endif ?>
 </div></main></body></html>
+<?php exit;

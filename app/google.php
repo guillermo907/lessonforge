@@ -25,7 +25,7 @@ function rememberGooglePicture(int $uid,?string $picture): void {
         sql('INSERT INTO forge_google_profiles(user_id,picture_url) VALUES(?,?) ON DUPLICATE KEY UPDATE picture_url=VALUES(picture_url)',[$uid,$picture]);
     } catch(PDOException $error) {
         // An absent optional profile migration must never prevent a verified Google sign-in.
-        if((int)($error->errorInfo[1]??0)!==1146) error_log('Chalkraft: unable to persist Google profile picture');
+        if((int)($error->errorInfo[1]??0)!==1146) error_log('Planea tu Clase: unable to persist Google profile picture');
     }
 }
 function googleProfilePicture(array $user): ?string {
@@ -33,7 +33,7 @@ function googleProfilePicture(array $user): ?string {
         $picture=validatedGooglePicture(sql('SELECT picture_url FROM forge_google_profiles WHERE user_id=?',[(int)$user['id']])->fetchColumn());
         if($picture!==null) return $picture;
     } catch(PDOException $error) {
-        if((int)($error->errorInfo[1]??0)!==1146) error_log('Chalkraft: unable to load Google profile picture');
+        if((int)($error->errorInfo[1]??0)!==1146) error_log('Planea tu Clase: unable to load Google profile picture');
     }
     return (int)($_SESSION['uid']??0)===(int)$user['id']?validatedGooglePicture($_SESSION['google_picture']??null):null;
 }

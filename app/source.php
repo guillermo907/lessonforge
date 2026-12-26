@@ -80,7 +80,7 @@ if(isset($_FILES['file'])) {
     foreach($ips as $ip) if(!filter_var($ip,FILTER_VALIDATE_IP,FILTER_FLAG_IPV4|FILTER_FLAG_NO_PRIV_RANGE|FILTER_FLAG_NO_RES_RANGE) || preg_match('/^(?:0\.|100\.(?:6[4-9]|[7-9][0-9]|1[01][0-9]|12[0-7])\.|169\.254\.|198\.(?:18|19)\.|22[4-9]\.|23[0-9]\.)/',$ip)) sourceFail();
     $body='';$ch=curl_init($url);
     curl_setopt_array($ch,[CURLOPT_RESOLVE=>[$host.':'.($scheme==='https'?443:80).':'.$ips[0]],CURLOPT_PROXY=>'',CURLOPT_FOLLOWLOCATION=>false,
-        CURLOPT_PROTOCOLS=>CURLPROTO_HTTP|CURLPROTO_HTTPS,CURLOPT_CONNECTTIMEOUT=>5,CURLOPT_TIMEOUT=>12,CURLOPT_USERAGENT=>'Chalkraft text importer',
+        CURLOPT_PROTOCOLS=>CURLPROTO_HTTP|CURLPROTO_HTTPS,CURLOPT_CONNECTTIMEOUT=>5,CURLOPT_TIMEOUT=>12,CURLOPT_USERAGENT=>'Planea tu Clase text importer',
         CURLOPT_WRITEFUNCTION=>function($ch,$chunk)use(&$body){if(strlen($body)+strlen($chunk)>1000000)return 0;$body.=$chunk;return strlen($chunk);}]);
     $ok=curl_exec($ch);$status=curl_getinfo($ch,CURLINFO_RESPONSE_CODE);$mime=curl_getinfo($ch,CURLINFO_CONTENT_TYPE)??'';curl_close($ch);
     if(!$ok||$status!==200||!preg_match('~^(text/html|text/plain|application/xhtml\+xml)~i',$mime)) sourceFail();

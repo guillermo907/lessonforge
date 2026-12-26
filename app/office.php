@@ -62,9 +62,10 @@ function officeImageFill(string $id): string {
 function imageGeometry(int $x,int $y,int $w,int $h): string {
     return '<a:xfrm><a:off x="'.$x.'" y="'.$y.'"/><a:ext cx="'.$w.'" cy="'.$h.'"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom>';
 }
-function wordPicture(string $id,int $number,bool $icon,string $alt,bool $raster=false,bool $large=false): string {
+function wordPicture(string $id,int $number,bool $icon,string $alt,bool $raster=false,bool $large=false,?array $dimensions=null): string {
     $w=$raster?($large?3657600:1350000):($icon?385000:4760000);
     $h=$raster?(int)($w*3/4):($icon?$w:3570000);
+    if($dimensions)[$w,$h]=$dimensions;
     $pic='http://schemas.openxmlformats.org/drawingml/2006/picture';
     $xml='<w:r><w:drawing><wp:inline><wp:extent cx="'.$w.'" cy="'.$h.'"/><wp:docPr id="'.$number.'" name="Visual '.$number.'" descr="'.e($alt).'"/><a:graphic><a:graphicData uri="'.$pic.'"><pic:pic xmlns:pic="'.$pic.'">';
     $xml.='<pic:nvPicPr><pic:cNvPr id="'.$number.'" name="Visual '.$number.'"/><pic:cNvPicPr/></pic:nvPicPr>';
@@ -81,6 +82,9 @@ function wordDocument(ZipArchive $zip,array &$types,array $blocks,array $palette
     [$tone,$accent,$sheet,$pop]=$palette;
     $font=$blocks[0][3]['font'];
     $settings=$blocks[0][3];
+    $bodyFont=$settings['bodyFont']??'Arial';
+    $theme=$settings['theme']??'';
+    $profile=RESOURCE_DESIGNS[$theme]??null;
     $landscape=($settings['orientation']??'portrait')==='landscape';
     [$width,$height]=$settings['paper']==='A4'?[11906,16838]:[12240,15840];
     if($landscape)[$width,$height]=[$height,$width];
@@ -102,8 +106,17 @@ function wordDocument(ZipArchive $zip,array &$types,array $blocks,array $palette
         $page=(($i>1 && ($band || $kind==='objectives')) || !empty($meta['break']))?'<w:pageBreakBefore/>':'';
         $shade=!empty($meta['passage'])?'<w:shd w:fill="'.$sheet.'"/>':'';
         if (!empty($meta['identity'])) $xml.='<w:p><w:pPr><w:jc w:val="right"/></w:pPr>'.wordRun(t('Name _______________________   Date __________','Nombre _______________________   Fecha __________'),$tone,22,true).'</w:p>';
-        $center=$kind==='title'?'<w:jc w:val="center"/>':'';
-        $xml.='<w:p><w:pPr><w:keepNext/>'.$page.$shade.$center.'<w:spacing w:before="250" w:after="120"'.($band?' w:line="440" w:lineRule="auto"':'').'/></w:pPr>';
+        $center=$kind==='title'?'<w:jc w:val="'.($profile[7]??'center').'"/>':'';
+        if ($kind==='title' && $profile) {
+            $path='media/theme-band.jpg';
+            $zip->addFile(resourceThemeImage($theme,'band'),'word/'.$path);
+            $rels[]=['image',$path];
+            $bandWidth=(int)(($width-$left-$right)*635);
+            $xml.='<w:p><w:pPr><w:keepNext/><w:jc w:val="center"/></w:pPr>'.wordPicture('rId'.count($rels),900000,false,'Theme decoration',true,false,[$bandWidth,(int)($bandWidth*104/960)]).'</w:p>';
+        }
+        $headingBorder=$profile&&$kind!=='question'?'<w:pBdr><w:bottom w:val="'.($profile[6]==='square'?'single':'double').'" w:sz="6" w:space="5" w:color="'.$accent.'"/></w:pBdr>':'';
+
+        $xml.='<w:p><w:pPr><w:keepNext/>'.$page.$headingBorder.$shade.'<w:spacing w:before="250" w:after="120"'.($band?' w:line="440" w:lineRule="auto"':'').'/>'.$center.'</w:pPr>';
         $xml.=wordRun(($band || $kind==='title'?'  ':'').$title,$color,$size,true,$font).'</w:p>';
         if (isset($meta['paperArt'])) {
             $name='media/art-'.$meta['paperArt'].'.jpg';
@@ -148,7 +161,7 @@ function wordDocument(ZipArchive $zip,array &$types,array $blocks,array $palette
                 $runs=$vocabulary?vocabularyRuns($rule?' ':$line,$vocabulary):emphasisRuns($rule?' ':$line,$meta['emphasis']??null);
                 foreach ($runs as $index=>$run) {
                     $bold=($meta['check']??-1)===$j||($vocabulary&&$index%2);
-                    $xml.=wordRun($run,$tone,$bodySize,$bold,null,!$vocabulary&&$index%2?$pop:null);
+                    $xml.=wordRun($run,$tone,$bodySize,$bold,$bodyFont,!$vocabulary&&$index%2?$pop:null);
                 }
             }
             $xml.='</w:p>';
@@ -300,7 +313,7 @@ function pptLayers(ZipArchive $zip,array &$rels,array $layers,int $page): string
             $shape=textBox($id,$y,$h,[],1200,$color,$x,$w,$color);
             $shape=str_replace(['prst="rect"','txBox="1"','<a:lstStyle/>'],['prst="'.$preset.'"','txBox="0"','<a:lstStyle/><a:p/>'],$shape);
         }else{
-            $value=in_array($kind,['text','table'],true)?$o['value']:t('Play in Chalkraft','Reproducir en Chalkraft').' · '.strtoupper($kind);
+            $value=in_array($kind,['text','table'],true)?$o['value']:t('Play in Planea tu Clase','Reproducir en Planea tu Clase').' · '.strtoupper($kind);
             $shape=textBox($id,$y,$h,[$value],$o['size']*96,$color,$x,$w,$kind==='table'?'FFFFFF':null,'Calibri','center');
         }
         $xml.=str_replace('<a:xfrm>','<a:xfrm rot="'.($o['angle']*60000).'">',$shape);
@@ -320,6 +333,9 @@ function presentation(ZipArchive $zip,array &$types,array $blocks,array $palette
     $zip->addFromString('ppt/slideLayouts/slideLayout1.xml',pptRoot('sldLayout').' type="blank">'.$empty.'</p:sldLayout>');
     $zip->addFromString('ppt/slideLayouts/_rels/slideLayout1.xml.rels',relations([['slideMaster','../slideMasters/slideMaster1.xml']]));
     $font=$blocks[0][3]['font'];
+    $bodyFont=$blocks[0][3]['bodyFont']??'Calibri';
+    $theme=$blocks[0][3]['theme']??'';
+    $profile=RESOURCE_DESIGNS[$theme]??null;
     $pres=pptRoot('presentation').'><p:sldMasterIdLst><p:sldMasterId id="2147483648" r:id="rId1"/></p:sldMasterIdLst>';
     $rels=[['slideMaster','slideMasters/slideMaster1.xml']];
     foreach ($blocks as $block) if (!empty($block[3]['notes'])) {
@@ -351,26 +367,34 @@ function presentation(ZipArchive $zip,array &$types,array $blocks,array $palette
             $pres.='<p:sldId id="'.(255+$i).'" r:id="rId'.count($rels).'"/>';
             $types["ppt/slides/slide$i.xml"]='presentationml.slide+xml';
             $layout=$meta['layout']??'standard';
-            $dark=$layout==='contrast';
+            $dark=$layout==='contrast'||($profile&&($cover||($profile[9]&&empty($meta['free_canvas']))));
             $reverse=$layout==='reverse';
             $panel=$layout==='split';
             $side=$panel && !$diagram;
             $bg=$dark?$tone:$sheet;
-            $xml=pptRoot('sld').'><p:cSld><p:bg><p:bgPr><a:solidFill><a:srgbClr val="'.$bg.'"/></a:solidFill><a:effectLst/></p:bgPr></p:bg>'.groupStart();
-            $xml.=textBox(4,0,115000,[],1000,$tone,0,12192000,$cover||$dark?$pop:$color);
+            $fill='<a:solidFill><a:srgbClr val="'.$bg.'"/></a:solidFill>';
+            if ($profile) {
+                $variant=$dark?'dark':'light';
+                $path='media/theme-'.$variant.'.jpg';
+                if ($zip->locateName('ppt/'.$path)===false) $zip->addFile(resourceThemeImage($theme,$variant),'ppt/'.$path);
+                $slideRels[]=['image','../'.$path];
+                $fill='<a:blipFill><a:blip r:embed="rId'.count($slideRels).'"/><a:stretch><a:fillRect/></a:stretch></a:blipFill>';
+            }
+            $xml=pptRoot('sld').'><p:cSld><p:bg><p:bgPr>'.$fill.'<a:effectLst/></p:bgPr></p:bg>'.groupStart();
+            if (!$profile) $xml.=textBox(4,0,115000,[],1000,$tone,0,12192000,$cover||$dark?$pop:$color);
             $xml.=textBox(5,6130000,510000,[(string)$i],1550,$tone,10780000,750000,$pop);
             $titleSize=mb_strlen($title)>175?1750:(mb_strlen($title)>95?2350:3200);
             if ($cover) {
                 if ($art) $xml.=lessonPicture($zip,$slideRels,$art,6610000,1450000,5080000);
-                $xml.=textBox(2,1480000,3200000,[$title],$art?min(3650,$titleSize):min(4600,$titleSize+1100),$accent,710000,$art?5650000:10760000,null,$font);
-                $xml.=textBox(3,4780000,800000,$page,2300,$tone);
+                $xml.=textBox(2,1480000,3200000,[$title],$art?min(3650,$titleSize):min(4600,$titleSize+1100),$dark?$pop:$accent,710000,$art?5650000:10760000,null,$font,$art?'left':($profile[7]??'left'));
+                $xml.=textBox(3,4780000,800000,$page,2300,$dark?'FFFFFF':$tone,710000,10760000,null,$bodyFont);
                 $xml.=textBox(6,550000,850000,[],1000,$tone,850000,850000,'FFFFFF');
                 $id=imageRelationship($zip,$slideRels,'ppt',$meta['icon']);
                 $xml.=slidePicture($id,980000,680000,590000,590000,[],$tone);
             } else {
                 $titleY=$side?1250000:($reverse?4470000:305000);
                 $xml.=textBox(2,$titleY,$side?4150000:1470000,[$title],$side?min($titleSize,2650):$titleSize,
-                    $dark?$pop:($panel?'FFFFFF':$tone),710000,$side?3570000:9770000,$panel?$tone:null,$font);
+                    $dark?$pop:($panel?'FFFFFF':$tone),710000,$side?3570000:9770000,$panel?$tone:null,$font,$side?'left':($profile[7]??'left'));
                 if (isset($meta['badge'])) {
                     $id=imageRelationship($zip,$slideRels,'ppt',$meta['badge']);
                     $xml.=slidePicture($id,10850000,$reverse?4950000:590000,540000,540000,[],$tone,21);
@@ -379,8 +403,8 @@ function presentation(ZipArchive $zip,array &$types,array $blocks,array $palette
                     $xml.=lessonPicture($zip,$slideRels,'book',6790000,1980000,4960000);
                     foreach ($page as $j=>$line) {
                         $xml.=textBox(7+$j,1820000+$j*1400000,1300000,[$line],mb_strlen($line)>120?1250:1650,
-                            $color,710000,5920000,$meta['style']==='plain'?null:'FFFFFF',
-                            'Calibri',$meta['align'],$meta['style']==='outline'?$accent:null);
+                            $dark&&$meta['style']==='plain'?'FFFFFF':$color,710000,5920000,$meta['style']==='plain'?null:'FFFFFF',
+                            $bodyFont,$meta['align'],$meta['style']==='outline'?$accent:null);
                     }
                 } else {
                     $y=$side?720000:($reverse?370000:1810000);
@@ -395,7 +419,7 @@ function presentation(ZipArchive $zip,array &$types,array $blocks,array $palette
                             foreach ($page as $line) $rows+=(int)ceil(mb_strlen($line)/39);
                             $size=min($size,1900,(int)(($height/127-600*count($page))/max(1,$rows)/1.24));
                         }
-                        $xml.=textBox(3,$y,$height,$page,$size,$dark?'FFFFFF':$tone,$x,$width,null,'Calibri','left',null,$meta['emphasis']??null,$pop,vocabulary:$meta['vocabulary']??[]);
+                        $xml.=textBox(3,$y,$height,$page,$size,$dark?'FFFFFF':$tone,$x,$width,null,$bodyFont,'left',null,$meta['emphasis']??null,$pop,vocabulary:$meta['vocabulary']??[]);
                     }
                     if(!empty($meta['quizImages'])) {
                         $count=count($meta['quizImages']);
@@ -433,7 +457,7 @@ function presentation(ZipArchive $zip,array &$types,array $blocks,array $palette
                 $slideRels[]=['hyperlink',$meta['video']];
                 $xml.=textBox(22,6130000,510000,['Video · '.$meta['video']],1450,$tone,710000,5600000,$pop,link:'rId'.count($slideRels));
             }
-            if(!empty($meta['free_canvas']))$xml=pptRoot('sld').'><p:cSld><p:bg><p:bgPr><a:solidFill><a:srgbClr val="'.$sheet.'"/></a:solidFill><a:effectLst/></p:bgPr></p:bg>'.groupStart();
+            if(!empty($meta['free_canvas']))$xml=pptRoot('sld').'><p:cSld><p:bg><p:bgPr>'.$fill.'<a:effectLst/></p:bgPr></p:bg>'.groupStart();
             if ($pageIndex===0&&!empty($meta['layers'])) $xml.=pptLayers($zip,$slideRels,$meta['layers'],$i);
             if (!empty($meta['notes']) && $pageIndex===0) addNotesPage($zip,$types,$slideRels,$i,$meta['notes']);
             $transition=match($meta['transition']??'') {

@@ -147,6 +147,11 @@ CREATE TABLE IF NOT EXISTS live_throttle (
  bucket CHAR(64) PRIMARY KEY, attempts INT DEFAULT 1, expires DATETIME NOT NULL, INDEX(expires)
 ) ENGINE=InnoDB;
 -- Add editable theme palettes without changing existing preferences or resources.
+CREATE TABLE IF NOT EXISTS forge_site_appearance (
+ id TINYINT UNSIGNED PRIMARY KEY,
+ settings TEXT NOT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
 CREATE TABLE IF NOT EXISTS forge_theme_palettes (
  theme VARCHAR(32) PRIMARY KEY,
  palette TEXT NOT NULL,

@@ -2,7 +2,7 @@
 // Copy to runtime.php. Never share this file after filling it in.
 return [
     'CONTACT_EMAIL' => 'support@lessonforge.jazzcoda.com', // Public support mailbox; create it in cPanel before use
-    'APP_NAME' => 'Chalkraft', // Label in the header and page titles
+    'APP_NAME' => 'Planea tu Clase', // Label in the header and page titles
     'BASE_URL' => '', // Full HTTPS address, including any subfolder, no trailing slash
     'DB_HOST' => 'localhost', // MySQL server name from cPanel
     'DB_NAME' => '', // Full database name including account prefix

@@ -1,0 +1,517 @@
+/* Shared application controls. Keep lesson paper and presentation themes local. */
+.skip-main {
+  position: fixed;
+  inset: 8px auto auto 8px;
+  z-index: 1000;
+  background: var(--accent);
+  color: var(--on-accent);
+  padding: 12px 18px;
+  border-radius: 8px;
+  transform: translateY(-150%);
+}
+.skip-main:focus { transform: none }
+#main-content:focus { outline: none }
+:where(button, a, summary, input, select, textarea, [tabindex]) { scroll-margin-block: 1rem }
+body :is(a, button, input, textarea, select, summary):focus-visible,
+body #create .type:has(input:focus-visible) {
+  outline: 3px solid var(--accent);
+  outline-offset: 3px;
+}
+body #create .topic-box:has(#topic:focus) { outline: 3px solid var(--accent); outline-offset: 2px }
+body #create #topic:focus { outline: none; box-shadow: none }
+body :is(.search, .create, .class-tools, #workspace, .series-builder, .appearance-form, .account-list, .auth)
+:is(select, textarea, input:not([type=checkbox],[type=radio],[type=range],[type=hidden])),
+body #create .topic-box { border-color: var(--control-edge, var(--strong-line)) }
+body :is(input,textarea)::placeholder { opacity: 1; color: var(--muted) }
+body :is(input[type=checkbox], input[type=radio]) { accent-color: var(--accent) }
+body .bar .locale button { min-height: 32px; min-width: 34px }
+body .bar .account details > summary { min-height: 38px; min-width: 38px; justify-content: center }
+body .bar .account .menu a { min-height: 40px }
+body .site-footer a { display: inline-flex; align-items: center; min-height: 32px }
+body .bar #teacher-nav a[aria-current]:not(:first-of-type) { box-shadow: inset 3px 0 var(--accent) }
+body .bar #teacher-nav a:focus-visible { outline-offset: -3px }
+body:not([data-navigation=public]) .bar #teacher-nav a:first-of-type:focus-visible { outline-color: var(--on-accent) }
+body header .bar #teacher-nav { min-height: 0; overflow-y: auto; overscroll-behavior: contain }
+body .bar #teacher-nav a { font-size: .925rem; font-weight: 600; letter-spacing: -.012em }
+body .bar #teacher-nav .nav-section { font-size: .72rem; letter-spacing: .09em }
+@media (min-width:1001px) {
+  body[data-navigation=sidebar]:not([data-page=edit]) header .bar #teacher-nav { scrollbar-width: thin; padding-inline: 2px }
+  body[data-navigation=sidebar]:not([data-page=edit]) header .brand { margin-bottom: 22px }
+  body[data-navigation=sidebar]:not([data-page=edit]) #teacher-nav .nav-section:not(:first-child) {
+    border-top: var(--site-panel-border) solid var(--edge);
+    padding-top: 21px;
+    margin-top: 14px;
+  }
+  body[data-navigation=top] .bar #teacher-nav a[aria-current]:not(:first-of-type) { box-shadow: inset 0 -3px var(--accent) }
+}
+@media (min-width:1001px) and (max-height:700px) {
+  body[data-navigation=sidebar]:not([data-page=edit]) header .bar { padding-block: 12px }
+  body[data-navigation=sidebar]:not([data-page=edit]) header .brand { margin-bottom: 8px }
+  body[data-navigation=sidebar] .bar #teacher-nav a { padding-block: 8px; min-height: 38px }
+}
+
+/* Guest pages share the brand and navigation controls with the workspace. */
+body[data-navigation=public] > header:has(#teacher-nav) {
+  background: var(--surface); border-bottom: var(--site-panel-border) solid var(--line);
+}
+body[data-navigation=public] > header:has(#teacher-nav)::after,
+body[data-navigation=public] #teacher-nav a[aria-current]::after,
+body[data-navigation=public] .bar .nav-toggle { display: none }
+body[data-navigation=public] .bar .brand img { border: 0; background: #22294d; border-radius: 9px }
+body[data-navigation=public] #teacher-nav .icon { color: currentColor }
+body[data-navigation=public] .bar .signin { min-height: 38px }
+body[data-navigation=public] header:has(#teacher-nav) .signin { color: var(--accent) }
+body[data-navigation=public] .bar .signin .icon { color: currentColor }
+body[data-navigation=public] .bar .signin:hover { text-decoration: underline; text-underline-offset: 3px }
+body[data-navigation=public] .bar .signin:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px }
+body .auth > img { width: 64px }
+body .auth h1 { font-size: clamp(1.8rem,5vw,2.15rem); text-wrap: balance; margin-block: 10px }
+body .auth label small { display: block; font-weight: 450; margin-top: 4px }
+body .auth p { line-height: 1.5 }
+body .auth form { margin-block: 20px }
+body .auth form input { margin-top: 6px }
+body .auth a { display: inline-block; padding-block: 7px }
+body[data-navigation=public] .cards.gallery-results { align-items: stretch }
+body[data-navigation=public] .gallery-results article.panel {
+  display: flex; flex-direction: column; background: var(--surface); border-color: var(--line);
+  padding: 0 18px 18px;
+}
+body[data-navigation=public] .gallery-results .gallery-art-frame {
+  margin: 0 -18px 16px; aspect-ratio: 2.35;
+}
+body[data-navigation=public] .gallery-results article:not(:has(.gallery-art-frame)) { padding-top: 18px }
+body[data-navigation=public] .gallery-results h2 { font-size: 1.42rem; line-height: 1.2; margin: 10px 0 0 }
+@media (max-width:700px) {
+  body[data-navigation=public] .bar:has(#teacher-nav) { display: flex; flex-wrap: nowrap; gap: 5px; padding: 9px 2px }
+  body[data-navigation=public] .bar:has(#teacher-nav) .account { margin-left: auto }
+  body[data-navigation=public] .bar .nav-toggle { display: flex; min-width: 36px; min-height: 40px; justify-content: center }
+  body[data-navigation=public] .bar #teacher-nav {
+    display: none; position: absolute; top: 100%; left: 8px; z-index: 10;
+    padding: 10px; width: min(290px,94vw); max-height: calc(100dvh - 72px);
+    background: var(--surface); border: var(--site-panel-border) solid var(--line);
+    border-radius: var(--site-radius); box-shadow: var(--site-shadow);
+  }
+  body[data-navigation=public] .bar #teacher-nav.open { display: grid; grid-template-columns: 1fr }
+  body[data-navigation=public] .bar #teacher-nav a { justify-content: flex-start; padding-inline: 12px }
+  body[data-navigation=public] #teacher-nav a .icon { display: inline-block; width: 18px; height: 18px }
+}
+@media (max-width:420px) {
+  body[data-navigation=public] .bar:has(#teacher-nav) .brand { font-size: 0; gap: 0 }
+}
+
+/* Typography and elevation for the teacher workspace */
+body:is([data-navigation=sidebar],[data-navigation=top])[data-shadow=soft] {
+  --site-shadow: 0 1px 2px #0b173808, 0 5px 16px #0b173809;
+}
+body:not([data-navigation=public]) #workspace > h1 { font-family: var(--app-display, Fraunces, Georgia, serif); font-weight: var(--app-title-weight,580) }
+body:not([data-navigation=public]) main > :is(h1, .intro, .creation-heading) { text-wrap: balance }
+body:not([data-navigation=public]) main > .panel[role=status],
+.appearance-message { margin: 0 0 18px; padding: 12px 16px; background: var(--mint); color: var(--accent); border-radius: 10px; font-size: .9375rem }
+body .admin-sections { gap: 5px; padding: 6px }
+body .admin-sections a { min-height: 40px; padding-inline: 14px }
+body .admin-sections a .icon { color: currentColor }
+body main .health-panel { padding: 0 20px }
+.health-panel > summary { min-height: 56px }
+.health-panel > summary .icon { color: var(--accent) }
+.health-panel > summary .icon:last-child { margin-left: auto }
+.health-panel[open] > summary .icon:last-child { transform: rotate(180deg) }
+.health-panel .actions { padding-bottom: 16px }
+body main .account-list { overflow-x: auto; margin-top: 20px; padding: 0 }
+.account-list table { text-align: start; border-spacing: 0; width: 100% }
+.account-list :is(td,th) { text-align: start; padding: 14px 18px; font-size: .92rem }
+.account-list thead th { color: var(--muted); background: var(--surface-alt); font-size: .85rem }
+.account-list tbody th { overflow-wrap: anywhere; font-weight: 650 }
+.account-list tbody :is(td,th) { border-top: var(--site-panel-border) solid var(--edge) }
+.account-list td > span { display: none }
+.account-list :is(select,form) { margin: 0 }
+.account-list select { min-width: 112px }
+.account-list tr:focus-within { background: var(--mint) }
+
+/* Resource chooser */
+body #create .types .type {
+  border-radius: min(14px, var(--site-radius));
+  gap: 12px;
+  padding-inline: 12px;
+}
+body #create .types .type img {
+  background: var(--surface-alt);
+  padding: 5px;
+  width: 44px;
+  height: 44px;
+  border-radius: 11px;
+  object-fit: contain;
+}
+body #create .types .type:has(:checked) img { background: var(--surface) }
+body #create .types .type:has(:checked) b { color: var(--accent) }
+body #create .types .type-copy small { font-size: .805rem; line-height: 1.35; margin-top: 3px }
+body #create .types .type-copy b { font-size: .925rem; letter-spacing: -.012em }
+body #create .create-progress button:disabled { opacity: 1 }
+body #create .create-progress button[aria-current] { font-weight: 750 }
+body #create .create-progress button:enabled span { border: 1px solid currentColor }
+body #create .topic-examples button {
+  color: var(--accent);
+  font-size: .8rem;
+  background: var(--mint);
+  border-color: transparent;
+  min-height: 32px;
+  border-radius: 8px;
+}
+body #create .topic-examples button:hover { text-decoration: underline; text-underline-offset: 3px }
+body #create .extra[open] summary { color: var(--accent) }
+body #create .extra summary .icon:first-child { color: var(--accent) }
+body #create .create .bottom .primary { min-height: 46px; padding-inline: 22px }
+body #create .bottom .quota { font-size: .8125rem }
+body #create .bottom .quota .icon { color: var(--highlight) }
+@media (min-width:891px) and (max-width:1250px) {
+  body #create .types .type { gap: 5px; padding: 9px 6px }
+  body #create .types .type img { width: 36px; height: 36px; padding: 3px }
+}
+
+/* Keep the image style separate from the slide design. */
+#create .resource-art-style {
+  margin: 18px 0 24px;
+  padding: 14px 16px;
+  background: var(--surface-alt);
+  border-radius: min(12px, var(--site-radius));
+}
+#create .art-style-controls, #create .art-style-samples { display: flex; align-items: center; gap: 10px; flex-wrap: wrap }
+#create .art-style-controls { margin-block: 6px }
+#create .art-style-controls select { min-width: 0; width: min(100%, 320px); margin: 0 }
+#create #image-style-hint { display: block; line-height: 1.45; color: var(--muted) }
+body :is(#create,#editor) .resource-theme-choice small { font-size: .8rem; line-height: 1.4 }
+body :is(#create,#editor) .resource-theme-choice:hover { border-color: var(--accent) }
+body #create .resource-theme-options .resource-theme-choice input { opacity: 0 }
+body #create .resource-theme-choice:has(:checked)::after {
+  content: "✓"; display: grid; place-items: center; position: absolute; top: 10px; right: 10px;
+  width: 20px; height: 20px; border-radius: 50%; color: var(--on-accent); background: var(--accent);
+  font-size: 13px; font-weight: 800; pointer-events: none; box-shadow: 0 0 0 2px var(--surface);
+}
+body #create .resource-theme-choice:has(input:focus-visible),
+body #editor .resource-theme-choice:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px }
+@media (forced-colors:active) {
+  body #create .resource-theme-options .resource-theme-choice input { opacity: 1 }
+  body #create .resource-theme-choice:has(:checked)::after { display: none }
+}
+@media (max-width:600px) {
+  #create .resource-art-style { padding: 12px; margin-block: 12px 18px }
+  #create .art-style-controls select { flex: 1 1 174px; text-overflow: ellipsis }
+  #create .art-style-samples { gap: 6px }
+  #create .art-style-samples img { width: 44px; height: 38px }
+  body :is(#create,#editor) .resource-theme-choice small { padding: 0 2px; font-size: .75rem }
+}
+
+/* Find a resource */
+.tool-jumps {
+  display: none; flex-wrap: wrap; gap: 4px; padding: 4px; width: fit-content;
+  border-radius: min(13px,var(--site-radius));
+  background: var(--surface);
+  border: var(--site-control-border) solid var(--line);
+}
+.tool-jumps a {
+  min-height: 36px; padding: 7px 14px; font-size: .875rem; color: var(--muted);
+  border-radius: min(9px,var(--site-radius)); font-weight: 650;
+}
+.tool-jumps a:hover { text-decoration: none; background: var(--surface-alt); color: var(--accent) }
+body[data-page^=gallery] main form.gallery-search {
+  max-width: none; width: 100%; display: grid; gap: 10px;
+  grid-template-columns: minmax(0,1fr) minmax(160px,24%) auto;
+  margin: 0 0 24px;
+}
+body[data-page^=gallery] main form.gallery-search:has(.clear-gallery) { grid-template-columns: minmax(0,1fr) minmax(160px,24%) auto auto }
+.query-field { position: relative; min-width: 0; display: flex; align-items: center }
+.query-field .icon { position: absolute; left: 14px; width: 18px; height: 18px; color: var(--muted); pointer-events: none }
+body main form.search .query-field input[type=search] { padding-inline: 42px 12px; min-height: 44px; width: 100%; margin: 0 }
+body main form.gallery-search select { min-height: 44px; width: 100%; margin: 0 }
+.clear-gallery { font-size: .875rem; padding: 10px; text-decoration: underline; text-underline-offset: 3px }
+body .cards :is(.library-cover,.gallery-art-frame) {
+  border-radius: max(0px, var(--site-radius) - var(--site-panel-border)) max(0px, var(--site-radius) - var(--site-panel-border)) 0 0;
+}
+body .cards.gallery-results article { position: relative }
+body .cards.gallery-results article .gallery-open {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 13px 0 0; margin-top: auto;
+  border-top: var(--site-panel-border) solid var(--line);
+  color: var(--accent); font-size: .91rem; min-height: 38px;
+}
+.gallery-open::after { content: ""; position: absolute; inset: 0; border-radius: var(--site-radius) }
+.gallery-open .icon { width: 18px; height: 18px }
+body .gallery-results article:is(:hover,:focus-within) h2 { color: var(--accent) }
+body .cards.gallery-results article .gallery-resource-type { gap: 8px; font-size: .85rem }
+body .cards.gallery-results article p:empty { margin-block: 0 16px }
+body .library-cards .actions, body .cards.library-cards .actions a { font-size: .86rem }
+body .library-cards time { font-size: .8125rem }
+body .library-cards .actions { gap: 6px 14px }
+body .library-cards .library-menu > div { max-height: min(360px,50dvh); overflow: auto }
+
+/* Classroom tools and game setup */
+.class-tools .panel { scroll-margin-top: 16px; min-width: 0 }
+.class-tools h2 { display: flex; align-items: center; gap: 11px }
+.class-tools h2 .icon {
+  color: var(--accent); background: var(--mint); padding: 8px;
+  flex: none; width: 36px; height: 36px; border-radius: 11px;
+}
+.class-tools :is(#class-roster,#class-groups) h2 .icon { color: var(--secondary); background: var(--secondary-wash) }
+body .class-tools #timer-presets { margin: 0; gap: 6px }
+body .class-tools #timer-presets button.soft { flex: 1 1 auto; font-size: .84rem; min-height: 36px; padding: 6px 9px; white-space: nowrap }
+body .class-tools #timer-presets button.soft[aria-pressed=true] {
+  background: var(--mint)!important; color: var(--accent)!important;
+  border-color: currentColor!important; font-weight: 750;
+}
+#timer-progress { height: 8px; width: 100% }
+.class-tools :is(.timer-display,.picker-display) { font-family: DM,sans-serif; letter-spacing: -.035em }
+.class-tools #class-count { color: var(--accent); font-weight: 650; font-size: .875rem }
+#workspace .ws-mode h2 { letter-spacing: -.025em }
+#workspace .ws-mode img { background: var(--surface-alt); padding: 6px; width: 56px; border-radius: 14px }
+#workspace .ws-mode:nth-child(2n) img { background: var(--secondary-wash) }
+#workspace .ws-mode:nth-child(3n) img { background: var(--highlight-wash) }
+#workspace .ws-mode p { font-size: .9375rem; line-height: 1.5 }
+body #editor .toolbar .lesson-tabs button { min-height: 38px; font-size: .875rem }
+body #editor .toolbar .lesson-tabs button[aria-pressed=true] { box-shadow: inset 0 -3px var(--accent) }
+body #editor .toolbar :is(button,summary):focus-visible { outline: 2px solid var(--accent); outline-offset: -2px }
+body #editor .slide-strip button:focus-visible { outline-offset: -2px }
+body #editor .canvas-tools .studio-actions button.soft { min-height: 36px; font-size: .86rem }
+
+@media (max-width:760px) {
+  html body { background-attachment: scroll }
+  body main .library-search .query-field { grid-column: 1 / -1; grid-row: 1 }
+  body main form.search.library-search .query-field input[type=search] { padding-right: 86px }
+  body main form.search.library-search button.soft { grid-column: 2; grid-row: 1; justify-self: end }
+  body[data-page^=gallery] main form.gallery-search,
+  body[data-page^=gallery] main form.gallery-search:has(.clear-gallery) {
+    grid-template-columns: minmax(0,1fr) auto; gap: 8px; margin-bottom: 18px;
+  }
+  .gallery-search :is(.query-field,.clear-gallery) { grid-column: 1 / -1 }
+  .gallery-search .clear-gallery { justify-self: start; padding: 5px 0 }
+  body main > .gallery-heading { margin-bottom: 16px }
+  body .bar .account .locale button { min-width: 30px }
+  body .bar .account details > summary { min-height: 36px; min-width: 36px }
+  body #create .types .type { padding: 9px; gap: 8px }
+  body #create .types .type img { width: 34px; height: 34px; padding: 3px }
+  body #create .types .type-copy b { font-size: .86rem }
+  body #create .types .type:has(:checked) { padding-right: 21px }
+  body .bar #teacher-nav a { min-height: 44px }
+  body .class-tools .panel { padding: 16px; gap: 12px }
+  body .class-tools .panel:target { outline: 2px solid var(--accent); outline-offset: 2px }
+  .tool-jumps { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); width: 100%; margin-bottom: 16px }
+  .tool-jumps a { color: var(--accent); min-height: 42px; padding-inline: 9px }
+  .tool-jumps .icon { height: 17px; width: 17px }
+  body .class-tools .actions button { min-height: 42px }
+  body .class-tools #timer-presets button.soft { padding-inline: 6px; min-height: 40px }
+  body .admin-sections a { min-height: 42px }
+  .account-list :is(table,tbody,tr,th) { display: block }
+  .account-list thead { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); overflow: hidden }
+  .account-list tbody tr + tr { border-top: 1px solid var(--line) }
+  .account-list tbody tr { padding: 14px 16px }
+  .account-list tbody :is(th,td) { padding: 5px 0; border: 0 }
+  .account-list tbody th { font-size: 1rem; margin-bottom: 5px }
+  .account-list tbody td { display: flex; align-items: center; justify-content: space-between; gap: 8px }
+  .account-list td > span { display: inline; color: var(--muted); font-weight: 600 }
+  .account-list td select { width: 65%; font-size: 16px; min-height: 44px; padding-block: 8px }
+  .account-list td form, .account-list td button { width: 100% }
+  .account-list td button { margin-top: 6px; min-height: 44px; justify-content: center }
+  body #editor .toolbar .lesson-tabs button { flex-shrink: 0 }
+  body #editor .toolbar > button { min-height: 38px }
+}
+@media (max-width:420px) {
+  body:not([data-navigation=public]) header .bar .brand { font-size: 16px; letter-spacing: -.5px }
+  body #create .create-progress button+button:before { width: 20px; margin-inline: 3px }
+  body #create .create-progress button { gap: 5px }
+  body #create .types .type { flex-direction: column; text-align: center }
+  body #create .types .type:has(:checked) { padding-inline: 9px }
+  body .library-cards .actions { gap: 6px 10px }
+}
+@media (max-width:379px) {
+  body[data-page=""] .create-intro img { display: none }
+  body #create .create .columns { display: grid; grid-template-columns: 1fr; gap: 12px }
+  body #create .art-style-controls select { flex-basis: 100% }
+  body main .search.library-search { grid-template-columns: minmax(0,1fr) }
+  body main form.search.library-search button.soft { grid-column: 1 }
+  body:not([data-navigation=public]) header .bar .brand { font-size: 0; gap: 0 }
+}
+@media (pointer:coarse) {
+  body main :is(.create,.search,.class-tools,.auth,#workspace,.appearance-form) :is(input,select,textarea):not([type=radio],[type=checkbox]) { font-size: 16px }
+}
+@media (prefers-reduced-motion:no-preference) {
+  body .bar #teacher-nav a, .gallery-open .icon, body #create .bottom .primary .icon,
+  body #create .types .type img, .tool-jumps a, body .library-menu summary { transition: transform 140ms ease-out }
+  .account details[open] > :is(.menu,.theme-picker), .library-menu[open] > div,
+  .admin-section[open] fieldset, #create .type:has(:checked) .type-check { animation: ui-appear 140ms ease-out }
+  @keyframes ui-appear { from { opacity: 0 } to { opacity: 1 } }
+}
+@media (hover:hover) and (prefers-reduced-motion:no-preference) {
+  .gallery-open:hover .icon, body #create .bottom .primary:hover .icon { transform: translateX(3px) }
+  body #create .types .type:hover img { transform: scale(1.06) }
+  body .bar #teacher-nav a:active, .tool-jumps a:active, body .library-menu summary:active { transform: scale(.98) }
+}
+@media (prefers-reduced-motion:reduce) {
+  html { scroll-behavior: auto }
+  body #create .types .type:hover, .showcase-card:is(:hover,:focus-visible) { transform: none }
+  body #busy::after,body .spinner { animation: none!important }
+}
+@media (forced-colors:active) {
+  body :is([aria-current=page],[aria-pressed=true],.type:has(:checked)) { outline: 2px solid Highlight; outline-offset: -3px }
+  body :is(a,button,input,select,summary,textarea):focus-visible { outline: 3px solid Highlight; outline-offset: 2px }
+}
+@media print {
+  .skip-main, }
+
+
+body header .bar a.planea-brand {
+ display:inline-flex;align-items:center;gap:6px;max-width:100%;min-width:0;
+ padding:0;background:transparent;border:0;border-radius:0;box-shadow:none;color:var(--ink);
+ text-decoration:none;container-type:inline-size;width:174px;
+}
+.planea-brand svg {width:22%;height:auto}
+.planea-name {font:800 13cqi/1.2 DM,sans-serif;letter-spacing:-.067em;white-space:nowrap}
+.planea-name span {color:var(--planea-detail)}
+@media(max-width:800px){
+ body header .bar a.planea-brand{width:34px;gap:0}
+ .planea-brand svg{width:100%}
+ .planea-name{display:none}
+}
+body header .bar a.planea-brand {
+  --planea-detail: color-mix(in srgb, var(--accent) 72%, currentColor);
+}
+.planea-brand:focus-visible { outline:2px solid currentColor; outline-offset:4px }
+
+/* Keep the first lesson focused on the topic, grade and time available. */
+body #create.quick-lesson {
+  grid-template-columns:minmax(0,1fr);
+  max-width:800px;
+  margin-inline:auto;
+}
+body #create.quick-lesson > fieldset {margin-bottom:16px}
+body #create.quick-lesson #type-switch:not([hidden]) {
+  display:flex; align-items:center; gap:12px; width:100%;
+  padding:12px 16px; border-radius:14px; background:var(--card); color:var(--ink); border:1px solid var(--line);
+}
+body #create.quick-lesson #type-switch span {display:flex;align-items:center;gap:10px}
+body #create.quick-lesson #type-switch img {width:32px;height:32px}
+body #create.quick-lesson #type-switch small {margin-left:auto;color:var(--green)}
+body #create.quick-lesson #type-switch[aria-expanded=false] + #resource-types,
+body #create.quick-lesson [data-create-stage="1"] > :is(.extra,.level-options,.plan-options,label:has([name=objective]),label:has([name=reading_level])),
+body #create.quick-lesson .columns label:has(:is([name=subject],[name=language],[name=reading_level])) {display:none}
+body #create.quick-lesson .columns {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,215px),1fr));gap:14px}
+body #create.quick-lesson .create-bottom {flex-wrap:wrap;gap:10px}
+body #create.quick-lesson .create-bottom [hidden] {display:none!important}
+body #continue-plan {grid-column:1/-1;overflow-wrap:anywhere}
+body .rewrite-dialog .actions {flex-wrap:wrap;gap:8px;margin-block:10px}
+body .plan-template {margin-block:18px; padding:14px; border:1px solid var(--line); border-radius:14px}
+body .plan-template summary {cursor:pointer;font-weight:650}
+body .plan-template :is(.actions,label,code) {display:flex;flex-wrap:wrap;gap:8px;margin:12px 0;overflow-wrap:anywhere}
+body .plan-template input {max-width:100%}
+body form.gallery-search {display:flex;gap:10px;flex-wrap:wrap}
+body form.gallery-search .query-field {flex:2 1 200px}
+body form.gallery-search select {flex:1 1 150px;min-width:0}
+
+body .phrase-link {display:inline-flex;align-items:center;gap:7px;color:var(--green);font-weight:650;margin-top:10px}
+body .phrase-samples {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:12px}
+body .phrase-samples a {display:flex;align-items:center;gap:10px;padding:16px;background:var(--surface);border:1px solid var(--line);border-radius:16px;color:inherit;font-weight:650}
+body .phrase-samples a:hover {border-color:var(--green)}
+body .phrase-samples small {display:block;color:var(--muted);font-weight:500}
+
+/* Lesson generator and the live appearance preview share the same motion. */
+html body:has(.phrase-page) {overflow-x:clip;background:var(--paper)!important;background-image:none!important}
+body:has(.phrase-page)::before,body:has(.phrase-page)::after {display:none}
+body .phrase-page {max-width:1440px;margin:auto;line-height:1.55}
+body .phrase-hero {position:relative;isolation:isolate;text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:calc(100svh - 110px);box-sizing:border-box;padding:clamp(38px,6vh,94px) 0 55px}
+body .phrase-kicker {display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:40px;padding:6px 14px;background:var(--surface);color:var(--accent);font-size:12px;letter-spacing:.085em;text-transform:uppercase;font-weight:700}
+body .phrase-hero h1 {max-width:1180px;margin:24px auto 20px;font-family:inherit;font-size:clamp(38px,5.25vw,78px);font-weight:780;line-height:1.035;letter-spacing:-.055em;text-wrap:balance;color:var(--ink)}
+body .phrase-hero h1 em {font-family:inherit;font-weight:440;color:var(--muted);font-style:italic}
+body .phrase-hero>p {font-size:clamp(16px,1.45vw,21px);line-height:1.55;max-width:65ch;margin:0 auto;text-wrap:balance;color:var(--muted)}
+body #phrase-form {display:block;width:100%;box-sizing:border-box;max-width:1024px;margin:clamp(24px,4vh,48px) auto clamp(36px,4vw,56px);padding:16px 18px;text-align:left;border-radius:24px;background:var(--surface);border:1px solid var(--control-edge);box-shadow:0 16px 48px -26px color-mix(in srgb,var(--accent) 48%,transparent)}
+body #phrase-form:focus-within {outline:2px solid var(--accent);outline-offset:3px}
+body #phrase-form #phrase {display:block;width:100%;box-sizing:border-box;font:inherit;font-size:clamp(16px,1.25vw,19px);line-height:1.55;color:var(--ink);resize:vertical;min-height:clamp(100px,14vh,165px);padding:3px 4px;background:transparent;border:0;box-shadow:none;outline:none}
+body #phrase::placeholder {color:var(--muted);opacity:1}
+body #phrase-form .actions,body .phrase-ideas,body .phrase-meta {display:flex;align-items:center;flex-wrap:wrap;gap:10px;justify-content:center}
+body #phrase-form .actions {justify-content:space-between;margin:10px 0 0}
+body #phrase-summary {font-size:14px;color:var(--muted)}
+body #phrase-form .primary {border-radius:14px;min-height:44px;padding:10px 18px;background:var(--accent);color:var(--on-accent)}
+body .phrase-ideas {width:100%;max-width:1024px;margin:0 auto;gap:6px}
+body .phrase-ideas button {background:color-mix(in srgb,var(--surface) 22%,transparent);color:var(--muted);border-radius:99px;padding:6px 12px;font-size:13px;font-weight:500;min-height:34px;border:1px solid color-mix(in srgb,var(--line) 45%,transparent)}
+body .phrase-ideas button:is(:hover,:focus-visible) {background:var(--surface);border-color:var(--accent);color:var(--accent)}
+body .phrase-meta {margin:16px auto 0;gap:14px;font-size:14px}
+body .phrase-meta .phrase-link {margin:0}
+body .phrase-info {margin:0 auto 70px;max-width:800px;border-top:1px solid var(--line)}
+body .phrase-info h2 {font-size:clamp(21px,3vw,28px);line-height:1.2;margin:38px 0 10px;letter-spacing:-.03em}
+body .phrase-info p {margin:0}
+body .prompt-controls .prompt-motion[hidden] {display:none}
+body .prompt-controls .prompt-motion {display:flex;align-items:center;gap:10px;margin:12px 0}
+body .prompt-motion input[type=checkbox] {
+  appearance:none;width:42px;height:24px;border:1px solid currentColor;border-radius:24px;
+  padding:3px;margin:0;cursor:pointer;background:transparent;color:var(--ink);
+}
+body .prompt-motion input[type=checkbox]::before {
+  content:"";display:block;width:16px;height:16px;border-radius:50%;background:currentColor;
+}
+body .prompt-motion input[type=checkbox]:checked {background:var(--accent);color:var(--on-accent)}
+body .prompt-motion input[type=checkbox]:checked::before {transform:translateX(18px)}
+.prompt-sky[data-motion=off] i {animation-play-state:paused !important}
+body .prompt-preview {position:relative;height:158px;overflow:hidden;background:var(--paper);border-radius:14px;border:1px solid var(--line)}
+body .prompt-controls input[type=range] {width:100%;accent-color:var(--accent)}
+.prompt-sky {position:absolute;inset:0;overflow:hidden;pointer-events:none;opacity:var(--sky-opacity);contain:paint}
+.phrase-hero .prompt-sky {z-index:-1;inset:-20px calc(50% - 50vw) 0;mask-image:linear-gradient(transparent,#000 12%,#000 80%,transparent)}
+.prompt-sky:is([data-effect=off],[style*=":0%"]) {display:none}
+.prompt-sky i {position:absolute;display:block;inset:-14%;color:var(--accent);animation:sky-float 16s ease-in-out infinite alternate}
+.prompt-sky i:nth-child(2) {color:var(--secondary);animation-delay:-10s;animation-duration:21s;animation-direction:alternate-reverse}
+.prompt-sky i:last-child {color:var(--highlight);animation-delay:-6s;animation-duration:13s}
+.prompt-sky[data-effect=dots] i {
+  background-image:radial-gradient(circle,currentColor 1.6px,transparent 2.1px),radial-gradient(circle,currentColor 1px,transparent 1.6px),radial-gradient(circle,currentColor 1.4px,transparent 1.9px);
+  background-size:93px 81px,51px 67px,117px 127px;
+  background-position:3px 18px,29px 4px,76px 94px;
+  mask-image:radial-gradient(ellipse at center,transparent 24%,#000 64%)
+}
+.prompt-sky[data-effect=dots] i:nth-child(2) {background-size:101px 141px,67px 79px,173px 117px;rotate:8deg}
+.prompt-sky[data-effect=dots] i:last-child {background-size:171px 87px,125px 107px,136px 157px;rotate:-6deg}
+.prompt-sky[data-effect=aurora] i {background:radial-gradient(ellipse 40% 60% at 20% 28%,currentColor,transparent);opacity:.72}
+.prompt-sky[data-effect=aurora] i:nth-child(2) {rotate:180deg}
+.prompt-sky[data-effect=aurora] i:last-child {rotate:48deg}
+.prompt-sky[data-effect=waves] i {background:repeating-radial-gradient(ellipse at 50% 110%,transparent 0 12px,currentColor 13px,transparent 14px 21px);mask-image:linear-gradient(transparent 32%,#000 84%);animation-name:sky-wave}
+.prompt-sky[data-effect=waves] i:nth-child(2) {rotate:14deg}
+.prompt-sky[data-effect=waves] i:last-child {rotate:-16deg}
+.prompt-sky i svg {display:none}
+.prompt-sky[data-effect=refraction] i:first-child {
+  inset:0;
+  animation:sky-refraction 24s ease-in-out infinite alternate;
+}
+.prompt-sky[data-effect=refraction] i svg {display:block;width:100%;height:100%}
+.prompt-sky .prism-faces path {mix-blend-mode:screen;opacity:.13}
+.prompt-sky[data-effect=refraction] i:not(:first-child) {display:none}
+.prompt-sky canvas {display:none}
+.prompt-sky[data-effect=virtuoso] i {display:none}
+.prompt-sky[data-effect=virtuoso] canvas {
+  display:block;
+  width:100%;
+  height:100%;
+  background:radial-gradient(ellipse 65% 105% at 50% 106%,
+    #ffae68, #ff849c 32%, #c987ff 66%, transparent 100%);
+}
+.prompt-sky[data-effect=virtuoso][data-theme-colors=on] canvas {
+  background:radial-gradient(ellipse 65% 105% at 50% 106%,
+    var(--highlight-raw), var(--secondary-raw) 32%, var(--accent-raw) 66%, transparent 100%);
+}
+@keyframes sky-refraction {
+  from {transform:translate3d(-8px,4px,0) scale(1.02)}
+  to {transform:translate3d(6px,-6px,0) scale(1.05)}
+}
+@keyframes sky-float {
+  0% {transform:translate3d(-3%,4%,0) scale(.98)}
+  52% {transform:translate3d(3%,0,0) scale(1.04)}
+  100% {transform:translate3d(-1%,-6%,0) scale(1.08)}
+}
+@keyframes sky-wave {
+  from {transform:translate3d(-2%,-4%,0) scaleY(.92) rotate(-5deg)}
+  to {transform:translate3d(2%,4%,0) scaleY(1.08) rotate(5deg)}
+}
+@media (prefers-reduced-motion:reduce) {.prompt-sky i {animation:none}}
+@media (max-width:650px) {
+  body .phrase-hero h1 {font-size:clamp(32px,9vw,48px)}
+  body #phrase-form {padding:14px}
+  body #phrase-form .primary {width:100%;justify-content:center}
+  body #phrase-summary {font-size:13px}
+  body .phrase-ideas {gap:7px}
+  body .phrase-ideas button {padding:7px 10px;font-size:13px}
+  body .phrase-hero {padding:26px 0 36px}
+}
+
+body .phrase-ideas button[aria-pressed=true] {background:var(--surface);color:var(--accent);border-color:var(--accent)}

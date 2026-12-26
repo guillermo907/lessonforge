@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "node scripts/dev.mjs",
     "build": "npm run build_hostgator",
+    "build_hostinger": "node scripts/package.mjs hostinger",
     "build_hostgator": "node scripts/package.mjs full",
     "build:ai": "node scripts/package.mjs ai",
     "build:auth": "node scripts/package.mjs auth",

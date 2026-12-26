@@ -6,7 +6,7 @@ An English and Spanish teacher workspace. The application runs on PHP 8.2 and My
 
 Worksheets and quizzes open as illustrated, editable pages with inline titles, passages, question text, choices and writing lines. Question settings open beneath the item. Other resource types use the same paper styles, with layouts for booklets, posters, knowledge organisers, rubrics, flashcards, leveled reading, songs and private drafts. Lesson slides retain their widescreen editing canvas and the lesson plan uses the document theme.
 
-Choose **Design and settings** to change the theme, heading font or illustration style. Painted and editorial artwork are bundled locally, including the six homepage illustrations. The document illustration picker can choose any of the 70 images without an AI request. Existing explicit slide and quiz image selections are retained. Page setup controls apply to the paper editor and print preview. Word, PDF, HTML, clipboard and PowerPoint exports use the same theme, illustrations and selected content; Word and PowerPoint retain editable native content and may paginate or position content differently.
+Choose **Design and settings** to change the theme, heading font or illustration style. Twelve resource themes offer botanical, coastal, mosaic, circular, gradient, collage, science, night-sky, mountain, minimalist, engineering-grid and ruled-paper designs. Each has its own typography, backgrounds and card defaults. The themes are bundled locally and require no AI credits. Painted and editorial artwork are bundled locally, including the six homepage illustrations. The document illustration picker can choose any of the 70 images without an AI request. Existing explicit slide and quiz image selections are retained. Page setup controls apply to the paper editor and print preview. Word, PDF, HTML, clipboard and PowerPoint exports use the same theme, illustrations and selected content; Word and PowerPoint retain editable native content and may paginate or position content differently.
 
 ## Media, games and school upgrade
 
@@ -278,18 +278,18 @@ Phase 5 requires the full ZIP and no database migration or runtime settings chan
 
 ## Theme studio
 
-Import `theme-studio.sql` into the existing database before using the new palette editor. Fresh installations already include this table in `schema.sql`. The app can display standard themes before import, but saving a custom palette requires the table. This additive migration preserves users, resource content, plan settings and existing preferences.
+Import the current `theme-studio.sql` into an existing database to enable palette and site appearance publishing. The script can be imported again if you installed an earlier version. Fresh installations already include these tables in `schema.sql`. Master admins can set workspace navigation, border widths, corner radius and panel shadows under **Admin → Appearance**. The additive migration preserves users, resources, plans and existing preferences.
 
 Open **Admin → Theme studio** as the master administrator. There are eight app-wide themes:
 
-- Light: Paper & Ink, Ocean Studio, Warm Notebook, Classic Light.
+- Light: Cobalt Porcelain, Botanical Press, Terracotta Atelier, Linen & Brass.
 - Dark: Midnight Studio, Chalkboard, Electric Plum, Classic Midnight.
 
-Each has independent background, surface, text, primary accent, secondary accent, highlight and muted text. The seven editable colors are the only theme inputs. All app colors are derived automatically, with contrast corrections shown under affected inputs. The studio previews changes directly on the page by default. Turn off preview to return to your personal theme. Edit colors with the picker or HEX fields, then Publish palette. Reset to standard loads the stock colors into the draft and can be published. Set as default theme changes the fallback for visitors without a saved preference. Teachers and guests can select an app theme from the eight choices in the appearance menu. Legacy theme IDs map to their closest remaining theme, and old independent appearance-mode preferences are ignored. Per-resource slide/export themes remain separate.
+Each has independent background, surface, text, primary accent, secondary accent, highlight and muted text. Each theme also has its own background style and pattern. All app colors are derived automatically, with contrast corrections shown under affected inputs. The studio previews changes directly on the page by default. Turn off preview to return to your personal theme. Edit colors with the picker or HEX fields, then Publish palette. Reset to standard loads the stock colors into the draft and can be published. Set as default theme changes the fallback for visitors without a saved preference. Teachers and guests can select an app theme from the eight choices in the appearance menu. Legacy theme IDs map to their closest remaining theme, and old independent appearance-mode preferences are ignored. Per-resource slide/export themes remain separate.
 
 Palettes are stored in MySQL with optimistic revision checking and the last editor/time. Publishing changes the palette for everyone using that preset on their next page load. Guest preferences are local to the browser, signed-in preferences are stored with their account. The old growth settings page still controls the guest budget. No prices, limits, resource schemas or runtime secrets change. Deploy with the full HostGator ZIP.
 
-Classic Light reuses the original paper/green palette and pre-redesign layout. Classic Midnight reuses the former blue Midnight Stage palette and the original layout. Both are editable in Theme Studio. The modern themes retain their existing palettes and layout. No theme migration is necessary if theme-studio.sql was already imported.
+The light themes use distinct typefaces and patterned backgrounds. Choose a background pattern under **Admin → Palettes**. The theme default follows its background style. You can select No pattern or explicitly choose a pattern for that theme. Saved selections and published custom colors carry forward. To use the revised defaults for a customized theme, choose Reset to standard and publish.
 
 ### Google profile picture
 
@@ -342,3 +342,29 @@ The bundled note sequences use traditional melodies, with newly written accompan
 
 - **Ode to Joy**, familiar theme from Beethoven’s Ninth Symphony, [public-domain tune reference](https://www.hymnary.org/tune/hymn_to_joy_beethoven).
 # lessonforge
+
+## Historical image sources
+
+wwiverdun — https://commons.wikimedia.org/wiki/File:Bataille_de_Verdun_1916.jpg
+
+wwisomme — https://commons.wikimedia.org/wiki/File:British_39th_Siege_Battery_RGA_Somme_1916.jpg
+
+wwiargonne — https://commons.wikimedia.org/wiki/File:American_troops_going_forward_to_the_battle_line_in_the_Forest_of_Argonne._France%2C_September_26%2C_1918._-_NARA_-_530748.jpg
+
+wwiitobruk — https://commons.wikimedia.org/wiki/File:Matilda_tanks_on_the_move_outside_the_perimeter_of_Tobruk%2C_Libya%2C_18_November_1941._E6600.jpg
+
+wwiinagasaki — https://commons.wikimedia.org/wiki/File:Nagasakibomb.jpg
+
+civilfairoaks — https://commons.wikimedia.org/wiki/File:Tidball%27s_Battery%2C_near_Fair_Oaks%2C_Va._-_Lt._Robert_Clarke%2C_Capt._John_C._Tidball%2C_Lt._William_N._Dennison%2C_and_Capt._Alexander_C.M._Pennington.jpg
+
+civilatlanta — https://commons.wikimedia.org/wiki/File:%22Atlanta%22_%28Confederate_Ram%29_on_James_River_after_capture_%284267033696%29_%28cropped%29.jpg
+
+mexdecenatragica — https://commons.wikimedia.org/wiki/File:Decena_tr%C3%A1gica.JPG
+
+mexmadero — https://commons.wikimedia.org/wiki/File:MaderoArrivesDecenaTragica.JPG
+
+mexinsurrectos — https://commons.wikimedia.org/wiki/File:Insurrectos_%26_their_women%2C_Mexico_%28LOC%29.jpg
+
+### Saved image collections
+
+Master admins publish the available collections under Admin → Appearance → Saved image styles. Teachers can choose a style during theme selection and in the resource editor. Automatic can combine enabled styles. A fixed selection uses matching local pictures or leaves the space empty. Uploaded photos, diagrams and assessment images with answer keys are separate. No additional AI request is needed for the collection picker. To add a collection, register its ID, labels and example in ART_COLLECTIONS, assign file keys in artCollection(), update UI_DEFAULTS, and add subject equivalents in EDITORIAL_ART where applicable.

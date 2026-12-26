@@ -1,0 +1,229 @@
+Chalkraft classroom image library / Créditos de imágenes
+
+flat*: Microsoft Fluent Emoji, Microsoft Corporation.
+https://github.com/microsoft/fluentui-emoji
+MIT license: Fluent-LICENSE.txt. Converted to classroom JPEGs on white backgrounds.
+
+Lion photographs / Fotografías de leones
+Resized/recompressed JPEGs, CC BY-SA 4.0, https://creativecommons.org/licenses/by-sa/4.0/
+photolion.jpg — Giles Laurent — https://commons.wikimedia.org/wiki/File:020_The_lion_king_Snyggve_in_the_Serengeti_National_Park_Photo_by_Giles_Laurent.jpg
+photolioness.jpg — Falense — https://commons.wikimedia.org/wiki/File:Okonjima_Lioness.jpg
+photolionfamily.jpg — Benh LIEU SONG — https://commons.wikimedia.org/wiki/File:Lions_Family_Portrait_Masai_Mara.jpg
+photolionessb.jpg — Ltshears — https://commons.wikimedia.org/wiki/File:Lioness_12.jpg
+
+Original asset references by key (Fluent folder / Twemoji code):
+lion — Lion / 1f981
+tiger — Tiger face / 1f42f
+leopard — Leopard / 1f406
+elephant — Elephant / 1f418
+zebra — Zebra / 1f993
+giraffe — Giraffe / 1f992
+gorilla — Gorilla / 1f98d
+monkey — Monkey face / 1f435
+bear — Bear / 1f43b
+panda — Panda / 1f43c
+koala — Koala / 1f428
+kangaroo — Kangaroo / 1f998
+rhinoceros — Rhinoceros / 1f98f
+hippopotamus — Hippopotamus / 1f99b
+fox — Fox / 1f98a
+wolf — Wolf / 1f43a
+deer — Deer / 1f98c
+squirrel — Chipmunk / 1f43f
+hedgehog — Hedgehog / 1f994
+rabbit — Rabbit / 1f407
+dog — Dog / 1f415
+cat — Cat / 1f408
+horse — Horse / 1f40e
+cow — Cow / 1f404
+ram — Ram / 1f40f
+sheep — Ewe / 1f411
+goat — Goat / 1f410
+pig — Pig / 1f416
+rooster — Rooster / 1f413
+chick — Hatching chick / 1f423
+duck — Duck / 1f986
+eagle — Eagle / 1f985
+owl — Owl / 1f989
+penguin — Penguin / 1f427
+parrot — Parrot / 1f99c
+flamingo — Flamingo / 1f9a9
+bat — Bat / 1f987
+snake — Snake / 1f40d
+crocodile — Crocodile / 1f40a
+turtle — Turtle / 1f422
+frog — Frog / 1f438
+lizard — Lizard / 1f98e
+bee — Honeybee / 1f41d
+butterfly — Butterfly / 1f98b
+ant — Ant / 1f41c
+ladybug — Lady beetle / 1f41e
+spider — Spider / 1f577
+snail — Snail / 1f40c
+caterpillar — Bug / 1f41b
+tyrannosaurus — T-rex / 1f996
+sauropod — Sauropod / 1f995
+dolphin — Dolphin / 1f42c
+whale — Spouting whale / 1f433
+fish — Fish / 1f41f
+shark — Shark / 1f988
+octopus — Octopus / 1f419
+crab — Crab / 1f980
+lobster — Lobster / 1f99e
+shell — Spiral shell / 1f41a
+coral — Coral / 1fab8
+sunflower — Sunflower / 1f33b
+rose — Rose / 1f339
+tulip — Tulip / 1f337
+cactus — Cactus / 1f335
+palmtree — Palm tree / 1f334
+pinetree — Evergreen tree / 1f332
+tree — Deciduous tree / 1f333
+seedling — Seedling / 1f331
+autumn — Fallen leaf / 1f342
+leaf — Leaf fluttering in wind / 1f343
+mushroom — Mushroom / 1f344
+wheat — Sheaf of rice / 1f33e
+apple — Red apple / 1f34e
+orangefruit — Tangerine / 1f34a
+lemon — Lemon / 1f34b
+grape — Grapes / 1f347
+strawberry — Strawberry / 1f353
+watermelon — Watermelon / 1f349
+banana — Banana / 1f34c
+pear — Pear / 1f350
+pineapple — Pineapple / 1f34d
+avocado — Avocado / 1f951
+carrot — Carrot / 1f955
+corn — Ear of corn / 1f33d
+broccoli — Broccoli / 1f966
+potato — Potato / 1f954
+tomato — Tomato / 1f345
+pizza — Pizza / 1f355
+bread — Bread / 1f35e
+milk — Glass of milk / 1f95b
+egg — Egg / 1f95a
+honey — Honey pot / 1f36f
+sunlight — Sun with face / 1f31e
+sun — Sun / 2600
+moon — Crescent moon / 1f319
+saturn — Ringed planet / 1fa90
+earth — Globe showing europe-africa / 1f30d
+americas — Globe showing americas / 1f30e
+asia — Globe showing asia-australia / 1f30f
+volcano — Volcano / 1f30b
+mountain — Snow-capped mountain / 1f3d4
+island — Desert island / 1f3dd
+desert — Desert / 1f3dc
+ocean — Water wave / 1f30a
+rain — Cloud with rain / 1f327
+thunderstorm — Cloud with lightning and rain / 26c8
+cloud — Cloud / 2601
+rainbow — Rainbow / 1f308
+snow — Snowflake / 2744
+ice — Ice / 1f9ca
+watercycle — Droplet / 1f4a7
+tornado — Tornado / 1f32a
+temperature — Thermometer / 1f321
+wind — Wind face / 1f32c
+galaxy — Milky way / 1f30c
+comet — Comet / 2604
+rocket — Rocket / 1f680
+satellite — Satellite / 1f6f0
+telescope — Telescope / 1f52d
+microscope — Microscope / 1f52c
+testtube — Test tube / 1f9ea
+dna — Dna / 1f9ec
+bacteria — Microbe / 1f9a0
+magnet — Magnet / 1f9f2
+battery — Battery / 1f50b
+lightbulb — Light bulb / 1f4a1
+electricity — High voltage / 26a1
+atom — Atom symbol / 269b
+balancescale — Balance scale / 2696
+brain — Brain / 1f9e0
+heart — Anatomical heart / 1fac0
+lungs — Lungs / 1fac1
+tooth — Tooth / 1f9b7
+bone — Bone / 1f9b4
+eye — Eye / 1f441
+stethoscope — Stethoscope / 1fa7a
+bandage — Adhesive bandage / 1fa79
+vaccine — Syringe / 1f489
+soap — Soap / 1f9fc
+geometry — Triangular ruler / 1f4d0
+measurement — Straight ruler / 1f4cf
+abacus — Abacus / 1f9ee
+addition — Plus / 2795
+subtraction — Minus / 2796
+division — Divide / 2797
+multiplication — Multiply / 2716
+clock — Alarm clock / 23f0
+hourglass — Hourglass done / 231b
+calendar — Calendar / 1f4c5
+graph — Bar chart / 1f4ca
+probability — Game die / 1f3b2
+puzzle — Puzzle piece / 1f9e9
+computer — Laptop / 1f4bb
+keyboard — Keyboard / 2328
+printer — Printer / 1f5a8
+phone — Mobile phone / 1f4f1
+robot — Robot / 1f916
+camera — Camera / 1f4f7
+television — Television / 1f4fa
+radio — Radio / 1f4fb
+compass — Compass / 1f9ed
+map — World map / 1f5fa
+castle — Castle / 1f3f0
+ancienthistory — Classical building / 1f3db
+statueofliberty — Statue of liberty / 1f5fd
+tokyotower — Tokyo tower / 1f5fc
+moai — Moai / 1f5ff
+amphora — Amphora / 1f3fa
+scroll — Scroll / 1f4dc
+school — School / 1f3eb
+hospital — Hospital / 1f3e5
+house — House / 1f3e0
+city — Cityscape / 1f3d9
+bridge — Bridge at night / 1f309
+camping — Tent / 26fa
+train — Locomotive / 1f682
+car — Automobile / 1f697
+bus — Bus / 1f68c
+bicycle — Bicycle / 1f6b2
+airplane — Airplane / 2708
+helicopter — Helicopter / 1f681
+ship — Ship / 1f6a2
+sailboat — Sailboat / 26f5
+trafficlight — Vertical traffic light / 1f6a6
+library — Books / 1f4da
+book — Open book / 1f4d6
+pencil — Pencil / 270f
+letter — Envelope / 2709
+newspaper — Newspaper / 1f4f0
+theater — Performing arts / 1f3ad
+painting — Artist palette / 1f3a8
+paintbrush — Paintbrush / 1f58c
+guitar — Guitar / 1f3b8
+saxophone — Saxophone / 1f3b7
+violin — Violin / 1f3bb
+piano — Musical keyboard / 1f3b9
+drum — Drum / 1f941
+trumpet — Trumpet / 1f3ba
+music — Musical note / 1f3b5
+microphone — Microphone / 1f3a4
+soccer — Soccer ball / 26bd
+basketball — Basketball / 1f3c0
+baseball — Baseball / 26be
+tennis — Tennis / 1f3be
+americanfootball — American football / 1f3c8
+volleyball — Volleyball / 1f3d0
+trophy — Trophy / 1f3c6
+recycling — Recycling symbol / 267b
+trash — Wastebasket / 1f5d1
+tools — Hammer and wrench / 1f6e0
+key — Key / 1f511
+padlock — Locked / 1f512
+goal — Bullseye / 1f3af
+ideas — Thought balloon / 1f4ad
+task — Clipboard / 1f4cb

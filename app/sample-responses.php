@@ -151,7 +151,8 @@ function sampleDocumentDesign(array $data,array $brief,bool $demonstration=false
                 if ($j%3===1) $slide['format']??='cards';
                 // A diagram, when supplied, remains the visual for that slide.
                 if (empty($slide['diagram']) && !isset($slide['art']) && !isset($slide['photo'])) {
-                    $slide['art']=lessonArt($brief,$data,$slide,$usedArt);
+                    $key=lessonArt($brief,$data,$slide,$usedArt);
+                    if($key!=='') $slide['art']=$key;
                 }
             }
             if (visibleSlideArt($slide) && isset($slide['art'])) countLessonArt($usedArt,$slide['art']);

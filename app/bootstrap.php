@@ -11,7 +11,7 @@ header("Content-Security-Policy: default-src 'self'; img-src 'self' data: https:
 set_exception_handler(function(Throwable $error) {
     $offline=$error instanceof DatabaseUnavailable;
     $code=$error instanceof PDOException ? ' driver='.(int)($error->errorInfo[1]??0) : '';
-    error_log('Chalkraft: '.get_class($error).' at '.basename($error->getFile()).'#'.$error->getLine().$code);
+    error_log('Planea tu Clase: '.get_class($error).' at '.basename($error->getFile()).'#'.$error->getLine().$code);
     if (class_exists('GenerationStream',false) && GenerationStream::$active) {
         GenerationStream::send('error',['error'=>'server']);
         return;
@@ -39,7 +39,7 @@ if (!is_file($configFile)) {
 $runtime = require $configFile;
 // Existing deployments used either spelling of the former product name.
 $oldName = trim((string)($runtime['APP_NAME']??''));
-if ($oldName==='' || preg_match('/^lesson[ _-]*forge$/iD',$oldName)) $runtime['APP_NAME']='Chalkraft';
+if ($oldName==='' || preg_match('/^(?:lesson[ _-]*forge|chalkraft|chalkrat)$/iD',$oldName)) $runtime['APP_NAME']='Planea tu Clase';
 define('CFG', $runtime);
 define('BASE', rtrim(CFG['BASE_URL'], '/'));
 if (!preg_match('~^https://|^http://(localhost|127\.0\.0\.1)([:/]|$)~', BASE)) {
@@ -52,7 +52,8 @@ session_set_cookie_params(['path'=>$path, 'secure'=>str_starts_with(BASE,'https:
 ini_set('session.use_strict_mode','1');
 session_start();
 $_SESSION['csrf'] ??= bin2hex(random_bytes(32));
-$lang = $_SESSION['lang'] ?? 'en';
+define('DEFAULT_LANGUAGE',str_ends_with(strtolower((string)parse_url(BASE,PHP_URL_HOST)),'.mx')?'es':'en');
+$lang = $_SESSION['lang'] ?? DEFAULT_LANGUAGE;
 require_once __DIR__.'/growth.php';
 if (!isset($_COOKIE['forge_device']) && !preg_match('~/(join|live-api)/?$~',parse_url($_SERVER['REQUEST_URI']??'',PHP_URL_PATH))) {
     $_COOKIE['forge_device']=bin2hex(random_bytes(24));
@@ -73,7 +74,7 @@ function openDatabase(callable $connect): PDO {
                 || ($driver===1226 && stripos($error->getMessage(),'max_user_connections')!==false);
             if (!$temporary) throw $error;
             if (!isset($delays[$attempt])) {
-                error_log('Chalkraft: MySQL connection unavailable driver='.$driver.' attempts='.($attempt+1));
+                error_log('Planea tu Clase: MySQL connection unavailable driver='.$driver.' attempts='.($attempt+1));
                 throw new DatabaseUnavailable('Connection unavailable',0,$error);
             }
             usleep($delays[$attempt]+random_int(0,60000));

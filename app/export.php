@@ -7,6 +7,7 @@ $data=separateSlideFields($data,$lang==='es');
 $keys=($_GET['keys']??'')==='1';
 $notes=($_GET['notes']??'')==='1';
 $format=$_GET['format']??'print';
+if (in_array($format,['print','pdf','pptx','html','docx','copy'],true)) planEvent('export');
 $deck=$format==='pptx';
 $scope=is_string($_GET['scope']??null)?$_GET['scope']:'all';
 $paper=match($_GET['paper']??''){'letter'=>'letter','a4'=>'A4',default=>'auto'};
@@ -33,15 +34,19 @@ if (!empty($data['lessons'])) {
 if (!in_array($scope,$allowed,true)) { http_response_code(400); exit(t('Unknown section','Sección desconocida')); }
 $includeTests=in_array($scope,['worksheet','quiz'],true) ||
     ($scope==='all' && (!$deck || empty($data['lessons']) || ($_GET['appendix']??'')==='1'));
-$palette=($_GET['ink']??'')==='1'?['25312D','41504A','FFFFFF','E5E9E7']:resourcePalette($data);
-$headingFont=RESOURCE_FONTS[$data['font']??'modern']??'Arial';
-$cardStyle=in_array($data['card_style']??'',['outline','plain'],true)?$data['card_style']:'tint';
-$cardAlign=in_array($data['card_align']??'',['center','right'],true)?$data['card_align']:'left';
+$inkFriendly=($_GET['ink']??'')==='1';
+$palette=$inkFriendly?['25312D','41504A','FFFFFF','E5E9E7']:resourcePalette($data);
+$themeId=$inkFriendly?'':resourceThemeKey($data);
+$themeProfile=RESOURCE_DESIGNS[resourceThemeKey($data)];
+$headingFont=resourceFont($data);
+$bodyFont=resourceBodyFont($data);
+$cardStyle=in_array($data['card_style']??'',['tint','outline','plain'],true)?$data['card_style']:$themeProfile[8];
+$cardAlign=in_array($data['card_align']??'',['left','center','right'],true)?$data['card_align']:$themeProfile[7];
 [$tone,$accent,$sheet,$pop]=$palette;
 $subject=subjectName($brief['subject']);
 $context=$subject.'  ·  '.gradeLabel($brief['grade']);
 $icon=subjectSvg($subject,$accent);
-$blocks=[['title',$data['title'],[$context],['icon'=>$icon,'font'=>$headingFont,'paper'=>$paper,'orientation'=>$orientation,'fontSize'=>$fontSize,'spacing'=>$spacing,'margins'=>$margins]]];
+$blocks=[['title',$data['title'],[$context],['icon'=>$icon,'font'=>$headingFont,'bodyFont'=>$bodyFont,'theme'=>$themeId,'paper'=>$paper,'orientation'=>$orientation,'fontSize'=>$fontSize,'spacing'=>$spacing,'margins'=>$margins]]];
 $singleAssessment=in_array($scope,['worksheet','quiz'],true) ||
     ($scope==='all' && empty($data['lessons']) && in_array($brief['type'],['worksheet','quiz'],true));
 if (!$deck && $nameDate && ($singleAssessment || ($scope==='all' && in_array($brief['type'],['booklet','reading'],true)))) $blocks[0][3]['identity']=true;
@@ -102,13 +107,12 @@ foreach ($data['lessons']??[] as $i=>$lesson) {
             if(in_array($layer['type'],['text','table'],true))$lines[]=$layer['value'];
             if($layer['type']==='image')$meta['pictures'][]=$layer['value'];
             if($layer['type']==='art'&&isset(LESSON_ART[$layer['value']]))$meta['pictures'][]=base64_encode(file_get_contents(__DIR__.'/../assets/lesson-art/'.$layer['value'].'.jpg'));
-            if(in_array($layer['type'],['audio','video','gif'],true))$lines[]=t('Play in Chalkraft','Reproducir en Chalkraft').' · '.strtoupper($layer['type']);
+            if(in_array($layer['type'],['audio','video','gif'],true))$lines[]=t('Play in Planea tu Clase','Reproducir en Planea tu Clase').' · '.strtoupper($layer['type']);
         }
         if (isset($slide['transition'])) $meta['transition']=$slide['transition'];
         if (empty($meta['free_canvas']) && !isset($meta['svg']) && !isset($meta['photo']) && (!isset($slide['activity_type']) || isset($slide['art']))) {
             $key=lessonArt($brief,$data,$slide,$usedArt);
-            if ($deck) $meta['art']=$key;
-            else $meta['paperArt']=$key;
+            if ($key!=='') $meta[$deck?'art':'paperArt']=$key;
         }
         if (visibleSlideArt($slide)) countLessonArt($usedArt,lessonArt($brief,$data,$slide,$usedArt));
         if (($slide['activity_type']??'')==='image_match') {
@@ -238,7 +242,7 @@ if ($format!=='copy'): ?>
 <style>
 :root{--tone:#<?=$tone?>;--accent:#<?=$accent?>;--sheet:#<?=$sheet?>;--pop:#<?=$pop?>}
 *{box-sizing:border-box;print-color-adjust:exact;-webkit-print-color-adjust:exact}
-body{font:12pt/1.5 system-ui,sans-serif;max-width:850px;margin:2rem auto;padding:0 4%;color:var(--tone);overflow-wrap:anywhere}
+body{font:12pt/1.5 '<?=e($bodyFont)?>',Arial,sans-serif;max-width:850px;margin:2rem auto;padding:0 4%;color:var(--tone);overflow-wrap:anywhere}
 h1,h2,h3{line-height:1.18;margin:0 0 .55em;color:var(--section)}
 h1,h2{font-family:'<?=e($headingFont)?>',Arial,sans-serif}h1{font-size:27pt}h2{font-size:18pt}h3{font-size:13pt}
 p{margin:.4em 0;white-space:pre-wrap}
@@ -265,6 +269,14 @@ body{font-size:<?=$fontSize?>pt;line-height:<?=$spacing?>}
 .term{text-align:<?=$cardAlign?>}
 <?php if ($cardStyle!=='tint'): ?>.term{background:white;border:<?=$cardStyle==='outline'?'1px solid var(--accent)':'0'?>}<?php endif ?>
 mark{background:var(--pop);color:var(--tone)}
+<?php if ($themeId): ?>
+.title{background:var(--sheet) url('<?=resourceThemeDataUri($themeId,'band')?>') center top/100% auto no-repeat;border-radius:<?=$themeProfile[6]==='square'?'2px':'14px'?>;padding:1.3em 1em}
+.title h1{text-align:<?=$themeProfile[7]?>}
+.slide,.poster-panel,.knowledge-panel,.flashcard{background:var(--sheet) url('<?=resourceThemeDataUri($themeId,'light')?>') center/100% 100% no-repeat;border-bottom:none;border-radius:<?=$themeProfile[6]==='square'?'2px':'14px'?>}
+.slide.contrast{background:var(--tone) url('<?=resourceThemeDataUri($themeId,'dark')?>') center/100% 100% no-repeat}
+<?php if ($themeProfile[9]): ?>.slide:not(.contrast){background:var(--tone) url('<?=resourceThemeDataUri($themeId,'dark')?>') center/100% 100% no-repeat;color:white!important}.slide:not(.contrast) h2{color:var(--pop)!important}.slide .check{color:var(--tone)}<?php endif ?>
+.paper-passage-export,.reading-level,.booklet-page{border-radius:<?=$themeProfile[6]==='square'?'2px':'14px'?>;border-left:3px solid var(--accent)}
+<?php endif ?>
 .slide a{color:inherit;text-decoration:underline}.slide>.badge{float:right;margin:0 0 .4em 1em}
 .slide.reverse .copy{display:flex;flex-direction:column}
 .slide.reverse .copy h2{order:1;margin:1em 0 0}
@@ -287,10 +299,10 @@ foreach ($blocks as [$kind,$heading,$lines,$meta]):
     $color=$accent;
     $tag=match($kind){'title'=>'h1','question'=>'h3','footer'=>'small',default=>'h2'};
 ?>
-<section class="<?=$kind?> <?=!empty($meta['passage'])?'paper-passage-export':''?> <?=e($meta['layout']??'')?> <?=!empty($meta['break'])?'break-page':''?>" style="--section:#<?=$color?>;color:#<?=($meta['layout']??'')==='contrast'?'FFFFFF':$tone?>;font-family:Arial,sans-serif;line-height:<?=$spacing?>;<?=!empty($meta['passage'])?'background:#'.$sheet.';border:1px solid #'.$accent.';border-radius:14px;padding:16px;':''?>">
+<section class="<?=$kind?> <?=!empty($meta['passage'])?'paper-passage-export':''?> <?=e($meta['layout']??'')?> <?=!empty($meta['break'])?'break-page':''?>" style="--section:#<?=$color?>;color:#<?=($meta['layout']??'')==='contrast'?'FFFFFF':$tone?>;font-family:<?=e($bodyFont)?>,Arial,sans-serif;line-height:<?=$spacing?>;<?=!empty($meta['passage'])?'background:#'.$sheet.';border:1px solid #'.$accent.';border-radius:14px;padding:16px;':''?>">
 <?php if (!empty($meta['identity'])): ?><p class="paper-name" style="text-align:right"><?=t('Name _______________________   Date __________','Nombre _______________________   Fecha __________')?></p><?php endif ?>
 <?php if ($kind==='slide'): ?><div class="badge"><?=$meta['badge']??''?></div><div class="copy"><?php endif ?>
-<<?=$tag?> style="font-family:<?=e($headingFont)?>,Arial,sans-serif;color:#<?=($meta['layout']??'')==='contrast'?$pop:$accent?>;<?=$kind==='title'?'text-align:center;':''?>"><?=nl2br(e($heading))?></<?=$tag?>>
+<<?=$tag?> style="font-family:<?=e($headingFont)?>,Arial,sans-serif;color:#<?=($meta['layout']??'')==='contrast'?$pop:$accent?>;<?=$kind==='title'?'text-align:'.$themeProfile[7].';':''?>"><?=nl2br(e($heading))?></<?=$tag?>>
 <?php if(isset($meta['paperArt'])): ?><img class="paper-export-art" style="float:right;width:30%;max-width:225px;margin:0 0 12px 16px;border-radius:12px" alt="" src="data:image/jpeg;base64,<?=base64_encode(file_get_contents(__DIR__.'/../assets/lesson-art/'.$meta['paperArt'].'.jpg'))?>"><?php endif ?>
 <?php if (!empty($meta['quizImages'])): ?><div class="paper-export-pictures" style="display:flex;flex-wrap:wrap;gap:12px"><?php foreach($meta['quizImages'] as $number=>$key): ?><figure style="width:29%;min-width:92px;margin:4px;text-align:center"><img src="data:image/jpeg;base64,<?=base64_encode(file_get_contents(__DIR__.'/../assets/lesson-art/'.$key.'.jpg'))?>" alt="<?=e(t('Illustration ','Ilustración ').($number+1))?>" style="width:100%;height:auto;border-radius:10px"><figcaption><?=$number+1?></figcaption></figure><?php endforeach ?></div><?php endif ?>
 <?php if (isset($meta['terms'])): ?>
