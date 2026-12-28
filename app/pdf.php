@@ -141,6 +141,13 @@ a { color: inherit; }
 }
 
 function sendPdf(array $blocks,string $filename,array $palette,string $language,string $cardStyle,string $cardAlign): never {
+    $settings=$blocks[0][3];
+    $paper=$settings['paper'];
+    sendDocumentPdf(pdfMarkup($blocks,$palette,$language,$cardStyle,$cardAlign),$filename,$blocks[0][1],$blocks[0][2][0],
+        $paper==='A4' || ($paper==='auto' && $language==='es')?'A4':'letter',$settings['orientation']??'portrait');
+}
+
+function sendDocumentPdf(string $html, string $filename, string $title, string $label, string $paper='letter', string $orientation='portrait', ?callable $onReady=null): never {
     if (!extension_loaded('dom') || !extension_loaded('mbstring')) {
         http_response_code(503);
         exit(t('PDF export requires PHP DOM and mbstring. The print view is still available.',
@@ -162,15 +169,14 @@ function sendPdf(array $blocks,string $filename,array $palette,string $language,
         $options->setTempDir($temp);
         $options->setFontCache($temp);
         $pdf=new \Dompdf\Dompdf($options);
-        $paper=$blocks[0][3]['paper'];
-        $pdf->setPaper($paper==='A4' || ($paper==='auto' && $language==='es')?'A4':'letter',$blocks[0][3]['orientation']??'portrait');
-        $pdf->loadHtml(pdfMarkup($blocks,$palette,$language,$cardStyle,$cardAlign),'UTF-8');
+        $pdf->setPaper($paper,$orientation);
+        $pdf->loadHtml($html,'UTF-8');
         $pdf->render();
         $canvas=$pdf->getCanvas();
-        $canvas->add_info('Title',$blocks[0][1]);
+        $canvas->add_info('Title',$title);
         $font=$pdf->getFontMetrics()->getFont('DejaVu Sans');
         $brand=defined('CFG') ? (CFG['APP_NAME']??'Planea tu Clase') : 'Planea tu Clase';
-        $footer=$brand.' · '.$blocks[0][2][0];
+        $footer=$brand.' · '.$label;
         $canvas->page_text(43,$canvas->get_height()-32,mb_strimwidth($footer,0,75,'…'),$font,8,[.35,.4,.4]);
         $canvas->page_text($canvas->get_width()-105,$canvas->get_height()-32,'{PAGE_NUM} / {PAGE_COUNT}',$font,8,[.35,.4,.4]);
         $bytes=$pdf->output();
@@ -181,6 +187,7 @@ function sendPdf(array $blocks,string $filename,array $palette,string $language,
         }
         rmdir($temp);
     }
+    if ($onReady) $onReady();
     header('Content-Type: application/pdf');
     header('Content-Disposition: attachment; filename="'.$filename.'.pdf"');
     header('Content-Length: '.strlen($bytes));

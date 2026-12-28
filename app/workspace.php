@@ -197,6 +197,7 @@ function mediaGenerate(int $uid,array $in): never {
     if(!str_starts_with($base,'https://')&&!(PHP_SAPI==='cli-server'&&str_starts_with($base,'http://127.0.0.1:')))denyWorkspace('disabled');
     $body=$image?['model'=>$model,'prompt'=>'Classroom illustration. '.$text,'size'=>'1024x1024','n'=>1]:
         ['model'=>$model,'input'=>$text,'voice'=>$voice,'response_format'=>'mp3'];
+    planningTables();
     $url=$base.($image?'/images/generations':'/audio/speech');
     db()->beginTransaction();
     $user=account($uid,true);
@@ -204,6 +205,7 @@ function mediaGenerate(int $uid,array $in): never {
     if(sql("SELECT COUNT(*) FROM generations WHERE user_id=? AND (created_at>NOW()-INTERVAL 15 SECOND OR (status='pending' AND created_at>NOW()-INTERVAL 5 MINUTE))",[$uid])->fetchColumn())denyWorkspace('rate',429);
     sql("INSERT INTO generations(user_id,action_name,model,prompt_hash,status) VALUES(?,?,?,?,'pending')",[$uid,$image?'studio_image':'studio_speech',$model,bin2hex(random_bytes(32))]);
     $job=(int)db()->lastInsertId();
+    markPaidGeneration($user,$job);
     db()->commit();
     try{
         $response='';

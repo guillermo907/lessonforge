@@ -1,0 +1,148 @@
+body[data-page=recursos] main {width:min(1140px,92%)}
+.aula {padding-top:clamp(24px,4vw,54px);margin:auto;max-width:1160px}
+.aula-head,.aula-actions,.aula-count,.aula-free,.aula-locked strong,.aula-badge,.aula #guia summary {display:flex;align-items:center;gap:10px}
+.aula-head,.aula-count {justify-content:space-between}
+.aula-head,.aula-actions {flex-wrap:wrap}
+.aula-head h1,.aula-locked h1 {font:750 clamp(36px,4vw,52px)/1.07 DM,sans-serif;letter-spacing:-.045em}
+.aula-head p {margin-top:10px}
+.aula-free {padding:11px 16px;background:#e1f7ec;color:#12563b;border-radius:30px;font-size:15px}
+.aula-filters {display:grid;grid-template-columns:1.3fr 1.15fr 1.17fr 1.05fr .8fr auto;gap:12px;align-items:end;margin-top:26px}
+.aula-filters label {font-size:14px;font-weight:650;min-width:0}
+.aula-filters :is(select,input) {display:block;background:var(--surface);width:100%;border:1px solid var(--control-edge,var(--line));border-radius:10px;color:var(--ink);height:46px;font:500 15px DM,sans-serif;margin-top:6px;padding:0 10px;text-overflow:ellipsis}
+.aula-filters .primary {min-height:46px;justify-content:center}
+.aula-count {margin:29px 0 14px}
+.aula-grid {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,294px),1fr));gap:22px}
+.aula-card {display:flex;flex-direction:column;overflow:hidden;border-radius:var(--site-radius,18px);border:1px solid var(--line);background:var(--surface);color:var(--ink);font-weight:450;box-shadow:0 5px 14px #182d4a08;max-width:460px;scroll-margin-top:90px}
+.aula-card:hover {text-decoration:none;border-color:var(--accent);box-shadow:0 8px 24px #182d4a14}
+.aula-cover {position:relative;display:grid;place-items:center;height:192px;overflow:hidden;background-color:var(--tint,#cee1fb);background-image:radial-gradient(#19304426 .8px,transparent 1px);background-size:11px 11px}
+.aula-card[data-subject=espanol] {--tint:#ffdbbd}
+.aula-card[data-subject=ciencias] {--tint:#beeada}
+.aula-card[data-subject=geografia] {--tint:#bde6ee}
+.aula-card[data-subject=ingles] {--tint:#ded4fc}
+.aula-card[data-subject=historia] {--tint:#f5e4bb}
+.aula-card[data-subject=artes] {--tint:#fcd4e1}
+.aula-card[data-subject=civica] {--tint:#cde4cd}
+.aula-art {display:block;width:min(72%,235px);height:160px;object-fit:contain;background:#fff;padding:6px;border-radius:9px;box-shadow:0 4px 14px #132c4821;transform:rotate(-3deg)}
+.aula-card:nth-child(even) .aula-art {transform:rotate(3deg)}
+.aula-badge {position:absolute;top:10px;right:10px;padding:5px 10px;border-radius:8px;background:#155539;color:white;font-size:13px;font-weight:700;gap:5px}
+.aula-premium {background:#342754;color:#fff2cc}
+.aula-badge .icon {width:16px;height:16px}
+.aula-card-body {display:flex;flex:1;flex-direction:column;padding:18px 20px}
+.aula-card-body h2 {font:750 22px/1.16 DM,sans-serif;letter-spacing:-.03em;margin:7px 0}
+.aula-card-body p {font-size:15px;line-height:1.45;margin-bottom:16px}
+.aula-subject {font-size:14px;font-weight:700;color:var(--accent)}
+.aula-info {position:relative;border-top:1px solid var(--line);margin-top:auto;padding:12px 28px 0 0;font-size:14px;font-weight:550}
+.aula-info .icon {position:absolute;bottom:8px;right:0;color:var(--accent)}
+.aula-back {display:inline-block;margin-bottom:18px}
+.aula-actions {margin-bottom:24px;gap:16px}
+.aula-page,.aula #guia {margin:auto;max-width:820px}
+.aula-page {background:white;padding:clamp(18px,5vw,55px);border-radius:10px;border:1px solid #ccd6de;box-shadow:0 6px 22px #172c4912;overflow-wrap:anywhere}
+.aula-page .aula-paper {font-family:DM,sans-serif;font-size:18px;line-height:1.48}
+.aula-page .grade-1.aula-student-sheet {font-size:21px}
+.aula-page .grade-2.aula-student-sheet,.aula-page .grade-4.aula-student-sheet {font-size:18px}
+.aula-page .aula-paper .aula-name {display:none}
+.aula-page .aula-paper .aula-data,.aula-page .aula-paper .aula-cards {font-size:1em}
+.aula-page .aula-paper .aula-data th,.aula-page .aula-paper .aula-data td {padding:9px 5px}
+.aula-page .aula-paper .aula-line,.aula-page .aula-paper .aula-sketch {display:none}
+.aula-page .aula-paper .aula-mast {table-layout:fixed}
+.aula-page .aula-paper .aula-num {display:inline-block;line-height:1.5em;width:1.5em;text-align:center;padding:0;border-radius:50%;font-size:.95em}
+.aula-page .aula-paper .aula-task {margin-top:1em}
+.aula-page .aula-paper .aula-section {font-size:.76em}
+.aula-page .aula-paper .aula-work td {font-size:.85em}
+.aula-page .aula-paper .aula-kicker {display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:.8em}
+.aula-page .aula-paper .aula-figure {background:white}
+.aula-page .format-reading .aula-stimulus {font-family:Georgia,serif;font-size:1.06em;line-height:1.55}
+.aula-page .aula-paper .aula-cards td {padding:12px 6px}
+.aula-page .aula-paper .aula-short td {font-size:1.12em}
+.aula #guia {margin-top:20px;scroll-margin-top:100px}
+.aula #guia summary {padding:17px;background:var(--surface);border-radius:10px;border:1px solid var(--line);margin-bottom:10px}
+.aula #guia summary svg:last-child {margin-left:auto}
+.aula #guia[open] summary svg:last-child {transform:rotate(180deg)}
+.aula-locked {max-width:760px;background:var(--surface);border:1px solid var(--line);padding:clamp(22px,4vw,50px);border-radius:var(--site-radius);margin:3vh auto}
+.aula-locked :is(p,h1,.aula-actions) {margin:20px 0}
+@media(max-width:1120px) {
+  .aula-filters {grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media(max-width:720px) {
+  .aula-filters {grid-template-columns:repeat(2,minmax(0,1fr))}
+  .aula-filters :is(select,input) {font-size:16px}
+  .aula-card {max-width:none}
+  .aula-head {gap:18px}
+  .aula-page .aula-paper {font-size:16px}
+  .aula-page .aula-paper .aula-data {font-size:13px}
+  .aula-page .aula-paper .aula-kicker {display:flex;flex-direction:column;align-items:flex-start;gap:5px;line-height:1.25}
+  .aula-page .aula-paper h1 {font-size:clamp(22px,5.5vw,28px);letter-spacing:-.03em}
+  .aula-page .aula-paper .aula-section {font-size:12px;letter-spacing:.06em}
+  .aula-page .aula-paper .aula-mast tr {display:flex;flex-direction:column-reverse;align-items:center;text-align:center;padding:12px 0;gap:10px}
+  .aula-page .aula-paper .aula-art-cell {width:60%;max-width:200px}
+  .aula-page .aula-paper .aula-stimulus {padding:12px}
+  .aula-page .aula-paper .aula-work {width:100%;border-spacing:2px 0}
+  .aula-page .aula-paper .aula-work td {padding:6px 1px;font-size:13px}
+  .aula-page .aula-paper .aula-short td {font-size:16px;padding-inline:3px}
+  .aula-page .aula-paper .aula-data td,.aula-page .aula-paper .aula-data th {padding:8px 2px}
+  .aula-page .aula-paper .aula-task {padding-left:27px}
+  .aula-page .aula-paper .aula-num {margin-left:-27px;margin-right:1px;font-size:15px}
+  .aula-page .aula-paper .aula-figure {width:100%}
+  .aula-actions {gap:10px}
+  .aula-actions :is(a,button) {width:100%;justify-content:center;text-align:center}
+}
+body:has(#aula-projection[open]) {overflow:hidden}
+#aula-projection {position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;padding:0;border:0;background:white}
+#aula-projection form {position:sticky;top:8px;float:right;margin:8px;z-index:1}
+#aula-projection .aula-page {border:none;box-shadow:none;margin:0 auto;max-width:1400px;padding:28px 5vw}
+#aula-projection .aula-paper {font-size:clamp(21px,2.3vw,42px)}
+#aula-projection .aula-paper h1 {font-size:1.45em;clear:both}
+#aula-projection .aula-paper table {font-size:.92em}
+#aula-projection .aula-paper .aula-task {padding-left:1.9em}
+#aula-projection .aula-paper .aula-num {margin-left:-1.9em}
+#aula-projection .aula-paper .aula-kicker {display:none}
+#aula-projection .aula-paper .aula-art-cell {width:24%}
+#aula-projection .aula-mast {clear:both}
+@media (max-width:650px) {
+  #aula-projection .aula-paper table {font-size:15px}
+  #aula-projection .aula-paper .aula-art-cell {width:55%}
+}
+#aula-projection .aula-paper .aula-figure {width:100%;max-height:60vh;object-fit:contain}
+#aula-projection .aula-cut {display:none}
+
+.aula .aula-hint {font-size:15px;line-height:1.5;margin:12px 0 18px}
+.aula .aula-hint .icon {vertical-align:middle;margin-right:7px}
+.aula-join-link {text-decoration:underline}
+.aula-intro strong {display:block;font:750 clamp(23px,3vw,32px)/1.16 DM,sans-serif;letter-spacing:-.03em}
+.aula-intro span {display:block;font-size:15px;margin-top:4px}
+.aula-unlock {display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;margin:16px 0 22px;padding:16px 20px;border:1px solid var(--line);border-radius:16px;background:var(--surface);color:var(--ink)}
+.aula-unlock p {font:500 15px/1.45 DM,sans-serif;color:inherit;margin:0}
+.aula-unlock strong {display:block;font-weight:750;font-size:18px;margin-bottom:2px}
+.aula-unlock a.primary {min-height:46px;justify-content:center;text-align:center;white-space:normal}
+@media(max-width:650px){
+  .aula-unlock {gap:10px;padding:14px}
+  .aula-unlock a.primary {width:100%}
+}
+body:has(.aula-invite[open]) {overflow:hidden}
+.aula dialog.aula-invite {
+  background:#fffcf6;color:#172f3c;box-sizing:border-box;
+  position:fixed;inset:0;margin:auto;text-align:center;border:0;
+  border-radius:24px;width:min(430px,calc(100vw - 30px));max-width:none;
+  padding:24px clamp(19px,5vw,36px) 20px;box-shadow:0 22px 80px #05192945;
+  max-height:calc(100dvh - 36px);overflow-y:auto;overscroll-behavior:contain;
+  font:500 16px/1.5 DM,sans-serif;color-scheme:light
+}
+.aula .aula-invite::backdrop {background:rgba(11,30,45,.54)}
+.aula-invite .invite-art {display:block;width:156px;height:104px;object-fit:contain;margin:2px auto 14px;mix-blend-mode:multiply}
+.aula .aula-invite h2 {color:#152e3f;font:750 clamp(23px,5vw,28px)/1.14 DM,sans-serif;letter-spacing:-.035em;margin:10px auto 12px;text-wrap:balance}
+.aula .aula-invite p {color:#425967;margin:0 auto 14px;font:inherit;text-wrap:pretty}
+.aula .aula-invite strong,.aula .aula-invite #join-cost {color:#116148;display:flex;align-items:center;justify-content:center;gap:6px;font-weight:700;font-size:15px}
+.aula .aula-invite strong {color:#78521b}
+.aula .aula-invite :is(button,a) {display:flex;align-items:center;justify-content:center;min-height:42px;padding:5px 0;font:650 15px/1.38 DM,sans-serif;color:#15565b;margin:0 auto;box-shadow:none;background:transparent;border:0;text-decoration:none;cursor:pointer}
+.aula .aula-invite :is(button,a):focus-visible {outline:3px solid #3b85bb;outline-offset:2px}
+.aula .aula-invite :is(button,a):hover {text-decoration:underline}
+.aula .aula-invite .invite-main {border-radius:13px;font-size:17px;color:#fff;background:#136451;min-height:50px;margin:17px auto 6px;padding:10px 18px}
+.aula .aula-invite .invite-main:hover {background:#0b5041;text-decoration:none}
+.aula .aula-invite .invite-later {font-weight:500;color:#506571}
+.aula .aula-invite .aula-dismiss {position:absolute;right:10px;top:10px;width:42px;border-radius:50%;color:#506571;font:400 26px/1 DM,sans-serif}
+.aula .aula-invite .aula-dismiss:hover {text-decoration:none;background:#e5f2eb}
+.aula .aula-invite form {margin:0;padding:0}
+@media(max-height:570px) {
+  .aula-invite .invite-art {display:none}
+  .aula dialog.aula-invite {padding-top:40px}
+}

@@ -11,6 +11,33 @@ $prompts=[
     t('Work in pairs','Trabajo en parejas'),t('Simple experiment','Experimento sencillo'),t('Group debate','Debate grupal'),
     t('Create a concept map','Crear un mapa conceptual'),t('Short final quiz','Evaluación breve al cierre')
 ];
+if ($landing): ?>
+    <div class="phrase-hero hero-phrase" inert>
+        <?php promptBackdrop($appearance); ?>
+        <div class="phrase-kicker"><?=icon('spark').t('Lesson planner with AI','Generador de clases con IA')?></div>
+        <h2><?=t('Create your lesson','Crea tu clase')?> <em><?=t('in one sentence','en una frase')?></em></h2>
+        <form method="post" action="<?=e(url(PROMPT_PATHS[$lang]))?>">
+            <?=token()?>
+            <div class="phrase-entry">
+                <textarea name="draft" aria-label="<?=t('Describe your class','Describe tu clase')?>" rows="3" maxlength="800" placeholder="<?=e(t('Try “Grade 3 science, water cycle, 45 minutes, with a simple experiment”','Ejemplo: Ciencias de 3.º de primaria, ciclo del agua, 45 minutos y un experimento sencillo'))?>"></textarea>
+                <button class="primary" type="submit"><?=t('Continue','Continuar').icon('arrow')?></button>
+            </div>
+            <div class="phrase-ideas">
+                <?php foreach ([0,3,7,8] as $i): ?>
+                    <button type="submit" name="idea" value="<?=$i?>"><?=e($prompts[$i])?></button>
+                <?php endforeach ?>
+            </div>
+        </form>
+    </div>
+<?php return; endif;
+// The banner only previews a draft. Generation remains a separate action.
+$draft=is_string($_POST['draft']??null)?str_replace("\r\n","\n",$_POST['draft']):'';
+$idea=$_POST['idea']??null;
+if (is_string($idea) && isset($prompts[$idea])) {
+    $suggestion=($draft===''?'':', ').$prompts[$idea];
+    if (mb_strlen($draft.$suggestion)<=800) $draft.=$suggestion;
+}
+$draft=mb_substr($draft,0,800);
 ?>
 <section class="phrase-page">
     <div class="phrase-hero">
@@ -20,13 +47,8 @@ $prompts=[
     <p><?=t('Tell us what you teach, who it’s for and how much time you have. Get slides, activities and a quiz you can edit or print.','Cuéntanos qué vas a enseñar, a qué grupo y cuánto tiempo tienes. Recibe diapositivas, actividades y una evaluación para editar o imprimir.')?></p>
     <form id="phrase-form" method="post">
         <?=token()?>
-        <textarea aria-label="<?=t('Describe your class','Describe tu clase')?>" id="phrase" name="phrase" rows="3" required maxlength="800" placeholder="<?=e(t('Try “Grade 3 science, water cycle, 45 minutes, with a simple experiment”','Ejemplo: Ciencias de 3.º de primaria, ciclo del agua, 45 minutos y un experimento sencillo'))?>"></textarea>
-        <?php if (!$user && guestChallenge()):
-            $first=random_int(2,12);
-            $second=random_int(2,12);
-            $_SESSION['guest_challenge']=$first+$second; ?>
-            <label><?=t('Quick verification','Verificación rápida')?> · <?=$first?> + <?=$second?> <input name="challenge" required inputmode="numeric" autocomplete="off"></label>
-        <?php endif ?>
+        <textarea aria-label="<?=t('Describe your class','Describe tu clase')?>" id="phrase" name="phrase" rows="3" required maxlength="800" placeholder="<?=e(t('Try “Grade 3 science, water cycle, 45 minutes, with a simple experiment”','Ejemplo: Ciencias de 3.º de primaria, ciclo del agua, 45 minutos y un experimento sencillo'))?>"><?=e($draft)?></textarea>
+
         <div class="actions">
             <span id="phrase-summary" aria-live="polite"></span>
             <button class="primary" type="submit"><?=icon('spark').t('Generate lesson','Generar clase')?></button>

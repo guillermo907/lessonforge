@@ -245,16 +245,15 @@ function runApi(array $in,int $uid): array {
     db()->beginTransaction();
     $user=account($uid,true);
     $cache=false;
-    $bonus=$action==='create' && !privateResourceType($b['type']) && (int)sql("SELECT COUNT(*) FROM forge_bonus b JOIN generations g ON g.id=b.generation_id WHERE b.user_id=? AND (g.status='done' OR (g.status='pending' AND g.created_at>NOW()-INTERVAL 5 MINUTE))",[$uid])->fetchColumn()<5;
     if ($share) {
         // Bucket zero contains only unedited, source-free provider results.
         $cache=sql('SELECT content FROM forge_cache WHERE hash=? AND created_at>=NOW()-INTERVAL ? HOUR',[$hash,$ttl])->fetchColumn();
     }
     if (!$cache) {
         // Replay requests hit the private loopback fixture provider and consume
-        // zero provider tokens. Allow repeated manual tests on local accounts.
+        // zero provider tokens. Only the development rate limit is relaxed.
         $replay=PHP_SAPI==='cli-server' && !empty(CFG['DEV_AI_REPLAY']);
-        if (!$replay && !$bonus && used($user)>=$user['allowance']) throw new RequestFailure('limit');
+        if (used($user)>=$user['allowance']) throw new RequestFailure('limit');
         if ((!$replay && sql("SELECT COUNT(*) FROM generations WHERE user_id=? AND COALESCE(cache_hit,0)=0 AND created_at>NOW()-INTERVAL 1 MINUTE",[$uid])->fetchColumn()>=6) ||
             sql("SELECT id FROM generations WHERE user_id=? AND status='pending' AND created_at>NOW()-INTERVAL 5 MINUTE",[$uid])->fetchColumn()) {
             throw new RequestFailure('rate');
@@ -264,7 +263,7 @@ function runApi(array $in,int $uid): array {
         VALUES(?,?,?,?,?,?,?,'pending')",[$uid,$label,$settings['model'],$settings['reasoning_effort'],
         $settings['max_completion_tokens'],$share?(int)(bool)$cache:null,$hash]);
     $job=(int)db()->lastInsertId();
-    if ($bonus && !$cache) sql("INSERT INTO forge_bonus VALUES(?,?)",[$job,$uid]);
+    markPaidGeneration($user,$job);
     // A cache hit and the saved copy commit together. Release locks before a provider call.
     if (!$cache) db()->commit();
     try {
@@ -327,7 +326,8 @@ function runApi(array $in,int $uid): array {
     }
 }
 if (!csrfValid()||$_SERVER['REQUEST_METHOD']!=='POST') respond(['error'=>'session'],403);
-if ($user) session_write_close();
+if (!$user) respond(['error'=>'auth_required'],401);
+session_write_close();
 $in=json_decode(file_get_contents('php://input',false,null,0,500001),true);
 if (!is_array($in)) respond(['error'=>'invalid'],400);
 if (str_contains($_SERVER['HTTP_ACCEPT']??'','application/x-ndjson') &&
@@ -338,10 +338,10 @@ try {
         planEvent('start');
         respond(['ok'=>true]);
     }
-    if ($user) planningTables();
-    $result=$user?runApi($in,$user['id']):guestCreate($in);
+    planningTables();
+    $result=runApi($in,$user['id']);
     if ($operation==='create') planEvent('created');
-    if ($user && in_array($operation,['create','save','restore'],true)) planEvent('saved');
+    if (in_array($operation,['create','save','restore'],true)) planEvent('saved');
     respond($result);
 } catch (RequestFailure $err) {
     if (db()->inTransaction()) db()->rollBack();

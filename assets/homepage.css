@@ -242,3 +242,27 @@ body #create .create-progress {grid-template-columns:repeat(3,minmax(0,1fr))}
  .tour-features {grid-template-columns:1fr;gap:12px}
  .tour-features details {padding-top:12px}
 }
+
+.hero-carousel > :is(.lesson-demo,.hero-phrase) {grid-area:1/1}
+body .hero-carousel .hero-phrase {cursor:pointer;min-width:0;min-height:0;padding:20px 8px;line-height:1.5}
+.hero-carousel .hero-phrase .prompt-sky {inset:-10% -5%;border-radius:12%}
+.hero-phrase[inert] .prompt-sky i {animation-play-state:paused}
+body .hero-phrase h2 {font-family:inherit;font-size:clamp(32px,3.3vw,52px);font-weight:780;line-height:1.05;letter-spacing:-.05em;margin:16px 0 22px;color:var(--ink)}
+.hero-phrase h2 em {display:block;font-weight:440;color:var(--muted)}
+.hero-phrase form {width:100%;max-width:560px;display:block;margin:0}
+.hero-phrase .phrase-entry {cursor:default;padding:14px;border:1px solid var(--control-edge);border-radius:24px;background:var(--surface);box-shadow:0 16px 48px -26px color-mix(in srgb,var(--accent) 48%,transparent);margin-bottom:18px}
+.hero-phrase .phrase-entry:focus-within {outline:2px solid var(--accent);outline-offset:3px}
+.hero-phrase .phrase-entry textarea {display:block;box-sizing:border-box;width:100%;font:inherit;font-size:16px;line-height:1.5;resize:none;padding:4px;border:0;background:transparent;color:var(--ink);outline:none;box-shadow:none}
+.hero-phrase textarea::placeholder {color:var(--muted);opacity:1}
+.hero-phrase .phrase-entry .primary {display:flex;margin:10px 0 0 auto;border-radius:14px;min-height:44px;padding:10px 18px;background:var(--accent);color:var(--on-accent)}
+@media(max-width:960px){
+ body .hero-carousel .hero-phrase {padding:38px 6px 72px}
+ .hero-carousel .hero-phrase .prompt-sky {inset:0 -3%}
+}
+@media(prefers-reduced-motion:no-preference){
+ .hero-carousel > .hero-phrase:not([inert]) {transition:opacity .55s ease,visibility .55s}
+}
+@media(max-width:365px){
+ body header .bar nav.site-links a {font-size:12px;padding-inline:2px}
+ body header .bar>.account {gap:3px}
+}

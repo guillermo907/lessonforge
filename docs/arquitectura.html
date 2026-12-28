@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Planea tu Clase · Arquitectura y permisos</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;padding:36px 5vw 72px;max-width:1180px;background:#f2f3f9;color:#222741;font:16px/1.5 system-ui,sans-serif}
+header,section{margin:0 0 32px}h1,h2,h3,p{margin:0 0 10px}h1{font-size:clamp(30px,5vw,54px);line-height:1.1;letter-spacing:-.045em}h2{font-size:25px;letter-spacing:-.025em}h3{font-size:17px}small{display:block;letter-spacing:.12em;font-size:12px;font-weight:750;text-transform:uppercase;color:#5440b6;margin-bottom:9px}p{max-width:80ch;color:#454e6a}
+.grid,.flow{display:grid;gap:14px;grid-template-columns:repeat(3,minmax(0,1fr))}.flow{grid-template-columns:1fr auto 1fr auto 1fr;align-items:stretch;gap:8px}.arrow{align-self:center;text-align:center;font-size:24px;color:#6352c6}
+article,form,details{background:white;border:1px solid #d9dcec;border-radius:16px;padding:20px;overflow-wrap:anywhere}article p:last-child{margin:0}article{border-top:4px solid #7262da}.dark{background:#292751;color:white;border-color:#9384ff}.dark p{color:#e0ddfc}.dark code{color:white;background:#ffffff20}
+code{display:inline-block;max-width:100%;font-size:13px;background:#f0effb;color:#503ba3;border-radius:6px;padding:2px 5px;overflow-wrap:anywhere}
+.branch{text-align:center;color:#514398;font-weight:650;padding:12px 0}.warm{border-color:#d15d43}.blue{border-color:#247ab7}
+label{display:block;font-size:14px;font-weight:650}select{width:100%;padding:12px;border:1px solid #bfc4dc;background:#fafaff;color:#252547;font:inherit;border-radius:9px;margin:5px 0 10px}
+output{display:block;padding:16px;background:#ece9ff;border-radius:10px;margin:16px 0 0;color:#33218b}output[data-blocked=true]{background:#ffede4;color:#8d3217}
+summary{cursor:pointer;font-weight:700}li{margin:.5em 0}section{break-inside:avoid}a{color:#503ba3}nav{display:flex;gap:20px;flex-wrap:wrap;font-size:14px}
+@media(max-width:760px){.grid,.flow{grid-template-columns:1fr}.arrow{transform:rotate(90deg);line-height:1}article{padding:16px}body{padding-top:22px}}
+@media print{body{background:white;font-size:11pt;padding:0}nav{display:none}article{break-inside:avoid}}
+</style>
+<header><small>Planea tu Clase / Guía técnica</small><h1>¿Quién puede hacer qué?</h1>
+<p>El permiso sobre una clase, el plan del docente y el saldo de generaciones responden a preguntas distintas.</p>
+<nav><a href="#mapa">Arquitectura</a><a href="#datos">Materiales</a><a href="#pagos">Cobros</a><a href="#prueba">Simular permisos</a></nav></header>
+<section id="mapa"><small>01 / Sistema actual</small><h2>De la pantalla a los datos</h2>
+<div class="flow">
+<article><h3>Navegador</h3><p>Inicio, editor, biblioteca y administración. El usuario elige una acción.</p></article><div class="arrow">→</div>
+<article class="dark"><h3>Servidor PHP</h3><code>index.php</code><p>Identifica la sesión, carga la cuenta y dirige cada solicitud al módulo correspondiente.</p></article><div class="arrow">→</div>
+<article><h3>MySQL</h3><p>Conserva usuarios, recursos, permisos, consumo de IA y vigencias de pago.</p></article>
+</div>
+<div class="branch">El servidor se comunica con tres servicios externos ↓</div>
+<div class="grid"><article class="blue"><h3>Google</h3><p>Acceso con Google como alternativa al correo y contraseña. La sesión identifica al usuario local.</p></article>
+<article class="blue"><h3>Proveedor de IA</h3><p>El servidor prepara la solicitud y guarda el resultado. Una respuesta reutilizable puede salir de la caché.</p></article>
+<article class="blue"><h3>Stripe</h3><p>Procesa pagos. Devuelve eventos firmados al servidor para confirmar la vigencia del acceso.</p></article></div></section>
+<section id="datos"><small>02 / Propiedad y colaboración</small><h2>Una cuenta puede tener muchos materiales</h2>
+<div class="flow">
+<article><h3>Cuenta</h3><code>users.id</code><p>Rol administrativo y plan comercial independientes.</p></article><div class="arrow">1 → N</div>
+<article class="dark"><h3>Material personal</h3><code>resources.user_id</code><p>Título, instrucciones en brief, contenido en content y versión. El dueño se valida por ID de usuario y de recurso.</p></article><div class="arrow">1 → N</div>
+<article><h3>Operaciones de IA</h3><code>generations</code><p>Una clase puede tener varias generaciones. Cada operación tiene usuario y puede quedar sin recurso asociado.</p></article></div>
+<div class="branch">¿Cómo llega a otra persona? ↓</div>
+<div class="grid"><article><h3>Enlace compartido</h3><code>forge_shares</code><p>Apunta al original. El dueño decide si se lista en galería y si permite respuestas y copias. Revocar el enlace no borra copias ya creadas.</p></article>
+<article><h3>Biblioteca escolar</h3><code>school_members</code> <code>school_versions</code><p>El propietario o editor publica una versión. La escuela mantiene su historial y sus propios permisos de lectura y edición.</p></article>
+<article><h3>Copia personal</h3><code>insertResource()</code><p>Una copia autorizada crea un registro con el ID de quien la guarda. Sus cambios no modifican el original.</p></article></div>
+<p style="margin-top:14px"><b>Invitados.</b> La sesión identifica los borradores de <code>forge_guests</code>. Al iniciar sesión se pueden incorporar a la cuenta los materiales terminados y sin reclamar de los últimos siete días.</p></section>
+<section id="pagos"><small>03 / Autorización actual</small><h2>Cómo se activa Pro o Max</h2>
+<div class="flow"><article><h3>1. Pedido local</h3><code>planea_orders</code><p>El servidor vincula usuario, plan, duración, importe y referencia antes de abrir Checkout.</p></article><div class="arrow">→</div>
+<article><h3>2. Confirmación</h3><code>/billing/webhook</code><p>Se comprueban la firma, el entorno y los datos del pago. El regreso del navegador por sí solo no concede acceso.</p></article><div class="arrow">→</div>
+<article class="dark"><h3>3. Acceso</h3><code>users.plan → plans.code</code><p>Se registra la vigencia y se consulta la cuota al cargar la cuenta. El acceso no requiere consultar a Stripe en cada acción.</p></article></div>
+<div class="branch">Dos formas de pago para cada plan de pago ↓</div>
+<div class="grid"><article><h3>Mensual</h3><code>invoice.paid</code><p>La factura pagada amplía la vigencia. La cancelación detiene la próxima renovación y respeta el período pagado.</p></article>
+<article><h3>Anual</h3><code>checkout.session.completed</code><p>Un pago confirmado concede 12 meses. La cuota de IA sigue siendo mensual.</p></article>
+<article class="warm"><h3>Vencimiento</h3><code>account()</code><p>Al cargar la cuenta con Stripe configurado, una orden pagada vencida del plan actual sin otra vigente devuelve al usuario a Free. Sus recursos permanecen.</p></article></div>
+<p style="margin-top:14px"><b>Cuotas base.</b> Free ofrece 5 por semana desde el lunes, Pro 100 y Max 300 por mes calendario. Se excluyen la caché y los bonos. Las solicitudes pendientes reservan cupo durante cinco minutos. Un administrador también puede asignar un plan manualmente.</p></section>
+<section id="prueba"><small>04 / Propuesta sin activar</small><h2>Prueba una política de acceso</h2>
+<p>Ejemplo para la biblioteca privada. Se mantienen lectura y edición propias en todos los planes. Se proponen PowerPoint desde Pro e imágenes con IA desde Max. Cambia los valores para ver qué regla decide. Nada se guarda ni se cobra.</p>
+<form id="sim"><div class="grid">
+<label>Plan efectivo<select id="tier"><option>Free</option><option>Pro</option><option>Max</option></select></label>
+<label>Material<select id="owner"><option>Propio</option><option>Ajeno y privado</option></select></label>
+<label>Acción<select id="action"><option>Ver o editar</option><option selected>Exportar PowerPoint</option><option>Generar imagen con IA</option></select></label>
+</div><label><input type="checkbox" id="empty"> Cuota de IA agotada</label>
+<output id="result" aria-live="polite"></output></form>
+</section>
+<section><small>05 / Diseño recomendado</small><h2>Una política común para todas las rutas</h2>
+<ol><li><b>Resolver la vigencia.</b> Distinguir pagos de Stripe, cortesías y cambios manuales. Definir prioridad y caducidad de cada concesión.</li>
+<li><b>Comprobar el acceso al material.</b> Determinar si el usuario es dueño, miembro de escuela o visitante con enlace. Una licencia superior no otorga acceso a material ajeno.</li>
+<li><b>Consultar la función.</b> Crear una tabla <code>plan_features</code> con plan, función, habilitación, límite opcional y período. Definir qué plan se aplica a enlaces y escuelas antes de restringirlos.</li>
+<li><b>Reservar consumo si corresponde.</b> Antes de llamar a la IA, validar el cupo dentro de una transacción. Liberar reservas fallidas. Si se limita una función, validar el permiso incluso al reutilizar caché.</li>
+<li><b>Aplicar la misma regla en PHP y reflejarla en pantalla.</b> Cubrir la API, el espacio escolar y las exportaciones privadas y públicas. Probar llamadas directas, cambios de plan y vencimientos.</li></ol>
+<details><summary>Referencias del proyecto</summary><ul>
+<li>Sesión, roles y rutas · index.php, app/bootstrap.php, app/google.php</li>
+<li>Propiedad y copias · schema.sql, app/growth.php, app/growth-routes.php, app/workspace.php</li>
+<li>Generaciones · app/api.php, app/bootstrap.php, app/workspace.php</li>
+<li>Pagos y vencimiento · app/stripe.php, app/bootstrap.php</li>
+</ul></details></section>
+<script>
+const byId=id=>document.getElementById(id);
+function decide(tier,owner,action,empty){
+ if(owner!==0)return [false,'Material privado de otra cuenta. Ningún plan permite abrirlo sin autorización.'];
+ if(tier<action)return [false,'Esta función requiere '+(action===1?'Pro o Max':'Max')+' en esta propuesta.'];
+ if(action===2&&empty)return [false,'Tu plan incluye la función, pero ya consumiste tu cuota de IA.'];
+ return [true,action===2?'Puedes generar la imagen. Se reservaría una generación.':'Puedes realizar la acción sin usar tu cuota de IA.'];
+}
+function render(){
+ const [ok,why]=decide(...['tier','owner','action'].map(id=>byId(id).selectedIndex),byId('empty').checked);
+ byId('result').dataset.blocked=String(!ok);
+ byId('result').textContent=(ok?'Permitido. ':'Bloqueado. ')+why;
+}
+byId('sim').addEventListener('change',render);render();
+</script></html>

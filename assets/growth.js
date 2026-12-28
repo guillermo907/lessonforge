@@ -25,6 +25,8 @@ if(themeForm){
  });
 }
 document.querySelector('#billing')?.addEventListener('change',e=>{
+ document.querySelectorAll('[data-billing-period]').forEach(input=>input.value=e.target.value);
+ document.querySelectorAll('[data-month-action]').forEach(button=>button.textContent=e.target.value==='annual'?button.dataset.yearAction:button.dataset.monthAction);
  document.querySelectorAll('[data-month-price]').forEach(n=>n.textContent=e.target.value==='annual'?n.dataset.yearPrice:n.dataset.monthPrice);
 });
 document.querySelectorAll('[data-clipboard]').forEach(b=>b.onclick=async()=>{try{await navigator.clipboard.writeText(b.dataset.clipboard);b.textContent=document.documentElement.lang==='es'?'Copiado':'Copied';}catch{}});

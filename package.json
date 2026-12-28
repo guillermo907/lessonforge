@@ -11,7 +11,7 @@
     "build:ai": "node scripts/package.mjs ai",
     "build:auth": "node scripts/package.mjs auth",
     "check": "node scripts/package.mjs check",
-    "test": "npm run check && php tests/contracts.php",
+    "test": "npm run check && php tests/contracts.php && php tests/recursos.php",
     "test:e2e": "node tests/e2e.cjs"
   }
 }

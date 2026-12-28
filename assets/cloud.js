@@ -76,10 +76,10 @@ window.ChalkCloud=(()=>{
       status.textContent=Object.hasOwn(messages,error.message)?messages[error.message]:messages.connection;
     }
   }
-  function drive(url,save){
+  function drive(url,save,extra={},classroom=false){
     const name=new URL(url).searchParams.get('format')==='pptx'?t('Google Slides','Presentaciones de Google'):'Google Docs';
     return flow(name,async({post,consent,action,status,box,close})=>{
-      const options=save?{version:await save()}:{};
+      const options=save?{...extra,version:await save()}:{};
       await consent('drive');
       status.textContent=t('Creating an editable copy in Drive…','Creando una copia editable en Drive…');
       box.oncancel=e=>e.preventDefault();close.disabled=true;
@@ -88,6 +88,16 @@ window.ChalkCloud=(()=>{
         if(new URL(result.url).origin!=='https://docs.google.com')throw Error('drive');
         status.textContent=t('Saved to your Google Drive.','Guardado en tu Google Drive.');
         action.href=result.url;action.textContent=t('Open in ','Abrir en ')+name+' ↗';
+        if(classroom){
+          status.textContent=t('In Classroom, create an assignment and attach the new file from Drive.','En Classroom, crea una tarea y adjunta desde Drive el archivo recién guardado.');
+          const link=document.createElement('a');
+          link.href='https://classroom.google.com/';
+          link.target='_blank';
+          link.rel='noopener noreferrer';
+          link.className='soft';
+          link.textContent=t('Open Classroom','Abrir Classroom');
+          box.insertBefore(link,close);
+        }
         action.hidden=false;action.focus();
       }finally{close.disabled=false;box.oncancel=null;}
     });

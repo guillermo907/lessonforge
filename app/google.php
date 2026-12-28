@@ -48,6 +48,7 @@ function googleAuth(array|false $user): never {
         $state=bin2hex(random_bytes(32));
         $verifier=bin2hex(random_bytes(32));
         $_SESSION['google']=['state'=>$state,'verifier'=>$verifier,'uid'=>$user['id']??null,
+            'aula'=>aulaReturnPath($_GET['next']??null),
             'expires'=>time()+600,'library'=>($_GET['next']??'')==='library'];
         $params=['client_id'=>CFG['GOOGLE_CLIENT_ID'],'redirect_uri'=>$callback,'response_type'=>'code',
             'scope'=>'openid email profile','state'=>$state,'prompt'=>'select_account','code_challenge_method'=>'S256',
@@ -73,6 +74,7 @@ function googleAuth(array|false $user): never {
         $subject=$info['sub']??'';
         if (($info['email_verified']??false)!==true || !$subject || strlen($subject)>255 ||
             strlen($email)>254 || !filter_var($email,FILTER_VALIDATE_EMAIL)) throw new RuntimeException();
+        $created=false;
         db()->beginTransaction();
         $id=sql('SELECT user_id FROM google_accounts WHERE subject=?',[$subject])->fetchColumn();
         if ($user) {
@@ -90,15 +92,21 @@ function googleAuth(array|false $user): never {
             }
             sql('INSERT INTO users(email,password_hash) VALUES (?,?)',[$email,password_hash(bin2hex(random_bytes(32)),PASSWORD_DEFAULT)]);
             $id=(int)db()->lastInsertId();
+            $created=true;
             sql('INSERT INTO google_accounts(subject,user_id) VALUES (?,?)',[$subject,$id]);
         }
         db()->commit();
+        if(isset($_COOKIE['__Host-pulso_signup']) && is_file(dirname(__DIR__).'/pulso-entry.php')){
+            require_once dirname(__DIR__).'/pulso-entry.php';
+            PulsoSignup::account($created);
+        }
         $picture=validatedGooglePicture($info['picture']??null);
         rememberGooglePicture((int)$id,$picture);
         session_regenerate_id(true);
         $remix=$_SESSION['remix']??null;
                 $claimed=claimGuest((int)$id);
         $_SESSION=['uid'=>(int)$id,'lang'=>$lang,'google_picture'=>$picture];
+        if (!empty($flow['aula'])) go($flow['aula']);
         if ($claimed) go('edit/'.$claimed);
                 if ($remix) go($remix);
         if ($user) $_SESSION['notice']=t('Google linked.','Google vinculado.');
@@ -106,6 +114,6 @@ function googleAuth(array|false $user): never {
     } catch(Throwable) {
         if (db()->inTransaction()) db()->rollBack();
         $_SESSION['notice']=$failed;
-        go($user?'':'signin');
+        go($user?'':'signin'.(!empty($flow['aula'])?'?next='.rawurlencode($flow['aula']):''));
     }
 }

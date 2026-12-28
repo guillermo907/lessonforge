@@ -4,6 +4,57 @@ require_once __DIR__.'/phase5.php';
 const EXTRA_TYPES=['booklet','organiser','poster','rubric','flashcards','reading','song','email','comment'];
 const WORKSHEET_TEMPLATES=['mixed','sorting','mystery','exam','fluency','cloze','matching','sequencing','labeling','true_false','reading_comprehension'];
 const QUIZ_KINDS=['sort','label','poll','choice','multi','tf','blank','match','image_match','order','short'];
+function classroomOptions(): array {
+    return [
+        'nem_phase'=>['Fase','1','2','3','4','5','6'],
+        'nem_field'=>['Campo formativo','Lenguajes','Saberes y pensamiento científico','Ética, naturaleza y sociedades','De lo humano y lo comunitario'],
+        'methodology'=>['Metodología didáctica','Aprendizaje basado en proyectos (ABP)','STEAM','Aprendizaje Servicio','Clase tradicional'],
+    ];
+}
+
+function classroomContext(array $input): array {
+    $result=[];
+    foreach(classroomOptions() as $key=>$options) {
+        $value=$input[$key]??'';
+        if ($value==='') continue;
+        if (!in_array($value,array_slice($options,1),true)) throw new RequestFailure('invalid');
+        $result[$key]=$value;
+    }
+    foreach(['nem_content'=>500,'pda'=>800,'school_year'=>24,'class_group'=>40] as $key=>$limit) {
+        $value=$input[$key]??'';
+        if (!is_string($value)||mb_strlen($value)>$limit) throw new RequestFailure('invalid');
+        if (trim($value)!=='') $result[$key]=trim($value);
+    }
+    $size=$input['class_size']??'';
+    if ($size!=='') {
+        if (!preg_match('/^[1-9][0-9]{0,2}$/D',(string)(is_scalar($size)?$size:'')) || is_bool($size)) throw new RequestFailure('invalid');
+        $result['class_size']=(int)$size;
+    }
+    foreach(classroomSupports() as $key=>$label) {
+        $value=$input[$key]??'';
+        if (!in_array($value,['','yes'],true)) throw new RequestFailure('invalid');
+        if ($value==='yes') $result[$key]=$value;
+    }
+    return $result;
+}
+
+function classroomSupports(): array {
+    return [
+        'board_notebook'=>'Pizarrón y cuaderno','projector_tv'=>'Proyector o TV','internet_tablets'=>'Internet y tabletas',
+        'learning_gap'=>'Rezago','adhd'=>'TDAH','visual_access'=>'Discapacidad visual',
+        'motor_access'=>'Discapacidad motriz','advanced'=>'Altas capacidades'
+    ];
+}
+
+function freeOffer(): string {
+    return t('10 free AI generations per account. Get 5 at signup and 5 more after 7 days. Unused credits never expire. One-time offer.',
+        '10 generaciones de IA gratis por cuenta. Recibes 5 al registrarte y otras 5 al cumplir 7 días. El saldo se conserva hasta usarlo. Beneficio único.');
+}
+function quotaGuide(): string {
+    return t('Each successful AI generation uses one credit, including outlines, revisions, images and narration. Cached results, manual edits, copies and downloads use none.',
+        'Cada generación con IA completada consume un crédito, incluidos los esquemas, las revisiones, las imágenes y la narración. Reutilizar resultados de caché, editar a mano, duplicar y descargar no consume créditos.');
+}
+
 function quizQuestionTypes(): array {
     return array_combine(QUIZ_KINDS,[
         t('Sort into groups','Clasificar en grupos'),t('Label a diagram','Etiquetar un diagrama'),

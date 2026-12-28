@@ -6,9 +6,13 @@ function planningTables(): void {
     static $ready=false;
     if ($ready) return;
     try {
-        sql('SELECT 1 FROM plan_versions, plan_usage, plan_templates LIMIT 0');
+        sql('SELECT 1 FROM plan_versions, plan_usage, plan_templates, paid_generations LIMIT 0');
     } catch (PDOException $error) {
         if ((int)($error->errorInfo[1]??0)!==1146) throw $error;
+        sql('CREATE TABLE IF NOT EXISTS paid_generations (
+            generation_id BIGINT UNSIGNED PRIMARY KEY,
+            FOREIGN KEY(generation_id) REFERENCES generations(id) ON DELETE CASCADE
+        ) ENGINE=InnoDB');
         sql('CREATE TABLE IF NOT EXISTS plan_versions (
             resource_id BIGINT UNSIGNED NOT NULL, version INT UNSIGNED NOT NULL,
             content MEDIUMTEXT NOT NULL, saved_at DATETIME NOT NULL,

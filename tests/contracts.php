@@ -252,3 +252,21 @@ check(preserveResourceDesign($lesson,$revision)['lessons'][0]['song']['music']==
 $lesson['lessons'][0]['song']['music']['melody']='unknown';
 check(!wellFormed($lesson,'lesson'),'reject unknown melody');
 echo "PASS saved song and lesson arrangements, validation and revision preservation\n";
+
+$classroom=brief([
+    'type'=>'lesson','subject'=>'Science','grade'=>'Grade 5','topic'=>'Water','language'=>'es',
+    'nem_phase'=>'5','nem_field'=>'Saberes y pensamiento científico','pda'=>'Explica la evaporación',
+    'class_size'=>'32','adhd'=>'yes','school_year'=>'2026-2027','class_group'=>'5 B'
+]);
+$payload=json_decode(prompt($classroom,'create',null,[],'lesson')[1]['content'],true)['brief'];
+check($payload['pda']===$classroom['pda'] && $payload['adhd']==='yes' && $payload['class_size']===32,'classroom prompt');
+check(!isset($payload['school_year']) && !isset($payload['class_group']) && $classroom['class_group']==='5 B','library metadata');
+foreach (['class_size'=>'-1','nem_phase'=>'9','adhd'=>'maybe','pda'=>['unexpected']] as $key=>$value) {
+    try {
+        classroomContext([$key=>$value]);
+        throw new RuntimeException('Accepted invalid '.$key);
+    } catch (RequestFailure $failure) {
+        check($failure->getMessage()==='invalid',$key);
+    }
+}
+echo "PASS classroom context and library metadata\n";

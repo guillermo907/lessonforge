@@ -6,7 +6,7 @@ date_default_timezone_set('UTC');
 header('Cache-Control: private, no-store');
 header('X-Content-Type-Options: nosniff');
 header('Referrer-Policy: same-origin');
-header("Content-Security-Policy: default-src 'self'; img-src 'self' data: https://*.googleusercontent.com https://upload.wikimedia.org; connect-src 'self' https://upload.wikimedia.org; style-src 'self' 'unsafe-inline'; base-uri 'none'; object-src 'none'; frame-ancestors 'none'; form-action 'self' https://accounts.google.com");
+header("Content-Security-Policy: default-src 'self'; img-src 'self' data: https://*.googleusercontent.com https://upload.wikimedia.org; connect-src 'self' https://upload.wikimedia.org; style-src 'self' 'unsafe-inline'; base-uri 'none'; object-src 'none'; frame-ancestors 'none'; form-action 'self' https://accounts.google.com https://checkout.stripe.com");
 
 set_exception_handler(function(Throwable $error) {
     $offline=$error instanceof DatabaseUnavailable;
@@ -98,12 +98,33 @@ function sql(string $query, array $args=[]): PDOStatement {
     return $s;
 }
 function account(int $id, bool $lock=false): array|false {
-    return sql('SELECT u.id,email,u.`role`,plan,allowance,period FROM users u JOIN plans p ON p.code=u.plan WHERE u.id=?'.($lock?' FOR UPDATE':''),[$id])->fetch();
+    if (function_exists('billingSettings') && !empty(billingSettings()['secret'])) {
+        if (!db()->inTransaction()) billingSchema();
+        sql("UPDATE users u JOIN planea_orders o ON o.user_id=u.id AND BINARY o.plan=BINARY u.plan
+            SET u.plan='free' WHERE u.id=? AND o.paid_at IS NOT NULL AND o.expires_at<=UTC_TIMESTAMP()
+            AND NOT EXISTS (SELECT 1 FROM planea_orders active_order WHERE active_order.user_id=u.id
+            AND active_order.paid_at IS NOT NULL AND active_order.expires_at>UTC_TIMESTAMP())",[$id]);
+    }
+    return sql('SELECT u.id,email,u.`role`,u.created_at,plan,
+        CASE WHEN u.plan=\'free\' THEN IF(UTC_TIMESTAMP() >= u.created_at + INTERVAL 7 DAY,10,5)
+             ELSE p.allowance END AS allowance,period FROM users u JOIN plans p ON p.code=u.plan WHERE u.id=?'.($lock?' FOR UPDATE':''),[$id])->fetch();
 }
 function used(array $user): int {
+    if ($user['plan']==='free') {
+        // Count historical welcome credits too. Paid jobs are marked during reservation.
+        planningTables();
+        return (int)sql("SELECT COUNT(*) FROM generations g
+            LEFT JOIN paid_generations paid ON paid.generation_id=g.id
+            WHERE g.user_id=? AND paid.generation_id IS NULL AND COALESCE(g.cache_hit,0)=0
+            AND (g.status='done' OR (g.status='pending' AND g.created_at>UTC_TIMESTAMP()-INTERVAL 5 MINUTE))",
+            [$user['id']])->fetchColumn();
+    }
     $start=gmdate('Y-m-d',strtotime($user['period']==='week'?'monday this week':'first day of this month'));
-    return (int)sql("SELECT COUNT(*) FROM generations WHERE user_id=? AND created_at>=? AND id NOT IN (SELECT generation_id FROM forge_bonus) AND COALESCE(cache_hit,0)=0 AND
+    return (int)sql("SELECT COUNT(*) FROM generations WHERE user_id=? AND created_at>=? AND COALESCE(cache_hit,0)=0 AND
         (status='done' OR (status='pending' AND created_at>NOW()-INTERVAL 5 MINUTE))",[$user['id'],$start])->fetchColumn();
+}
+function markPaidGeneration(array $user,int $job): void {
+    if ($user['plan']!=='free') sql('INSERT INTO paid_generations(generation_id) VALUES(?)',[$job]);
 }
 function admin(array|false $user): bool {
     return $user && in_array($user['role'], ['admin','master_admin'], true);

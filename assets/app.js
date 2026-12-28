@@ -44,7 +44,6 @@ const errors = {
   language:tr('Choose lessons in the same language.','Elige clases en el mismo idioma.'),
   seriesSize:tr('This series is too large. Choose fewer lessons.','Esta serie es demasiado extensa. Elige menos clases.'),
   source:tr('Could not extract readable text. Try a smaller text-based file, a direct article URL, or paste the text.','No fue posible extraer texto. Prueba un archivo de texto más pequeño, una URL directa o pega el texto.'),
-  budget:tr('Free guest generation is paused for today.','La generación de invitados se reanudará mañana.'),
   captcha:tr('Reload the page to complete the verification.','Recarga la página para completar la verificación.'),
   diagram:tr('Use 2–6 nodes and either one label per node or none. Limit each to 32 characters.',
     'Usa de 2 a 6 elementos y una etiqueta por elemento o ninguna. Máximo 32 caracteres por texto.'),
@@ -116,6 +115,11 @@ async function generationResult(response) {
   } finally {draft.remove();reader.releaseLock();}
 }
 async function api(payload) {
+  if(user==='0'){
+    storeDraft();
+    location.assign(root+'register');
+    throw new Error(errors.session);
+  }
   const stream=['create','outline','replace','revise','add_song'].includes(payload.action)&&window.ReadableStream;
   const res=await fetch(root+'api',{method:'POST',headers:{
     'Content-Type':'application/json','X-CSRF-Token':$('meta[name=csrf]').content,
@@ -191,7 +195,7 @@ if(form) {
   const settings=$('#plan-settings');
   let started=false;
   function markStarted(){
-    if(started || !fields.topic.value.trim())return;
+    if(user==='0' || started || !fields.topic.value.trim())return;
     started=true;
     api({action:'plan-start'}).catch(()=>{started=false;});
   }
@@ -229,6 +233,14 @@ if(form) {
   try {
     const draft=JSON.parse(sessionStorage.getItem(draftKey));
     if(draft && (draft.user==='0'||draft.user===user)) {
+      // One-sentence plans use readable names. The full planner stores option IDs.
+      for(const name of ['grade','subject']){
+        const value=draft[name], options=Array.from(fields[name].options);
+        if(!value || options.some(option=>option.value===value))continue;
+        const match=options.find(option=>option.text===value);
+        draft[name]=match?.value??'other';
+        if(!match)draft[name+'Text']=value;
+      }
       resourceLanguageChosen=Boolean(draft.language);
       if(['2','3'].includes(draft.step))draftStep=Number(draft.step);
       for(const [k,v] of Object.entries(draft)) if(fields[k]) {if(fields[k].type==='checkbox')fields[k].checked=v==='yes';else fields[k].value=v;}
@@ -262,8 +274,6 @@ if(form) {
     fields.subject.required=!simple;
     progress.hidden=!wizard||simple;
     form.dataset.step=step;
-    const challenge=fields.challenge?.closest('label');
-    if(challenge)challenge.hidden=wizard&&step!==3&&!simple;
     for(const panel of stages) panel.hidden=wizard?Number(panel.dataset.createStage)!==step:Number(panel.dataset.createStage)===3;
     for(const button of progress.querySelectorAll('[data-create-go]')){
       const n=Number(button.dataset.createGo);
@@ -471,7 +481,13 @@ if(form) {
       form.querySelector('[name=type]:checked')?.focus({preventScroll:true});
     };
   }
-  $('.signin')?.addEventListener('click',storeDraft);
+  document.querySelectorAll('.signin, a[data-keep-draft]').forEach(link=>{
+    link.addEventListener('click',()=>{
+      const topic=$('#hero-topic')?.value.trim();
+      if(topic)fields.topic.value=topic;
+      storeDraft();
+    });
+  });
   function briefData(){
     const submitted=new FormData(form);
     const data=Object.fromEntries(submitted);
@@ -498,6 +514,11 @@ if(form) {
   });
   form.onsubmit=event=>{
     event.preventDefault();
+    if(user==='0'){
+      storeDraft();
+      location.assign(root+'register');
+      return;
+    }
     markStarted();
     if(!quick.hidden && !validateStep())return;
     if(quick.hidden && wizardTypes.includes(fields.type.value)&&step!==3){
@@ -515,7 +536,7 @@ if(form) {
       }
       delete data.video_url;
       const result=await api({...data,action:'create'});
-      location.assign(root+(result.guest?'guest/':'edit/')+result.id+(result.cached?'?cached=1':''));
+      location.assign(root+'edit/'+result.id+(result.cached?'?cached=1':''));
     });
   };
 }
@@ -2225,7 +2246,7 @@ function edit(doc) {
         jumpTo(document.getElementById('slide-'+path[1]+'-'+(index+1)));
       }).disabled=list.length>=60;
     }
-    button(bar,tr('Regenerate','Regenerar'),()=>generate('replace',[...path,index]));
+    button(bar,tr('Regenerate · 1 generation','Regenerar · 1 generación'),()=>generate('replace',[...path,index]));
     button(bar,tr('Edit with AI','Editar con IA'),()=>{
       const dialog=el(editor,'dialog','','rewrite-dialog');
       const label=el(dialog,'label',tr('What should change?','¿Qué quieres cambiar?'));
@@ -2459,13 +2480,45 @@ function edit(doc) {
     };
     el(wrap,'span',label);
   }
-  function exportDoc(format,toDrive=false) {
+  const institution = {};
+  function institutionalOptions(parent) {
+    const details=el(parent,'details');
+    el(details,'summary',tr('School header and checklist · Word / PDF','Encabezado y lista de cotejo · Word / PDF'));
+    const fields=el(details,'div','','plan-options');
+    const labels={
+      school:tr('School','Escuela'), cct:'CCT', cycle:tr('School year','Ciclo escolar'),
+      teacher:tr('Teacher','Docente'), signature:tr('Signature line','Firma (nombre o línea)'),
+      criterion:tr('Checklist · one criterion per line','Lista de cotejo · un criterio por línea')
+    };
+    for(const [key,label] of Object.entries(labels)){
+      const input=el(el(fields,'label',label),key==='criterion'?'textarea':'input');
+      input.maxLength=key==='criterion'?800:90;
+      input.value=institution[key]||'';
+      if(key==='signature')input.placeholder='________________';
+      input.oninput=()=>institution[key]=input.value;
+    }
+    el(details,'small',tr('Optional for this session. Leave blank to omit.','Opcional para esta sesión. Deja en blanco para omitir.'));
+  }
+  function exportDoc(format,toDrive=false,classroom=false) {
     rememberSetup();
     const route=root+'export/'+id+'?format='+format+'&keys='+Number(exportKeys)+'&notes='+Number(notes)+'&appendix='+Number(appendix)+'&scope='+encodeURIComponent(scope)+'&paper='+paper+'&ink='+Number(ink)+'&orientation='+orientation+'&name_date='+Number(nameDate)+'&font_size='+fontSize+'&line_spacing='+lineSpacing+'&margins='+Object.values(margins).join(',');
-    if(toDrive)return ChalkCloud.drive(route,async()=>{await save();return version;});
+    const extra=['pdf','docx'].includes(format)?{...institution}:{};
+    if(toDrive)return ChalkCloud.drive(route,async()=>{await save();return version;},extra,classroom);
     run(saving,async()=>{
       await save();
-      if(format==='copy') {
+      if(Object.values(extra).some(value=>value.trim())){
+        const download=el(document.body,'form');
+        download.method='post';
+        download.action=route;
+        for(const [key,value] of Object.entries({...extra,csrf:$('meta[name=csrf]').content})){
+          const input=el(download,'input');
+          input.type='hidden';
+          input.name=key;
+          input.value=value;
+        }
+        download.submit();
+        download.remove();
+      } else if(format==='copy') {
         const reply=await fetch(route);
         if(!reply.ok || reply.redirected) throw new Error(errors.session);
         const html=await reply.text();
@@ -3122,6 +3175,7 @@ function edit(doc) {
     output.id='export';resourceJump(nav,output,tr('Export','Exportar'));
     const exportHeading=el(output,'h2');resourceIconLabel(exportHeading,'download',tr('Export','Exportar'));exportHeading.classList.add('resource-heading-with-icon');
     exportOptions(output);
+    institutionalOptions(output);
     toggle(output,tr('Ink-friendly printing','Impresión de bajo consumo de tinta'),ink,v=>ink=v);
     if(data.lessons&&scope!=='notes') el(output,'small',tr('PowerPoint puts selected speaker notes and exit answers in the Notes pane.','PowerPoint guarda las notas y las respuestas de cierre seleccionadas en el panel de notas.'));
     reviewPanel();
@@ -3131,6 +3185,7 @@ function edit(doc) {
       tr('Answer keys and speaker notes are off.','Las respuestas y las notas docentes están desactivadas.');
     const buttons=el(output,'div','','actions');
     if(document.body.dataset.drive==='1'){
+      if(!privateDraft)button(buttons,'Google Classroom · Drive',()=>exportDoc('docx',true,true));
       button(buttons,'Google Docs',()=>exportDoc('docx',true));
       button(buttons,tr('Google Slides','Presentaciones de Google'),()=>exportDoc('pptx',true));
     }
@@ -3308,7 +3363,7 @@ if(phraseForm){
     input.setCustomValidity(error);
     $('#phrase-summary').textContent=error&&request?error:[plan.grade,plan.duration+' min',
       plan.slide_count+tr(' slides',' diapositivas'),plan.language==='es'?'Español':'English'].join(' · ');
-    if(request&&!started){
+    if(user!=='0'&&request&&!started){
       started=true;
       api({action:'plan-start'}).catch(()=>{started=false;});
     }
@@ -3383,13 +3438,24 @@ if(phraseForm){
     input.focus({preventScroll:true});
   };
   refreshPrompt();
+  function rememberSentence(){
+    const request=input.value.trim();
+    if(!request)return;
+    try {sessionStorage.setItem(draftKey,JSON.stringify({...sentenceLesson(request),user}));} catch {}
+  }
+  document.querySelectorAll('.signin, a[data-keep-draft]').forEach(link=>link.addEventListener('click',rememberSentence));
   phraseForm.onsubmit=event=>{
     event.preventDefault();
     const plan=previewSentence();
     if(!phraseForm.reportValidity())return;
+    if(user==='0'){
+      rememberSentence();
+      location.assign(root+'register');
+      return;
+    }
     run(creating,async()=>{
-      const result=await api({...plan,action:'create',challenge:phraseForm.elements.challenge?.value});
-      location.assign(root+(result.guest?'guest/':'edit/')+result.id);
+      const result=await api({...plan,action:'create'});
+      location.assign(root+'edit/'+result.id);
     });
   };
 }

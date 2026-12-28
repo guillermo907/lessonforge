@@ -33,6 +33,8 @@ return [
     'TRANSCRIPTS_DAILY_USER' => 5, // Per signed-in teacher per UTC day
     'GOOGLE_CLIENT_ID' => '', // Google web client ID, optional
     'GOOGLE_CLIENT_SECRET' => '', // Matching client secret, optional
+    // Use a separate test database. Webhook /billing/webhook receives checkout.session.completed, checkout.session.expired and invoice.paid.
+    'STRIPE' => ['enabled'=>false,'sandbox'=>true,'key'=>'','secret'=>''],
     'CHECKOUT_PRO' => '', // Optional HTTPS checkout link. Empty disables checkout
     'CHECKOUT_MAX' => '', // Optional HTTPS checkout link. Does not activate plans automatically
 ];

@@ -111,7 +111,13 @@ async function main(){
     assert.ok(await one('.lesson-demo').evaluate(el=>el.inert));
     await p.click('.hero-motion');
     assert.equal(await one('.hero-motion').getAttribute('data-paused'),'true');
+    await one('#hero-topic').fill('Ecosystems');
+    await p.click('.hero-switch button:nth-child(3)');
+    await one('.hero-phrase textarea').waitFor({state:'visible'});
+    assert.ok(await one('.lesson-starter').isHidden());
     await p.click('.hero-switch button:last-child');
+    assert.ok(await one('.lesson-starter').isVisible());
+    assert.equal(await one('#hero-topic').inputValue(),'Ecosystems');
     assert.equal(await one('.hero-switch button:last-child').getAttribute('aria-pressed'),'true');
     await p.click('.hero-switch button:nth-child(2)');
     await one('.lesson-demo').waitFor({state:'hidden'});
@@ -159,6 +165,23 @@ async function main(){
     await p.fill('input[type=email]','teacher@chalkraft.test');
     await p.fill('input[type=password]','ChalkraftLocal2026!');
     await p.press('input[type=password]','Enter');await p.waitForURL('**/');
+    assert.equal(await one('[data-left]').first().textContent(),'5');
+    sql("UPDATE users SET created_at=UTC_TIMESTAMP()-INTERVAL 7 DAY WHERE email='teacher@chalkraft.test'");
+    await p.reload();
+    assert.equal(await one('[data-left]').first().textContent(),'10');
+    const trialRequest={action:'outline',type:'lesson',topic:'Water',grade:'Grade 2',subject:'Science',language:'en',slide_count:5};
+    sql("INSERT INTO generations(user_id,action_name,model,prompt_hash,status) SELECT id,'outline','test',REPEAT('a',64),'done' FROM users CROSS JOIN (SELECT 1 n UNION ALL SELECT 2 UNION ALL SELECT 3 UNION ALL SELECT 4 UNION ALL SELECT 5) numbers WHERE email='teacher@chalkraft.test'");
+    sql("UPDATE users SET created_at=UTC_TIMESTAMP()-INTERVAL 6 DAY WHERE email='teacher@chalkraft.test'");
+    assert.equal((await api(trialRequest,false))[0].error,'limit');
+    sql("UPDATE users SET created_at=UTC_TIMESTAMP()-INTERVAL 90 DAY WHERE email='teacher@chalkraft.test'");
+    await p.reload();
+    assert.equal(await one('[data-left]').first().textContent(),'5');
+    sql("INSERT INTO generations(user_id,action_name,model,prompt_hash,status) SELECT user_id,action_name,model,prompt_hash,status FROM generations");
+    assert.equal((await api(trialRequest,false))[0].error,'limit');
+    assert.equal(requests.length,0);
+    sql("DELETE FROM generations WHERE model='test'");
+    sql("UPDATE users SET plan='max' WHERE email='teacher@chalkraft.test'");
+    await p.reload();
     assert.equal(await one('.lesson-demo').count(),0);
     await changeLocale('es');
     assert.equal(await one('#create select[name=language]').inputValue(),'es');
@@ -237,11 +260,11 @@ async function main(){
     await p.goto(appearancePath);
     const groups=one('[name="appearance[art_styles][]"]');
     assert.equal(await groups.count(),4);
-    await one('.admin-section summary').nth(3).click();
+    await one('.admin-section:has([name="appearance[art_styles][]"]) > summary').click();
     await groups.filter({visible:true}).first().waitFor();
     for(const box of await groups.all()) if(await box.inputValue()!=='editorial')await box.uncheck();
     await one('input[value=top]').check();
-    await one('.admin-section summary').nth(1).click();
+    await one('.admin-section:has([name="appearance[panel_border]"]) > summary').click();
     const panelBorder=one('input[name="appearance[panel_border]"]');
     const controlBorder=one('input[name="appearance[control_border]"]');
     const borderIsZero=selector=>one(selector).first().evaluate(el=>{
@@ -357,7 +380,7 @@ async function main(){
     assert.ok(((await heroBackground()).match(/radial-gradient\(/g)?.length??0)<3);
     assert.equal(await one('option[value^=stripes]').count(),0);
     await p.goto(appearancePath);
-    await one('.admin-section summary').nth(2).click();
+    await one('.admin-section:has([name="appearance[examples_enabled]"]) > summary').click();
     const stripeToggle=one('[name="appearance[examples_enabled]"]');
     const stripeStyle=one('[name="appearance[examples_style]"]');
     const intensity=one('#examples-intensity');
@@ -826,21 +849,29 @@ async function main(){
     console.log('PASS AI insertion, art, private notes, copy/paste, skip, presenter window, answer reset, ordered responses and exports');
     const visitor=await browser.newPage({baseURL});
     await visitor.goto('/');
-    const guest=(await api(input,true,visitor)).at(-1);
-    assert.equal(guest.guest,true,JSON.stringify(guest));
-    await visitor.goto('/guest/'+guest.id);
-    assert.ok(await visitor.locator('.public-resource').isVisible());
+    const beforeGuest=requests.length;
+    const csrf=await visitor.locator('meta[name=csrf]').getAttribute('content');
+    for(const action of ['plan-start','outline','create','replace','revise','add_song']){
+      for(const accept of ['application/json','application/x-ndjson']){
+        const response=await visitor.request.post('/api',{
+          headers:{'X-CSRF-Token':csrf,Accept:accept},data:{...input,action}
+        });
+        assert.equal(response.status(),401);
+        assert.deepEqual(await response.json(),{error:'auth_required'});
+      }
+    }
+    assert.equal(requests.length,beforeGuest);
     await visitor.goto('/register');
     await visitor.fill('input[type=email]','other@chalkraft.test');
     await visitor.fill('input[type=password]','ChalkraftLocal2026!');
-    await visitor.press('input[type=password]','Enter');await visitor.waitForURL('**/edit/3');
+    await visitor.press('input[type=password]','Enter');await visitor.waitForURL(baseURL+'/');
     for(const payload of [{action:'move',id:3,folder:1},{action:'move',id:1,folder:0},{action:'rename',id:1,name:'Other',version:1}]){
       assert.equal((await api(payload,false,visitor))[0].error,'missing');
     }
     assert.equal((await visitor.request.get('/export/1?format=pdf')).status(),404);
     await require('./workspaces.cjs')({p,visitor,sql,dir,baseURL,errors});
     await visitor.close();
-    console.log('PASS guest creation and claim, cross-account isolation');
+    console.log('PASS anonymous generation blocked, cross-account isolation');
     const quizTeacher=await browser.newPage({baseURL});
     quizTeacher.on('pageerror',e=>errors.push(e.stack));
     await quizTeacher.goto('/register');

@@ -119,22 +119,49 @@ function homepageExamples(string $language,array $appearance): void {
     </details>
     <?php
 }
-function pricingCards(array|false $user): void { ?>
-<p><?=t('All prices in US dollars (USD).','Todos los precios en dólares estadounidenses (USD).')?></p>
-<label><?=t('Billing period','Periodo de facturación')?> <select id="billing"><option value="monthly"><?=t('Monthly equivalent','Equivalente mensual')?></option><option value="annual"><?=t('Annual total','Total anual')?></option></select></label>
-<div class="cards"><?php foreach (sql('SELECT * FROM plans ORDER BY price') as $p): $price=(float)$p['price']; ?>
-<article class="panel"><h2><?=e(ucfirst($p['code']))?></h2><strong class="price" data-month-price="<?=e('$'.number_format($price,2).' USD / '.t('mo','mes'))?>" data-year-price="<?=e('$'.number_format($price*12,2).' USD / '.t('year','año'))?>">$<?=number_format($price,2)?> USD / <?=t('mo','mes')?></strong>
-<p><?=e($p['allowance'])?> <?=t('generations','generaciones')?> / <?=$p['period']==='week'?t('week','semana'):t('month','mes')?></p><p><?=t('Annual billing total','Total anual')?> $<?=number_format($price*12,2)?> USD</p>
+function pricingCards(array|false $user): void {
+    $purchasesOpen = purchasesEnabled();
+    $billing = billingSettings();
+    $ready = billingReady($billing) && (empty($billing['sandbox']) || admin($user));
+    if ($ready && $user) billingSchema();
+    $managed = ($ready && $user) ? sql('SELECT expires_at FROM planea_orders WHERE user_id=? AND paid_at IS NOT NULL AND expires_at>UTC_TIMESTAMP() ORDER BY expires_at DESC LIMIT 1',[$user['id']])->fetchColumn() : false;
+    if ($managed): ?>
+<p><?=t('Access until','Acceso hasta')?> <?=e($managed)?> UTC</p>
+<?php endif ?>
+<?php if ($purchasesOpen && isset($_GET['pending'])): ?><p><?=t('An open checkout expires in up to 31 minutes.','El pago abierto vence en un máximo de 31 minutos.')?></p><?php endif ?>
+<?php if ($ready && $user): foreach (sql('SELECT reference,cancel_pending,expires_at FROM planea_orders JOIN planea_recurring USING(reference) WHERE user_id=? AND expires_at>UTC_TIMESTAMP()',[$user['id']]) as $sub): ?>
+<?php if ($sub['cancel_pending']): ?><p><?=t('Automatic renewal canceled','Renovación cancelada')?></p>
+<?php else: ?><form method="post" action="<?=e(url('billing/cancel'))?>"><?=token()?>
+<input type="hidden" name="reference" value="<?=e($sub['reference'])?>">
+<button class="soft"><?=t('Cancel renewal at period end','Cancelar renovación al finalizar el periodo')?></button></form>
+<?php endif; endforeach; endif ?>
+<p><?=t('Monthly access renews automatically until canceled. Annual access ends after 12 months. Prices in MXN.','El plan mensual se cobra cada mes hasta que lo canceles. El anual termina a los 12 meses. Precios en MXN.')?></p>
+<label><?=t('Payment','Pago')?> <select id="billing"><option value="monthly"><?=t('Monthly subscription','Suscripción mensual')?></option><option value="annual"><?=t('12 months · one payment','12 meses · pago único')?></option></select></label>
+<div class="cards"><?php foreach (sql('SELECT * FROM plans ORDER BY price') as $p): $price=(ACCESS_PRICES[$p['code']]['monthly']??0)/100; $annual=ACCESS_PRICES[$p['code']]['annual']??0; ?>
+<article class="panel"><h2><?=e(ucfirst($p['code']))?></h2><strong class="price" data-month-price="<?=e('$'.number_format($price,2).' MXN / '.t('mo','mes'))?>" data-year-price="<?=e('$'.number_format($annual/100,2).' MXN / '.t('year','año'))?>">$<?=number_format($price,2)?> MXN / <?=t('mo','mes')?></strong>
+<?php if ($p['code']==='free'): ?><p><?=e(freeOffer())?></p><?php else: ?>
+<p><?=e($p['allowance'])?> <?=t('generations','generaciones')?> / <?=$p['period']==='week'?t('week','semana'):t('month','mes')?></p><p><?=t('Annual billing total','Total anual')?> $<?=number_format($annual/100,2)?> MXN</p>
+<?php endif ?>
 <?php if ($user && $user['plan']===$p['code']): ?><strong class="current-plan"><?=icon('check').t('Current plan','Plan actual')?></strong>
 <?php elseif ($p['code']==='free' && $user): ?><a class="soft" href="<?=e(url('contact'))?>"><?=t('Contact support','Contactar a soporte')?></a>
 <?php elseif ($p['code']==='free'): ?><a href="<?=e(url('register'))?>" class="primary"><?=t('Start free','Empezar gratis')?></a>
-<?php else: $checkout=CFG['CHECKOUT_'.strtoupper($p['code'])]??''; if (str_starts_with($checkout,'https://')): ?><a class="primary" href="<?=e($checkout)?>"><?=t('Upgrade','Mejorar plan')?></a><?php else: ?><button disabled class="soft"><?=t('Checkout coming soon','Pagos próximamente')?></button><?php endif; endif ?>
+<?php elseif (!$purchasesOpen): ?>
+<button disabled class="soft"><?=t('Checkout coming soon','Pagos próximamente')?></button>
+<?php elseif ($ready && !$user): ?><a class="primary" href="<?=e(url('register'))?>"><?=t('Create account','Crear cuenta')?></a>
+<?php elseif ($ready && $user['plan']==='free' && !$managed): ?>
+<form method="post" action="<?=e(url('billing/checkout'))?>"><?=token()?>
+<input type="hidden" name="plan" value="<?=e($p['code'])?>">
+<input type="hidden" name="period" value="monthly" data-billing-period>
+<button class="primary" data-month-action="<?=t('Subscribe','Suscribirme')?>" data-year-action="<?=t('Pay once','Pagar una vez')?>"><?=t('Subscribe','Suscribirme')?></button>
+</form>
+<?php elseif (!$ready): $checkout=CFG['CHECKOUT_'.strtoupper($p['code'])]??''; if (str_starts_with($checkout,'https://')): ?><a class="primary" href="<?=e($checkout)?>"><?=t('Upgrade','Mejorar plan')?></a><?php else: ?><button disabled class="soft"><?=t('Checkout coming soon','Pagos próximamente')?></button><?php endif; endif ?>
 </article><?php endforeach ?></div>
 <table class="growth-table"><thead><tr><th><?=t('Features','Funciones')?></th><th>Free</th><th>Pro</th><th>Max</th></tr></thead><tbody>
-<?php foreach ([t('Editor and themes','Editor y temas'),t('PDF, Word and PowerPoint','PDF, Word y PowerPoint'),t('Library and sharing','Biblioteca y enlaces'),t('First five creations','Primeras cinco creaciones')] as $f): ?><tr><td><?=e($f)?></td><td>✓</td><td>✓</td><td>✓</td></tr><?php endforeach ?></tbody></table>
+<tr><td><a href="<?=e(url('recursos'))?>"><?=t('Classroom resources','Recursos para el aula')?></a></td><td>30</td><td><?=t('All','Todos')?></td><td><?=t('All','Todos')?></td></tr>
+<?php foreach ([t('Editor and themes','Editor y temas'),t('PDF, Word and PowerPoint','PDF, Word y PowerPoint'),t('Library and sharing','Biblioteca y enlaces')] as $f): ?><tr><td><?=e($f)?></td><td>✓</td><td>✓</td><td>✓</td></tr><?php endforeach ?></tbody></table>
 <section class="growth-section"><h2><?=t('Questions about plans','Preguntas sobre planes')?></h2>
-<details><summary><?=t('What counts as a generation?','¿Qué cuenta como generación?')?></summary><p><?=t('An uncached successful creation or regeneration. Editing, downloads and cached results are free. The first five uncached creations after joining are included outside your regular quota.','Una creación o regeneración exitosa sin caché. La edición, las descargas y los resultados en caché son gratuitos. Las primeras cinco creaciones sin caché quedan fuera de tu cuota habitual.')?></p></details>
-<details><summary><?=t('Can I cancel or request a refund?','¿Puedo cancelar o solicitar un reembolso?')?></summary><p><?=t('Checkout is subject to the payment provider terms. Contact support before purchasing or to request cancellation or a refund.','Los pagos están sujetos a las condiciones del proveedor. Contacta con soporte antes de pagar o para solicitar una cancelación o reembolso.')?> <a href="<?=e(url('refund'))?>"><?=t('Refund information','Información de reembolso')?></a></p></details>
+<details><summary><?=t('What counts as a generation?','¿Qué cuenta como generación?')?></summary><p><?=e(quotaGuide())?></p></details>
+<details><summary><?=t('Can I cancel or request a refund?','¿Puedo cancelar o solicitar un reembolso?')?></summary><p><?=t('Cancel monthly renewal here to keep access until your paid period ends. For refunds, contact support.','Cancela aquí la renovación mensual y conserva el acceso hasta el final del periodo pagado. Para reembolsos, contacta a soporte.')?> <a href="<?=e(url('refund'))?>"><?=t('Refund information','Información de reembolso')?></a></p></details>
 </section><?php }
 function onboarding(array $user): void {
     $tasks=['lesson'=>t('Create a lesson','Crear una clase'),'quiz'=>t('Create a quiz','Crear una evaluación'),'worksheet'=>t('Create a worksheet','Crear una hoja'),'series'=>t('Create a series','Crear una serie'),'teach'=>t('Present a lesson','Presentar una clase')];
@@ -144,7 +171,7 @@ function onboarding(array $user): void {
     ?>
     <section class="panel onboarding-card" id="onboarding-card" data-onboarding-user="<?=(int)$user['id']?>">
     <button class="onboarding-dismiss" type="button" aria-label="<?=t('Dismiss onboarding checklist','Cerrar lista de inicio')?>">×</button>
-    <h2><?=t('Prepare your classroom','Prepara tu aula')?></h2><p><?=$count?>/5 <?=t('completed · Your first 5 creations are free—no credits used.','completadas · Tus primeras 5 creaciones son gratuitas, sin gastar créditos.')?></p>
+    <h2><?=t('Prepare your classroom','Prepara tu aula')?></h2><p><?=$count?>/5 <?=t('completed','completadas').' · '.e(quotaGuide())?></p>
     <ul class="onboarding-checklist"><?php foreach($tasks as $key=>$label): $complete=in_array($key,$done,true); ?><li><button type="button" class="onboarding-pill <?=$complete?'complete':''?>" data-resource-select="<?=$key==='teach'?'lesson':$key?>"><span aria-hidden="true"><?=$complete?'✓':'○'?></span><?=e($label)?><span class="sr-only"><?=$complete?t('Completed','Completado'):t('Incomplete','Pendiente')?></span></button></li><?php endforeach ?></ul>
     </section>
     <?php

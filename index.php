@@ -2,6 +2,8 @@
 declare(strict_types=1);
 require __DIR__.'/app/bootstrap.php';
 $route=trim(substr((string)parse_url($_SERVER['REQUEST_URI'],PHP_URL_PATH),strlen($path)),'/');
+require_once __DIR__.'/app/stripe.php';
+if ($route==='billing/webhook') billingWebhook(billingSettings());
 require_once __DIR__.'/app/seo.php';
 require_once __DIR__.'/app/planning.php';
 if (in_array($route,['robots.txt','sitemap.xml'],true)) serveSearchFile($route);
@@ -15,6 +17,9 @@ $route=match($route){'pricing','plans'=>'upgrade','refunds','refund-policy'=>'re
 if (isset($_GET['format']) || preg_match('~^(guest|join|teach|export|admin|edit|api|live-api|workspace-api|studio-media|cloud|auth)(/|$)~',$route)) header('X-Robots-Tag: noindex, nofollow');
 define('API_REQUEST',in_array($route,['api','live-api','source-import','cloud','workspace-api'],true));
 $user=isset($_SESSION['uid'])?account($_SESSION['uid']):false;
+if ($user && $user['plan']==='free') planningTables();
+if ($route==='billing/cancel') cancelMonthly($user);
+if ($route==='billing/checkout') billingRoute($user);
 if ($route==='plan-word') {
     if (!$user) {http_response_code(403);exit;}
     require __DIR__.'/app/plan-word.php';
@@ -26,6 +31,7 @@ if ($route==='workspace-api' || preg_match('~^studio-media/([a-f0-9]{48})$~D',$r
     if(!$user){http_response_code(404);exit;}
     mediaPlayback((int)$user['id'],$match[1]);
 }
+require_once __DIR__.'/app/recursos/access.php';
 require __DIR__.'/app/google.php';
 require_once __DIR__.'/app/cloud.php';
 if ($route==='cloud') cloudEndpoint($user);
@@ -46,6 +52,7 @@ if ($route==='admin/ai') {
 }
 $auth=in_array($route,['signin','register'],true);
 $register=$route==='register';
+$aulaReturn=$auth?aulaReturnPath($_GET['next']??null):'';
 if ($_SERVER['REQUEST_METHOD']==='POST') {
     if (!csrfValid()) {
         http_response_code(403);
@@ -66,6 +73,7 @@ if ($_SERVER['REQUEST_METHOD']==='POST') {
         }
         $keep=match(true) {
             str_starts_with($route,'gallery/') => ['q','type'],
+            str_starts_with($route,'recursos') => ['q','subject','level','access','format'],
             $route==='library' => ['q','type','order','folder','p'],
             $route==='admin/themes' => ['tab','theme'],
             $route==='schools'||str_starts_with($route,'edit/') => ['school','item'],
@@ -121,10 +129,15 @@ if ($_SERVER['REQUEST_METHOD']==='POST') {
                 $id=$entry['id'];
             } else $error=t('Check your email and password.','Revisa tu correo y contraseña.');
             if ($id) {
+                if(isset($_COOKIE['__Host-pulso_signup']) && is_file(__DIR__.'/pulso-entry.php')){
+                    require_once __DIR__.'/pulso-entry.php';
+                    PulsoSignup::account((bool)$register);
+                }
                 session_regenerate_id(true);
                 $remix=$_SESSION['remix']??null;
                 $claimed=claimGuest((int)$id);
                 $_SESSION=['uid'=>$id,'lang'=>$lang];
+                if ($aulaReturn!=='') go($aulaReturn);
                 if ($claimed) go('edit/'.$claimed);
                 if ($remix) go($remix);
                 go(($_GET['next']??'')==='library'?'library':'');
@@ -163,13 +176,15 @@ if ($_SERVER['REQUEST_METHOD']==='POST') {
 $landing=$route==='homepage'||($route===''&&!$user);
 if ($route==='homepage') $route='';
 require __DIR__.'/app/growth-routes.php';
-if (!$user&&!in_array($route,[...PROMPT_PATHS,'','register','signin','upgrade','tools','gallery','gallery/en','gallery/es','terms','privacy','refund','contact']) && !$publicView) {
+if ($route==='resources') go('recursos');
+if ($route==='recursos' || str_starts_with($route,'recursos/')) require __DIR__.'/app/recursos/route.php';
+if (!$user&&!in_array($route,[...PROMPT_PATHS,'','register','signin','upgrade','tools','recursos','gallery','gallery/en','gallery/es','terms','privacy','refund','contact']) && !$publicView) {
     if (in_array($route,['library','schools','games','teach','admin','preferences','checklist/teach'],true)
         || preg_match('~^(edit|export|share)/[0-9]+$~D',$route)) go('signin'.($route==='library'?'?next=library':''));
     http_response_code(404);
     exit(t('Page not found','Página no encontrada'));
 }
-if ($auth&&$user) go();
+if ($auth&&$user) go($aulaReturn);
 if ($route==='admin'&&!admin($user)) {
     http_response_code(403);
     exit(t('Administrator access required.','Se requiere acceso de administrador.'));
@@ -185,10 +200,10 @@ if ($publicView) { $page='public'; } elseif (preg_match('~^(edit|export)/(\d+)$~
         }
         $page='edit';
     } else $page='404';
-} else $page=in_array($route,[...PROMPT_PATHS,'','schools','games','teach','library','upgrade','admin','admin/ai','signin','register','tools','gallery','gallery/en','gallery/es','terms','privacy','refund','contact','admin/growth','admin/themes'])?$route:'404';
+} else $page=in_array($route,[...PROMPT_PATHS,'','schools','games','teach','library','upgrade','admin','admin/ai','signin','register','tools','recursos','gallery','gallery/en','gallery/es','terms','privacy','refund','contact','admin/growth','admin/themes'])?$route:'404';
 if ($page==='404') http_response_code(404);
 $planInfo=$user?:sql("SELECT allowance,period FROM plans WHERE code='free'")->fetch();
-$left=$user?max(0,$user['allowance']-used($user)):guestRemaining();
+$left=$user?max(0,$user['allowance']-used($user)):0;
 if ($page!=='404' && ($_SESSION['usage_day_seen']??'')!==gmdate('Y-m-d')) {
     planEvent('visit');
     $_SESSION['usage_day_seen']=gmdate('Y-m-d');

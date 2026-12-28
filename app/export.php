@@ -47,6 +47,27 @@ $subject=subjectName($brief['subject']);
 $context=$subject.'  ·  '.gradeLabel($brief['grade']);
 $icon=subjectSvg($subject,$accent);
 $blocks=[['title',$data['title'],[$context],['icon'=>$icon,'font'=>$headingFont,'bodyFont'=>$bodyFont,'theme'=>$themeId,'paper'=>$paper,'orientation'=>$orientation,'fontSize'=>$fontSize,'spacing'=>$spacing,'margins'=>$margins]]];
+if (in_array($format,['pdf','docx'],true) && $_SERVER['REQUEST_METHOD']==='POST') {
+    $header=[];
+    foreach(['school'=>t('School','Escuela'),'cct'=>'CCT','cycle'=>t('School year','Ciclo escolar'),
+             'teacher'=>t('Teacher','Docente'),'signature'=>t('Signature','Firma')] as $key=>$label) {
+        $value=$_POST[$key]??'';
+        if (!is_string($value)||mb_strlen($value)>90) throw new RequestFailure('invalid');
+        if (trim($value)!=='') $header[]=$label.' · '.trim($value);
+    }
+    if ($header) $blocks[0][2][]=implode('  |  ',$header);
+    $criteria=$_POST['criterion']??'';
+    if (!is_string($criteria)) throw new RequestFailure('invalid');
+    $criteria=str_replace("\r\n","\n",$criteria);
+    if (mb_strlen($criteria)>800) throw new RequestFailure('invalid');
+    if (trim($criteria)!=='') {
+        $lines=[];
+        foreach (preg_split('/\R/u',trim($criteria)) as $line) {
+            if (trim($line)!=='') $lines[]=trim($line).t('    [ ] Yes    [ ] No','    [ ] Sí    [ ] No');
+        }
+        $checklistBlock=['objectives',t('Checklist','Lista de cotejo').' · '.$data['title'],$lines,[]];
+    }
+}
 $singleAssessment=in_array($scope,['worksheet','quiz'],true) ||
     ($scope==='all' && empty($data['lessons']) && in_array($brief['type'],['worksheet','quiz'],true));
 if (!$deck && $nameDate && ($singleAssessment || ($scope==='all' && in_array($brief['type'],['booklet','reading'],true)))) $blocks[0][3]['identity']=true;
@@ -209,6 +230,7 @@ if ($includeTests) foreach (['worksheet'=>t('Worksheet','Hoja de trabajo'),'quiz
 if ($keys) foreach ($answers as [$title,$lines]) {
     $blocks[]=['answers',t('Answer key','Clave de respuestas').' · '.$title,$lines,[]];
 }
+if (isset($checklistBlock)) $blocks[]=$checklistBlock;
 $filename='chalkraft-'.(int)$resource['id'].($scope==='all'?'':'-'.$scope);
 if ($format==='pdf') {
     require __DIR__.'/pdf.php';

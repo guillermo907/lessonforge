@@ -14,6 +14,7 @@ function searchPaths(): iterable {
     yield 'gallery/es';
     yield 'gallery/en';
     yield from PROMPT_PATHS;
+    yield 'recursos';
     yield 'tools';
     yield 'upgrade';
     foreach (exampleCatalog() as $key=>$entry) {
@@ -80,6 +81,14 @@ function searchHead(string $page, bool $landing, string $title, string $publicBa
             'Genera clases con IA para primaria y secundaria. Crea actividades y evaluaciones, consulta ejemplos para la SEP y descarga tu planeación en Word o PDF.');
         $schema=['@type'=>'WebApplication','name'=>$title,'url'=>url($page),'inLanguage'=>$lang,
             'applicationCategory'=>'EducationalApplication','operatingSystem'=>'Web','description'=>$description];
+    } elseif ($page==='recursos') {
+        global $aulaCurrent;
+        if ($aulaCurrent) {
+            $canonical.='/'.$aulaCurrent['slug'];
+            $description=$aulaCurrent['goal'];
+        } else {
+            $description=t('Spanish classroom materials by subject with printable activities and teaching guides.','Materiales por materia con fichas imprimibles para el aula y guías docentes con respuestas.');
+        }
     } elseif ($page==='tools') {
         $title=t('Classroom tools for teachers','Herramientas para el aula');
         $description=t('Organize classroom activities with a timer and group tools.','Organiza actividades en clase con el temporizador y las herramientas para formar equipos.');

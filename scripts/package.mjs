@@ -17,13 +17,13 @@ function directoryFiles(directory) {
       return entry.isDirectory() ? directoryFiles(name) : entry.isFile() ? [name] : [];
     });
 }
-const planning = ['app/prompt-view.php','app/planning.php','app/plan-word.php','app/sequences.php'];
+const planning = [...directoryFiles('app/recursos'),...directoryFiles('assets/aula'),'assets/aula.css','assets/aula-activities.css','assets/aula-paper.css','assets/aula.js','app/prompt-view.php','app/planning.php','app/plan-word.php','app/sequences.php'];
 const exports = ['app/cloud.php','app/export.php', 'app/office.php', 'app/pdf.php', ...directoryFiles('app/dompdf')];
 const firstPartyPHP = name => name.endsWith('.php') && !name.startsWith('app/dompdf/');
 const files = {
-  full: [...planning, 'assets/planea-owl.webp','assets/planea-word.webp', ...lessonArt, ...musicSamples, ...resourceThemeArt,
+  full: [...planning, 'app/stripe.php', 'assets/planea-owl.webp','assets/planea-word.webp', ...lessonArt, ...musicSamples, ...resourceThemeArt,
     ...aiSettings, 'app/ai-admin.php', 'ai-settings.sql', 'phase4.sql', 'phase3.sql', 'public-fixes.sql', 'theme-studio.sql', 'google-profile.sql', 'app/live.php', 'app/live-model.php',
-    '.htaccess', 'index.php','app/seo.php', 'health.php', 'schema.sql', 'transcripts.sql', 'showcase.sql', 'roles.sql', 'README.md',
+    '.htaccess', 'index.php','pulso-entry.php','app/seo.php', 'health.php', 'schema.sql', 'transcripts.sql', 'showcase.sql', 'roles.sql', 'README.md',
     'app/.htaccess', 'app/site-appearance.php', 'app/growth.php', 'app/growth-routes.php', 'app/growth-views.php', 'app/themes.php', 'app/theme-studio.php', 'app/phase2.php', 'app/sample-responses.php', 'app/phase5.php', 'app/class-tools.php', 'app/source.php', 'app/examples.php', 'app/example-data.php', 'app/ai.php', 'app/api.php', 'app/bootstrap.php',
     ...exports, 'app/google.php', 'app/design.php', 'app/review.php', 'app/views.php',
     'config/.htaccess', 'config/runtime.example.php',
@@ -31,10 +31,10 @@ const files = {
       /^[a-zA-Z0-9_-]+\.(css|js|mjs|svg|woff2|txt)$|^showcase-[a-z]+(?:-en|-es)?\.webp$/.test(name)
     ).map(name => 'assets/' + name)
   ],
-  ai: [...planning, 'index.php','app/seo.php','app/live.php',...aiSettings, ...editor, 'app/ai.php', 'app/api.php', 'app/bootstrap.php', 'app/growth.php', ...exports],
+  ai: [...planning, 'index.php','pulso-entry.php','app/seo.php','app/live.php',...aiSettings, ...editor, 'app/ai.php', 'app/api.php', 'app/bootstrap.php', 'app/growth.php', ...exports],
   auth: [...planning,
     ...aiSettings, 'app/ai-admin.php',
-    'app/live.php', 'index.php','app/seo.php', 'health.php', 'app/bootstrap.php', 'app/google.php',
+    'app/live.php', 'index.php','pulso-entry.php','app/seo.php', 'health.php', 'app/bootstrap.php', 'app/google.php',
     ...editor, ...exports, 'app/ai.php', 'app/api.php', 'app/growth.php', 'roles.sql', 'google-profile.sql'
   ]
 };
@@ -61,7 +61,7 @@ if (mode === 'check') {
     run('php', ['-l', file]);
   }
 } else if (Object.hasOwn(archiveNames, mode)) {
-  const selected = files[mode];
+  const selected = [...new Set(files[mode])];
   for (const file of selected) {
     if (!statSync(join(root, file)).isFile()) {
       throw new Error('Expected a file: ' + file);

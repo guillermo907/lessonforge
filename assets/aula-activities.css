@@ -1,0 +1,128 @@
+/* Activity boards. Use physical units for printable areas and column
+   proportions supported in both Dompdf and browsers. */
+.composition {font:11pt/1.32 "DejaVu Sans",sans-serif;color:#183047}
+.composition .folio {margin:0 0 10pt;border-bottom:1pt solid #91a5b3;padding-bottom:6pt}
+.composition .folio-meta,.composition .strip {font-size:9pt;letter-spacing:.45pt;font-weight:bold;color:#215583}
+.composition .folio-name {font-size:9pt;letter-spacing:0;color:#455972;margin:3pt 0}
+.composition h1 {margin:4pt 0;line-height:1.08;font-size:24pt}
+.composition .spread,.composition .board {table-layout:fixed;width:100%;border:0;border-collapse:collapse;margin:7pt 0;background:white;color:#172d44;font:inherit}
+.composition .spread>tbody>tr>td,.composition .spread>tr>td {padding:0 6pt;border:0;vertical-align:middle}
+.composition .board td {padding:6pt 5pt;border:1pt solid #99b1c3;text-align:center;vertical-align:middle}
+.composition .spread .board,.composition .spread .spread {margin:4pt 0}
+.composition .plate {text-align:center}
+.composition .aula-illustration {display:block;max-width:100%;height:auto;margin:0 auto;vertical-align:middle}
+.composition .do {margin:8pt 0 3pt;padding-left:23pt;position:relative}
+.composition .do>b {position:absolute;left:0;top:0;width:18pt;font-size:10pt;line-height:16pt;text-align:center;border-radius:10pt;color:white;background:#205192}
+.composition .look {font-size:10pt;line-height:1.24;margin:5pt 0 2pt;color:#1b4963;font-weight:bold}
+.composition.grade-1 .look {font-size:11.4pt}
+.composition .brief,.composition .source {margin:6pt 0;padding:7pt 10pt;background:#eef5fa;border-left:3pt solid #386482}
+.composition .strip {margin:7pt 0 2pt}
+.composition .board .strip {margin:0 0 4pt}
+.composition .source .strip {margin:0 0 3pt}
+.composition .aula-figure {width:97%;height:auto}
+.composition .spread .aula-data {font-size:9.4pt}
+.composition .spread .aula-data td,.composition .spread .aula-data th {padding:4pt 2pt}
+.composition .aula-work {margin-top:5pt}
+.composition .aula-line {height:18pt}
+.composition .aula-sketch {border:1pt solid #7894a7;border-radius:5pt}
+.composition .panels td+td {border-left:1pt solid #8cabb9;padding-left:11pt}
+.composition .pieces {margin-top:3pt}
+.composition .pieces td {border:1pt dashed #516a7a;padding:7pt 4pt}
+.composition .bare td {border:0}
+.composition .board .aula-illustration+br {display:none}
+.composition .slots {border-collapse:separate;border-spacing:3pt 0}
+.composition .slots td {height:29pt;padding:2pt;border-radius:5pt}
+.composition .title-side {margin:0}
+.composition .title-side h1 {font-size:21pt}
+.composition .title-side td+td {border-left:3pt solid #eaa647;padding-left:12pt}
+.composition .title-side .folio-name {font-size:8.4pt}
+.composition .prose {font:12pt/1.6 "DejaVu Serif",serif}
+.composition .second-act {border-top:1pt dotted #a15c3d;margin-top:12pt;padding:10pt 0 3pt}
+.composition.story h1,.composition.gazette h1,.composition.archive h1,.composition.letter h1 {font-family:"DejaVu Serif",serif}
+.composition.story .folio,.composition.gazette .folio {border-top:3pt solid #1b3444;text-align:center;padding-top:6pt}
+.composition.story h1,.composition.gazette h1 {font-size:27pt}
+.composition.gazette .folio {border-bottom:3pt double #1b3444}
+.composition .news td {background:#f7f4e9;text-align:left;font:11pt/1.4 "DejaVu Serif",serif;border:0;border-left:3pt solid white}
+.composition .talk td,.composition .messages td {border:0;text-align:left;padding:9pt}
+.composition .talk,.composition .messages {border-collapse:separate;border-spacing:6pt}
+.composition .talk td,.composition .messages td {border-radius:14pt 14pt 14pt 0;background:#e6f4ef}
+.composition .talk td+td,.composition .messages tr:nth-child(2) td {border-radius:14pt 14pt 0 14pt;background:#f1eafa}
+.composition.chat .messages {border:2pt solid #2e445d;border-radius:15pt;padding:4pt;font-size:10pt}
+.composition .receipt td {border:1pt dashed #455769;padding:10pt;background:#faf7ef;text-align:left;font:11pt/1.45 "DejaVu Sans Mono",monospace}
+.composition .calendar td {border-top:5pt solid #316196;vertical-align:top;background:#f6f8fb;padding:10pt 4pt}
+.composition .calendar .strip {font-size:10pt}
+.composition.menu .folio,.composition.stage .folio,.composition.play .folio {text-align:center;border:0}
+.composition.menu h1,.composition.stage h1,.composition.play h1 {font-size:26pt}
+.composition.menu .menu-board {border:3pt double #297662;background:#eef7ef}
+.composition.menu .menu-board td {border:1pt dotted #477564;color:#155449;background:white}
+.composition .route-stop td {border:0;padding:1pt}
+.composition .windows {border-collapse:separate;border-spacing:6pt}
+.composition .windows td {background:#fff5d2;border:1pt solid #b38126;border-radius:10pt}
+.composition .windows .aula-sketch {background:white}
+.composition .wagon {border:2pt solid #185170;border-radius:4pt;background:#d8f0f7;font:bold 17pt/1.3 "DejaVu Sans",sans-serif}
+.composition .wheels {color:#183047;font-size:10pt;line-height:1}
+.composition .sequence td {border:1pt dashed #6f879c;border-bottom:14pt solid #e8eff5}
+.composition .digit {font-size:21pt;color:#214478}
+.composition .dots {font-size:10pt;color:#095d75;line-height:1.18}
+.composition .big-letter {font-size:80pt;font-weight:bold;text-align:center;border:1pt dashed #354b63;margin:4pt 42pt}
+.composition .gesture {font-size:16pt}
+.composition .work-tie,.composition .work-eighths,.composition .work-syllables {width:100%}
+.composition .work-tie td {font-size:11pt}
+.composition .work-ten {width:100%}
+.composition .pieces .aula-figure {width:100%;margin:1pt auto}
+.composition.subject-espanol .strip,.composition.subject-espanol .folio-meta,.composition.subject-espanol .look {color:#953c22}
+.composition.subject-espanol .do b {background:#963f25}
+.composition.subject-artes .strip,.composition.subject-artes .folio-meta,.composition.subject-artes .look {color:#923053}
+.composition.subject-artes .do b {background:#923053}
+.composition.subject-ingles .strip,.composition.subject-ingles .folio-meta,.composition.subject-ingles .look {color:#573889}
+.composition.subject-ingles .do b {background:#573889}
+.composition.subject-historia .strip,.composition.subject-historia .folio-meta,.composition.subject-historia .look {color:#7c421f}
+.composition.subject-historia .do b {background:#7c421f}
+.composition.subject-historia .source,.composition.letter .source {background:#fff6e1;border-left-color:#a56630}
+.composition.subject-ciencias .strip,.composition.subject-ciencias .folio-meta,.composition.subject-ciencias .look {color:#085947}
+.composition.subject-ciencias .do b {background:#085947}
+.composition.subject-civica .strip,.composition.subject-civica .folio-meta,.composition.subject-civica .look {color:#33572d}
+.composition.subject-civica .do b {background:#33572d}
+.composition.subject-geografia .do b {background:#086079}
+.topic-ritmo-visual .slots td {padding:1pt}
+.topic-silabas .pieces td {padding:6pt 10pt}
+.topic-lluvias .aula-figure {width:90%}
+.topic-asamblea .calendar td {font-size:10pt}
+.topic-pistas .aula-figure {width:86%}
+.topic-tiras-de-fracciones .aula-figure {margin:14pt auto}
+.topic-juguete .aula-cards td {padding:5pt}
+.topic-siglos .aula-cards td {font-size:12pt}
+.topic-sombra .aula-sketch {border:1pt solid #a87a35}
+.topic-circuitos .pieces td {font-size:9pt}
+.topic-contraste .board td {border-top:4pt solid #9d2551}
+.topic-secuencia .aula-figure {border-top:4pt dashed #24374f;border-bottom:4pt dashed #24374f;padding:5pt 0}
+.topic-archivo .source,.topic-mercado .source {font-size:10.5pt}
+.composition .title-side .folio-name {font-size:8pt}
+.composition .route-stop .aula-figure {width:60%;margin:0 auto}
+.composition.topic-pets .pieces .aula-illustration {display:inline-block;max-width:23%}
+@media screen {
+  .aula-page .composition .folio-name {display:none}
+  .aula-page .composition .aula-illustration {max-width:100%}
+  .aula-page .composition .do {padding-left:1.85em}
+  .aula-page .composition .do>b {width:1.55em;line-height:1.55;font-size:.9em;border-radius:50%}
+  .aula-page .composition .look {font-size:.93em}
+  .aula-page .composition .strip {font-size:.84em}
+  .aula-page .composition .prose {font-size:1.05em}
+  .aula-page .composition .aula-data {table-layout:fixed}
+  .aula-page .composition.topic-pets .pieces .aula-illustration {max-width:23%}
+  #aula-projection .composition .folio {clear:both}
+  #aula-projection .composition .folio-meta {display:none}
+  #aula-projection .composition .aula-illustration {width:100%!important;max-height:34vh;object-fit:contain}
+  #aula-projection .composition .news td,#aula-projection .composition .receipt td {font-size:1em}
+}
+@media screen and (max-width:650px) {
+  .aula-page .composition .spread,.aula-page .composition .spread>tbody,.aula-page .composition .spread>tbody>tr,.aula-page .composition .spread>tbody>tr>td {display:block;width:100%!important;border:none;padding:0}
+  .aula-page .composition .spread>tbody>tr>td+td {margin-top:10px}
+  .aula-page .composition .board td {font-size:14px;padding:6px 3px}
+  .aula-page .composition .gesture,.aula-page .composition .wagon {font-size:15px}
+  .aula-page .composition .board:is(.calendar,.pieces,.news,.menu-board,.talk) tr {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,98px),1fr))}
+  .aula-page .composition .board:is(.calendar,.pieces,.news,.menu-board,.talk) td {display:block}
+  .aula-page .composition .board:is(.calendar,.pieces,.news,.menu-board,.talk),.aula-page .composition .board:is(.calendar,.pieces,.news,.menu-board,.talk)>tbody {display:block}
+  .aula-page .composition .board.pieces tr:has(>td:only-child) {display:block}
+  .aula-page .composition .dots {font-size:10px}
+}

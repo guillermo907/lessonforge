@@ -13,6 +13,14 @@ if ($_SERVER['REQUEST_METHOD']==='POST') {
         sql('REPLACE INTO forge_preferences VALUES(?,?,?)',[$user['id'],$theme,$mode]); exit;
     }
     if ($route==='admin/growth') {
+        if (($_POST['intent'] ?? '') === 'purchases') {
+            if (!csrfValid() || !in_array($_POST['purchases_enabled'] ?? '0', ['0','1'], true)) {
+                http_response_code(403);
+                exit;
+            }
+            savePurchasesEnabled(($_POST['purchases_enabled'] ?? '0') === '1');
+            go('admin/growth?purchase_saved=1');
+        }
         $daily=filter_var($_POST['daily']??null,FILTER_VALIDATE_FLOAT);
         if ($daily===false || $daily<0 || $daily>100) { http_response_code(422); exit(t('Invalid settings','Ajustes inválidos')); }
         if(isset($_POST['showcase_layout'])) {
